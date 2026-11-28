@@ -59,11 +59,20 @@ a { color: var(--rose-dark); }
 .aba { display: inline-flex; align-items: center; min-height: 44px; margin: 0 .3rem; padding: .3rem .45rem; border-bottom: 3px solid transparent; color: var(--ink); font-weight: 700; text-decoration: none; }
 .aba__icone { flex: none; width: 22px; height: 22px; margin-right: .4rem; }
 .aba[aria-current="page"] { color: var(--rose-dark); border-bottom-color: var(--rose); }
-@media (max-width: 599px) {
-  /* No celular, as cinco abas dividem a linha: o desenho em cima e o nome embaixo, em letra menor. */
+@media (max-width: 759px) {
+  /* Até 759 px, as seis abas dividem a linha: o desenho em cima e o nome embaixo, em letra menor (28/11: com seis, a
+     linha inteira só cabe a partir de uns 735 px, e numa faixa de duas linhas a barra presa do painel ficava alta demais). */
   .abas { margin-left: 0; margin-right: 0; }
   .aba { flex: 1 1 0; flex-direction: column; justify-content: center; min-width: 0; margin: 0; padding: .3rem .1rem; font-size: .78rem; line-height: 1.2; text-align: center; }
   .aba__icone { margin: 0 0 .15rem; }
+}
+/* Seis abas: em .7rem cabem a partir de uns 343 px; abaixo de 360 px, ver o bloco seguinte. */
+@media (max-width: 380px) {
+  .aba { font-size: .7rem; }
+}
+@media (max-width: 359px) {
+  .topo__dentro { padding-left: .5rem; padding-right: .5rem; }
+  .aba { font-size: .66rem; }
 }
 main { max-width: 760px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
 h1, h2, h3 { font-family: var(--serif); color: var(--ink); line-height: 1.25; }
