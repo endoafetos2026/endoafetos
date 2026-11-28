@@ -1362,6 +1362,10 @@ function lerSaude(dados) {
   if (dados.inscricao === true) saude.inscricao = true;
   // Aceite por versao (26/11): os documentos em vigor e a versao de cada um. A lista e conferida por quem a usa.
   if (Array.isArray(dados.documentos_do_aceite)) saude.documentos_do_aceite = dados.documentos_do_aceite;
+  // Origens que a inscricao aceita para a contagem sem identificacao (28/11): so as que o servidor lista.
+  if (Array.isArray(dados.origens_da_inscricao)) {
+    saude.origens_da_inscricao = dados.origens_da_inscricao.filter(function (origem) { return typeof origem === "string"; });
+  }
   return saude;
 }
 
@@ -1975,7 +1979,21 @@ function corpoDoNovoAceite(pendencias, campos) {
 function corpoDoCadastroDaConta(dados) {
   const corpo = { email: dados.email, plano: "gratuito", aceites: corpoDoNovoAceite(dados.documentos, dados.campos).aceites, turnstile: dados.turnstile };
   if (dados.nome) corpo.nome = dados.nome;
+  // De onde a pessoa veio (28/11), so para a contagem sem identificacao: a conta nao guarda isso.
+  if (dados.origem) corpo.origem = dados.origem;
   return corpo;
+}
+
+// A origem da visita (28/11, contagem das contas que vem do teste rapido): o valor de "origem" no endereco, so se
+// estiver entre as que o servidor aceita (origens_da_inscricao de /api/saude). Sem isso, nada vai junto.
+function origemDaVisita(busca, aceitas) {
+  if (!Array.isArray(aceitas) || typeof busca !== "string") return null;
+  const pares = (busca.charAt(0) === "?" ? busca.slice(1) : busca).split("&");
+  for (let i = 0; i < pares.length; i += 1) {
+    const par = pares[i].split("=");
+    if (par.length === 2 && par[0] === "origem" && aceitas.indexOf(par[1]) !== -1) return par[1];
+  }
+  return null;
 }
 /* ==== PURAS:FIM ==== */
 
@@ -2450,6 +2468,26 @@ var EndoAfetosV1 = (function () {
 (function () {
   "use strict";
   if (typeof document === "undefined") return;
+
+  // A busca do endereco (?origem=...), lida uma vez na chegada (28/11) e tirada da barra na hora: o endereco copiado
+  // ou compartilhado nao leva a origem. Fica so na memoria desta pagina ate o Criar conta. Nada e guardado.
+  const buscaDaChegada = (function () {
+    let busca = "";
+    try {
+      busca = typeof window !== "undefined" && window.location ? String(window.location.search || "") : "";
+      if (busca.indexOf("origem=") !== -1 && window.history && typeof window.history.replaceState === "function") {
+        const resto = (busca.charAt(0) === "?" ? busca.slice(1) : busca).split("&")
+          .filter(function (par) { return par.split("=")[0] !== "origem"; }).join("&");
+        window.history.replaceState(window.history.state, "", window.location.pathname + (resto ? "?" + resto : "") + window.location.hash);
+      }
+    } catch (erro) {
+      // sem trocar o endereco, a contagem segue igual
+    }
+    return busca;
+  })();
+  function buscaDaVisita() {
+    return buscaDaChegada;
+  }
 
   const palco = document.getElementById("palco");
   const avatar = document.getElementById("avatar");
@@ -3249,7 +3287,8 @@ var EndoAfetosV1 = (function () {
         return pedir("/api/inscricoes", {
           corpo: corpoDoCadastroDaConta({
             email: endereco, nome: limparNome(valorDe(nome.entrada), CONFIG.nome_max), documentos: documentos,
-            campos: CONFIG.campos_do_aceite, turnstile: ficha
+            campos: CONFIG.campos_do_aceite, turnstile: ficha,
+            origem: origemDaVisita(buscaDaVisita(), estado.saude ? estado.saude.origens_da_inscricao : null)
           })
         });
       }, function () {
