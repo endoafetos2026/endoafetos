@@ -1482,7 +1482,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
   // inteligência artificial, com a data e a hora de cada emissão); o PDF é desenhado aqui, com os arquivos de
   // relatorio/ (carregados só na hora), e só sai do aparelho quando a pessoa baixa ou compartilha.
 
-  var ARQUIVOS_DO_PDF = ["relatorio/pdf-lib.min.js?v=0f9a5cad07", "relatorio/fontkit.min.js?v=d8df561b9f", "relatorio/relatorio-pdf.js?v=73454108af"];
+  var ARQUIVOS_DO_PDF = ["relatorio/pdf-lib.min.js?v=0f9a5cad07", "relatorio/fontkit.min.js?v=d8df561b9f", "relatorio/relatorio-pdf.js?v=e43096bf93"];
   var relAberto = document.getElementById("rel-aberto");
   var relAviso = document.getElementById("rel-aviso");
   var relForm = document.getElementById("rel-form");
@@ -1519,6 +1519,8 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     return { carregada: false, carregando: false, lidaEm: null, consentido: true, porMes: 2, usados: 0, restantes: 2, quinzena: null, podeGerar: false, automatico: null, lista: [], gerando: false, emitindo: false };
   }
   var rel = relatoriosNovos();
+  // Sobe a cada mudança nos dados da lista: só então a lista se refaz (o editor aberto não perde o que foi digitado).
+  var versaoDaLista = 0;
   var leiturasDosRelatorios = 0;
   var relTentar = document.getElementById("rel-tentar");
 
@@ -1594,6 +1596,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
       rel.podeGerar = typeof dados.pode_gerar === "boolean" ? dados.pode_gerar : rel.restantes > 0;
       rel.automatico = periodoValido(dados.periodo_automatico);
       rel.lista = (Array.isArray(dados.lista) ? dados.lista : []).filter(function (item) { return item && typeof item.id === "string"; }).map(itemDaLista);
+      versaoDaLista += 1;
       // A resposta traz a autorização da bitácora; sem ela (aceito: false), a lista vem vazia e os contadores, zerados.
       rel.consentido = !(dados.consentimento && typeof dados.consentimento === "object" && dados.consentimento.aceito === false);
       abrirRelatorio();
@@ -1634,9 +1637,14 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     relInicio.setAttribute("max", hoje);
     if (relFim.value === "") relFim.value = hoje;
     if (relInicio.value === "") relInicio.value = somarDias(hoje, -29);
-    limpar(relLista);
     document.getElementById("rel-sem-lista").hidden = rel.lista.length > 0;
-    rel.lista.forEach(function (item, posicao) { relLista.appendChild(linhaDoRelatorio(item, posicao)); });
+    // A lista só se refaz quando os dados dela mudam: voltar à aba ou ao aparelho não apaga o que a pessoa está
+    // digitando no editor de perguntas de um relatório.
+    if (relLista.getAttribute("data-versao") !== String(versaoDaLista)) {
+      limpar(relLista);
+      rel.lista.forEach(function (item, posicao) { relLista.appendChild(linhaDoRelatorio(item, posicao)); });
+      relLista.setAttribute("data-versao", String(versaoDaLista));
+    }
   }
 
   // Um relatório guardado: o período, de onde veio, as perguntas guardadas e "Gerar PDF" (nova emissão: não conta).
@@ -1648,20 +1656,26 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     linha.appendChild(C.no("p", null, ORIGENS[item.origem] + (item.criado_em ? " Criado em " + C.data(item.criado_em) + "." : "")));
     linha.appendChild(C.no("p", "dica", item.perguntas.length ? plural(item.perguntas.length, "pergunta guardada", "perguntas guardadas") + "." : "Sem perguntas guardadas."));
     var acoes = C.no("p", "acoes");
+    // Os nomes acessíveis começam pelo texto visível do botão e dizem de qual relatório é.
+    var doRelatorio = " do relatório " + periodo.charAt(0).toLowerCase() + periodo.slice(1);
+    var idDoEditor = "rel-item-" + posicao + "-editor";
     var gerar = C.no("button", "btn btn--pequeno", "Gerar PDF");
     gerar.setAttribute("type", "button");
     gerar.setAttribute("data-emitir", item.id);
-    gerar.setAttribute("aria-label", "Gerar o PDF do relatório: " + periodo.charAt(0).toLowerCase() + periodo.slice(1));
+    gerar.setAttribute("aria-label", "Gerar PDF" + doRelatorio);
     var mudar = C.no("button", "btn btn--pequeno btn--contorno", "Mudar as perguntas");
     mudar.setAttribute("type", "button");
     mudar.setAttribute("data-perguntas", item.id);
     mudar.setAttribute("aria-expanded", "false");
+    mudar.setAttribute("aria-controls", idDoEditor);
+    mudar.setAttribute("aria-label", "Mudar as perguntas" + doRelatorio);
     acoes.appendChild(gerar);
     acoes.appendChild(mudar);
     linha.appendChild(acoes);
     // As perguntas deste relatório, para mudar antes de gerar o PDF de novo (ficam guardadas com ele).
     var editor = C.no("div", "rel-editor");
     editor.hidden = true;
+    editor.id = idDoEditor;
     editor.setAttribute("data-editor", item.id);
     for (var n = 1; n <= 5; n += 1) {
       var caixa = C.no("div", "campo");
@@ -1681,6 +1695,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     var gerarComPerguntas = C.no("button", "btn", "Gerar PDF com estas perguntas");
     gerarComPerguntas.setAttribute("type", "button");
     gerarComPerguntas.setAttribute("data-emitir", item.id);
+    gerarComPerguntas.setAttribute("aria-label", "Gerar PDF com estas perguntas" + doRelatorio);
     editor.appendChild(gerarComPerguntas);
     linha.appendChild(editor);
     return linha;
@@ -1727,8 +1742,8 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     relGerar.disabled = true;
     C.anunciar(relStatus, "Montando o relatório.", "");
     C.pedir("POST", "/api/relatorios/gerar", corpo, token).then(function (resposta) {
-      rel.gerando = false;
       if (!resposta.ok) {
+        rel.gerando = false;
         var erro = resposta.json.erro;
         if (erro === "limite_de_relatorios") {
           rel.restantes = 0;
@@ -1760,11 +1775,17 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
       if (rel.quinzena) rel.quinzena.usada = true;
       rel.podeGerar = false;
       rel.automatico = null;
-      if (dados.relatorio && typeof dados.relatorio.id === "string") rel.lista.unshift(itemDaLista(dados.relatorio));
+      if (dados.relatorio && typeof dados.relatorio.id === "string") {
+        rel.lista.unshift(itemDaLista(dados.relatorio));
+        versaoDaLista += 1;
+      }
       PERGUNTAS.forEach(function (caixa) { caixa.value = ""; });
       desenharRelatorios();
-      C.anunciar(relStatus, "Relatório criado. Ele fica na lista abaixo.", "ok");
-      desenharPdf(dados.modelo, relStatus);
+      // Enquanto o PDF é desenhado (na primeira vez, os arquivos do desenho ainda carregam), nada mais sai daqui.
+      desenharPdf(dados.modelo, relStatus, "Relatório criado e PDF pronto. O relatório fica na lista abaixo.").then(function () {
+        rel.gerando = false;
+        relGerar.disabled = !rel.podeGerar;
+      });
     });
   });
 
@@ -1804,15 +1825,19 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     rel.emitindo = true;
     C.anunciar(relAviso, "Montando o relatório com os registros de agora.", "");
     C.pedir("POST", "/api/relatorios/abrir", corpo, token).then(function (resposta) {
-      rel.emitindo = false;
-      if (!resposta.ok) return recusaDaBitacora(resposta, relAviso);
-      C.anunciar(relAviso, "", "");
+      if (!resposta.ok) {
+        rel.emitindo = false;
+        return recusaDaBitacora(resposta, relAviso);
+      }
       var guardado = resposta.json.relatorio;
       rel.lista.forEach(function (item) {
         if (item.id === id && guardado && typeof guardado === "object") item.perguntas = perguntasValidas(guardado.perguntas);
       });
-      if (corpo.perguntas) desenharRelatorios();
-      desenharPdf(resposta.json.modelo, relAviso);
+      if (corpo.perguntas) {
+        versaoDaLista += 1;
+        desenharRelatorios();
+      }
+      desenharPdf(resposta.json.modelo, relAviso, "PDF pronto.").then(function () { rel.emitindo = false; });
     });
   }
 
@@ -1840,13 +1865,19 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     return desenho;
   }
 
-  function desenharPdf(modelo, saida) {
-    if (!modelo || typeof modelo !== "object") return C.anunciar(saida, C.frase("indisponivel"), "");
+  // Desenha o PDF; o aviso fica em `saida` (perto do botão tocado). Sempre devolve uma promessa que não falha.
+  function desenharPdf(modelo, saida, textoPronto) {
+    if (!modelo || typeof modelo !== "object") {
+      C.anunciar(saida, C.frase("indisponivel"), "");
+      return Promise.resolve();
+    }
     var escolhas = escolhasDoPdf();
     C.anunciar(relProntoStatus, "", "");
+    C.anunciar(saida, "Desenhando o PDF neste aparelho.", "");
     return carregarDesenho().then(function () {
       return window.RelatorioPDF.gerar(modelo, { linguagem: escolhas.linguagem, anexo: escolhas.anexo, nome: relNome.value.trim().slice(0, 120), assistente: AUTOR_DA_ASSISTENTE });
     }).then(function (feito) {
+      C.anunciar(saida, textoPronto, "ok");
       mostrarPdf(feito, modelo);
     }, function () {
       C.anunciar(saida, "Não deu para desenhar o PDF neste aparelho, e nada foi enviado. O relatório está na lista: toque em Gerar PDF para tentar de novo.", "");
@@ -1902,6 +1933,8 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
   document.getElementById("rel-descartar").addEventListener("click", function () {
     descartarPdf();
     C.anunciar(relStatus, "PDF descartado deste aparelho. O relatório continua na lista.", "");
+    // O cartão do PDF some com o botão que tinha o foco: o foco volta ao título da aba.
+    titulos.relatorio.focus();
   });
 
   lerConta();

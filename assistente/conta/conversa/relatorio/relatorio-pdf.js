@@ -99,7 +99,9 @@ function profissional(termo) {
     },
     frasesTitulo: 'Nas palavras da pessoa (texto original)',
     fraseMeta: (f) => `${f.data} · nota ${f.dor}/10${f.menstruacao === 'marcada' ? ' · menstruação marcada' : ''}`,
-    frasesNota: (m, anexo) => `Trechos dos ${m.frases.length === 1 ? 'dia' : m.frases.length + ' dias'} com a nota de dor mais alta, entre ${plural(m.frases_no_total, 'dia com texto', 'dias com texto')}.${anexo ? ' Todos estão no anexo.' : ''}`,
+    frasesNota: (m, anexo) => (m.frases.length === m.frases_no_total
+      ? (m.frases.length === 1 ? 'O único dia com texto no período.' : `Todos os ${m.frases.length} dias com texto no período.`)
+      : `Trechos dos ${m.frases.length} dias com a nota de dor mais alta, entre os ${m.frases_no_total} dias com texto.${anexo ? ' Todos estão no anexo.' : ''}`),
     perguntasTitulo: 'Perguntas para a consulta (escritas pela pessoa)',
     anotacoesTitulo: 'Anotações da consulta',
     anotacao: 'Resposta ou anotação',
@@ -153,30 +155,31 @@ function simples() {
         ['Dias que registrei', `${m.dias_com_registro} de ${m.periodo.dias}`, `${m.dias_sem_registro} sem registro`],
         ['Dor mais forte', m.dor.maxima ? `${m.dor.maxima.valor} de 10` : '—', m.dor.maxima && m.dor.maxima.valor > 0 ? m.dor.maxima.datas : ''],
         ['Dor forte (7 a 10)', plural(m.dor.dias_forte, 'dia', 'dias'), m.dor.datas_forte],
-        ['Menstruação', plural(m.menstruacao.dias_marcados, 'dia', 'dias'), m.menstruacao.quando],
+        ['Marquei menstruação', plural(m.menstruacao.dias_marcados, 'dia', 'dias'), m.menstruacao.quando],
         ['Atrapalhou trabalho ou estudo', plural(trabalho ? trabalho.dias : 0, 'dia', 'dias'), trabalho ? trabalho.quando : ''],
       ];
     },
     datasNosDetalhes: 'as datas estão nos detalhes',
-    notaDaEscala: 'A nota de dor (0 a 10) é a que eu marquei na hora de registrar, uma vez por dia. Dia sem registro não entra nas contas e não quer dizer dia sem dor.',
+    notaDaEscala: 'A nota de dor (0 a 10) é a que eu marquei na hora de registrar, uma vez por dia (não é a dor mais forte do dia). Dia sem registro não entra nas contas e não quer dizer dia sem dor.',
     resumoTitulo: 'O que aconteceu no período',
     resumo: (m) => {
       const itens = [];
       const sem = m.dor.sem_menstruacao;
+      // A bitácora registra só a marcação "Estou menstruada hoje" e a nota do momento: as frases dizem isso, nada além.
       if (sem.dias_com_dor > 0) {
-        itens.push(['Dor fora da menstruação', `tive dor em ${sem.dias_com_dor} dos ${plural(sem.dias, 'dia', 'dias')} que registrei sem menstruação. A nota mais alta foi ${sem.maxima.valor}, em ${sem.maxima.datas}.`]);
+        itens.push(['Dor nos dias sem menstruação marcada', `em ${sem.dias_com_dor} de ${plural(sem.dias, 'dia', 'dias')} que registrei sem marcar menstruação, a nota foi acima de 0. A nota mais alta foi ${sem.maxima.valor}, em ${sem.maxima.datas}.`]);
       }
       const nomes = { ao_evacuar: 'Dor ao evacuar', ao_urinar: 'Dor ao urinar', na_relacao: 'Dor na relação sexual' };
       for (const s of m.situacoes) {
-        const lado = s.com_menstruacao === 0 ? (s.dias === 1 ? 'Fora da menstruação.' : `Os ${s.dias} fora da menstruação.`)
-          : s.sem_menstruacao === 0 ? (s.dias === 1 ? 'Na menstruação.' : `Os ${s.dias} na menstruação.`)
-          : `${s.com_menstruacao} na menstruação e ${s.sem_menstruacao} fora dela.`;
+        const lado = s.com_menstruacao === 0 ? (s.dias === 1 ? 'Sem menstruação marcada.' : `Os ${s.dias} sem menstruação marcada.`)
+          : s.sem_menstruacao === 0 ? (s.dias === 1 ? 'Com menstruação marcada.' : `Os ${s.dias} com menstruação marcada.`)
+          : `${s.com_menstruacao} com e ${s.sem_menstruacao} sem menstruação marcada.`;
         itens.push([nomes[s.codigo], `em ${plural(s.dias, 'dia', 'dias')} (${s.quando}). ${s.dias === 1 ? 'Nota' : 'Nota mais alta'}: ${s.maxima}. ${lado}`]);
       }
       const com = m.dor.com_menstruacao;
       if (m.menstruacao.dias_marcados > 0) {
-        itens.push(['Dor na menstruação', com.dias_com_dor === 0
-          ? `marquei menstruação em ${m.menstruacao.quando} e não tive dor nesses dias.`
+        itens.push(['Dor nos dias em que marquei menstruação', com.dias_com_dor === 0
+          ? `marquei menstruação em ${m.menstruacao.quando}, e a nota foi 0 em todos esses dias.`
           : `marquei menstruação em ${m.menstruacao.quando} (${plural(com.dias, 'dia', 'dias')}). A nota mais alta foi ${com.maxima.valor}${com.media ? `, e a média, ${decimal(com.media.valor)}` : ''}.`]);
       } else if (m.dias_com_registro > 0) {
         itens.push(['Menstruação', 'não marquei nenhum dia no período.']);
@@ -192,21 +195,23 @@ function simples() {
       return itens;
     },
     frasesTitulo: 'Nas minhas palavras',
-    fraseMeta: (f) => `${f.data}, nota ${f.dor} de 10${f.menstruacao === 'marcada' ? ', na menstruação' : ''}`,
-    frasesNota: (m, anexo) => `Dos dias em que a dor estava mais forte.${anexo ? ' Todas as minhas frases estão no fim.' : ''}`,
+    fraseMeta: (f) => `${f.data}, nota ${f.dor} de 10${f.menstruacao === 'marcada' ? ', com menstruação marcada' : ''}`,
+    frasesNota: (m, anexo) => (m.frases.length === m.frases_no_total
+      ? 'Todas as frases que escrevi no período.'
+      : `Das frases que escrevi, as dos dias com a nota de dor mais alta.${anexo ? ' Todas estão no fim.' : ''}`),
     perguntasTitulo: 'O que quero perguntar',
     anotacoesTitulo: 'Anotações da consulta',
     anotacao: 'Resposta ou anotação',
     detalhesTitulo: 'Os detalhes',
     graficoTitulo: 'Minha dor, dia a dia (0 a 10)',
-    legenda: [['forte', '7 a 10'], ['media', '4 a 6'], ['leve', '1 a 3'], ['zero', 'registrei 0'], ['vazio', 'dia sem registro (não quer dizer sem dor)'], ['menstruacao', 'menstruação']],
+    legenda: [['forte', '7 a 10'], ['media', '4 a 6'], ['leve', '1 a 3'], ['zero', 'registrei 0'], ['vazio', 'dia sem registro (não quer dizer sem dor)'], ['menstruacao', 'menstruação marcada']],
     valoresPorDia: 'Notas por dia',
     locaisTitulo: 'Onde doeu',
     local: { pelve: 'Pelve (parte baixa da barriga)', lombar: 'Lombar (parte baixa das costas)' },
-    colunasLocal: ['Onde', 'Dias', 'Nota mais alta', 'Na menstruação', 'Fora dela', 'Quando'],
+    colunasLocal: ['Onde', 'Dias', 'Nota mais alta', 'Marquei menstruação', 'Não marquei', 'Quando'],
     situacoesTitulo: 'Quando doeu',
     situacao: (codigo) => ({ ao_evacuar: 'Ao evacuar', ao_urinar: 'Ao urinar', na_relacao: 'Na relação sexual' })[codigo],
-    colunasSituacao: ['Situação', 'Dias', 'Nota mais alta', 'Na menstruação', 'Fora dela', 'Quando'],
+    colunasSituacao: ['Situação', 'Dias', 'Nota mais alta', 'Marquei menstruação', 'Não marquei', 'Quando'],
     semSituacoes: 'Não marquei dor ao evacuar, ao urinar ou na relação sexual.',
     naoSomar: 'Um mesmo dia pode aparecer em mais de uma linha.',
     impactoTitulo: 'O que a dor atrapalhou',
@@ -370,18 +375,28 @@ async function gerarPdf({ PDFLib, fontkit, fontes, logos, modelo: m, opcoes = {}
     escrever(t.titulo, X0, topo - 49, F.titulo, 20);
     escrever(t.versao.toUpperCase(), X0, topo - 74, F.extra, 7.4, C.rosa);
     selo(X0 + LARGURA, topo - 72);
-    const campos = [];
-    if (nome) campos.push([t.nome, nome]);
-    campos.push([t.periodo, `${m.periodo.texto} (${t.dias(m.periodo.dias)})`]);
-    campos.push([t.gerado, `${m.emissao.texto}`]);
+    // O nome (até 120 caracteres) vai em linha própria, com até duas linhas; o período e a emissão, em duas colunas.
+    let extra = 0;
+    if (nome) {
+      let linhasDoNome = quebrar(nome, F.negrito, 10.5, LARGURA);
+      if (linhasDoNome.length > 2) {
+        let segunda = linhasDoNome[1];
+        while (segunda && largura(`${segunda}…`, F.negrito, 10.5) > LARGURA) segunda = segunda.slice(0, -1);
+        linhasDoNome = [linhasDoNome[0], `${segunda.trimEnd()}…`];
+      }
+      escrever(t.nome.toUpperCase(), X0, topo - 88, F.extra, 7, C.suave);
+      linhasDoNome.forEach((linha, i) => escrever(linha, X0, topo - 98 - i * 13, F.negrito, 10.5));
+      extra = 14 + linhasDoNome.length * 13;
+    }
+    const campos = [[t.periodo, `${m.periodo.texto} (${t.dias(m.periodo.dias)})`], [t.gerado, `${m.emissao.texto}`]];
     const larguraCampo = LARGURA / campos.length;
     campos.forEach(([rotulo, valor], i) => {
       const x = X0 + i * larguraCampo;
-      escrever(rotulo.toUpperCase(), x, topo - 88, F.extra, 7, C.suave);
-      escrever(valor, x, topo - 98, F.negrito, 10.5);
+      escrever(rotulo.toUpperCase(), x, topo - 88 - extra, F.extra, 7, C.suave);
+      escrever(valor, x, topo - 98 - extra, F.negrito, 10.5);
     });
-    linhaH(X0, X0 + LARGURA, topo - 114, 1.2, C.tinta);
-    return topo - 120;
+    linhaH(X0, X0 + LARGURA, topo - 114 - extra, 1.2, C.tinta);
+    return topo - 120 - extra;
   }
   function cabecalhoDasDemais() {
     const topo = A4[1] - 11 * MM;
