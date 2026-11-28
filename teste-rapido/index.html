@@ -238,6 +238,13 @@ main { padding: .75rem 1rem 1.5rem; }
 }
 .privacidade__rotulo { font-weight: 800; }
 .para-quem { margin: 0 0 1rem; font-size: .95rem; }
+/* Boas-vindas de quem chega pelo link de indicacao, e o convite para indicar */
+.indicado { margin: 0 0 1rem; padding: .7rem 1rem; border-radius: var(--radius-sm); background: var(--gold-soft); font-weight: 700; }
+.indicar { margin: 1.25rem 0 0; padding: 1rem 1.1rem; border: 1px dashed var(--lavender); border-radius: var(--radius-sm); }
+.indicar p { margin: 0 0 .75rem; }
+.indicar .btn { margin-bottom: 0; }
+.indicar .indicar__aviso { margin: .6rem 0 0; font-weight: 700; color: var(--rose-dark); }
+.indicar .indicar__aviso:empty { margin: 0; }
 /* Urgencia: parada, neutra e sem vermelho, como a seguranca da conversa */
 .urgente {
   margin: 0 0 1rem;
@@ -590,9 +597,15 @@ function comIdentidade(valor) {
 const VERSAO_TESTE = "0.2.0";
 
 const CONFIG = {
+  // "site" na pagina publica (teste-rapido/); "app" na versao de dentro da conta (assistente/conta/teste/), que o
+  // gerador das paginas grava a partir desta, trocando estas tres linhas (nunca a mao).
+  modo: "site",
   link_assistente: "../assistente/",
   link_inicio: "../",
   endereco_publico: "https://endoafetos.com.br/teste-rapido/",
+  // O link de indicacao: sempre o da pagina publica, com a origem marcada para quem chega se sentir bem-vinda. Nao
+  // leva quem indicou nem nenhum dado: a pagina nao guarda nada.
+  endereco_indicacao: "https://endoafetos.com.br/teste-rapido/?origem=indicacao",
   nota_max: 280,
   guarda_toque_ms: 350
 };
@@ -888,6 +901,9 @@ const TEXTOS = comIdentidade({
   aviso: "Este teste não faz diagnóstico e não substitui uma consulta. Ele ajuda você a organizar o que sente para conversar com um profissional de saúde.",
   para_quem: "É para quem ainda não tem diagnóstico de endometriose. Se você já tem, a {assistente} pode ajudar no seu acompanhamento. Se você tem menos de 18 anos, pode fazer o teste e mostrar o resumo a uma pessoa adulta de confiança.",
   privacidade_rotulo: "Sem cadastro e sem envio.",
+  privacidade_rotulo_app: "Nada vai para a sua conta nem é enviado.",
+  privacidade_app: "Suas respostas são dados de saúde, que a lei considera sensíveis. Elas ficam só neste aparelho e não entram na sua conta nem na conversa com a {assistente}: a EndoAfetos não recebe, não grava e não vê suas respostas. Tudo some quando você fecha a página ou toca em outra aba do painel.",
+  para_quem_app: "É para quem ainda não tem diagnóstico de endometriose. Se você já tem, a conversa com a {assistente} pode ajudar você a se preparar para as consultas.",
   privacidade: "Suas respostas são dados de saúde, que a lei considera sensíveis. Elas ficam só neste aparelho: a EndoAfetos não recebe, não grava e não vê suas respostas, e tudo some quando você fecha a página.",
   passo_adolescente: "Se você tem menos de 18 anos, vale ir à consulta com uma pessoa adulta de confiança e perguntar se há, na sua região, atendimento em ginecologia para adolescentes: a diretriz NICE sugere considerar esse cuidado nessa idade.",
   passo_impacto_habitual: "Mesmo sem os sinais que este teste pergunta, sintomas que já atrapalham a sua rotina pedem uma consulta: marque um horário no posto de saúde (UBS) e leve este resumo.",
@@ -925,9 +941,16 @@ const TEXTOS = comIdentidade({
   carimbo: "Feito em {data}. Versão do teste {teste}; versão dos critérios {regras}.",
   provisoria: " (provisória)",
   privacidade_final: "Este resultado some quando você fecha a página: nada foi enviado nem guardado. Para levar à consulta, salve, imprima ou mande o resumo para você.",
-  conversar_titulo: "Quer conversar sobre isso?",
-  conversar_texto: "Com uma conta gratuita, a {assistente}, assistente virtual da EndoAfetos, ajuda você a entender o resultado e a organizar suas dúvidas para a consulta. Ela também não faz diagnóstico, e o resultado deste teste não vai junto: conte a ela o que quiser.",
-  botao_conversar: "Conversar com a {assistente}",
+  conversar_titulo: "Conheça a {assistente}",
+  conversar_texto: "A {assistente} é a assistente virtual da EndoAfetos: ela tira dúvidas sobre endometriose e ajuda você a organizar o que perguntar na consulta. Para conversar, é preciso ter conta, com 18 anos ou mais, e a conta gratuita já basta para começar. Ela também não faz diagnóstico, e este resultado não vai junto para a conversa: conte só o que quiser.",
+  botao_conversar: "Conhecer a {assistente}",
+  conversar_titulo_app: "Quer conversar sobre isso?",
+  conversar_texto_app: "Na conversa, a {assistente} tira dúvidas sobre endometriose e ajuda você a organizar o que perguntar na consulta. Ela também não faz diagnóstico, e este resultado não vai junto para a conversa: conte só o que quiser.",
+  botao_conversar_app: "Voltar à conversa",
+  indicado: "Este teste chegou até você por uma indicação. Que bom ter você aqui.",
+  indicar_chamada: "Conhece alguém que vive com cólica forte ou com uma dor que atrapalha a vida? Indique o teste: é gratuito e sem cadastro.",
+  indicar_copiado: "Link do teste copiado. É só colar na conversa com quem você quer indicar.",
+  indicar_manual: "Copie e envie este endereço: {endereco}",
   botao_imprimir: "Salvar ou imprimir o resumo",
   botao_enviar: "Mandar o resumo por mensagem ou e-mail",
   aviso_envio: "O resumo tem dados de saúde: confira para quem vai antes de mandar.",
@@ -1192,6 +1215,17 @@ function dentroDaGuarda(agora, mudouEm, guarda) {
   const flor = document.getElementById("flor");
   const movimentoReduzido = Boolean(window.matchMedia) &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // A versao de dentro da conta (o gerador troca o modo): o convite volta a conversa e nada leva ao site.
+  const noApp = CONFIG.modo === "app";
+
+  // Quem chega pelo link de indicacao ve uma frase de boas-vindas. O endereco so diz a origem, nunca quem indicou.
+  function veioPorIndicacao() {
+    try {
+      return /(?:^\?|&)origem=indicacao(?:&|$)/.test(String((window.location && window.location.search) || ""));
+    } catch (erro) {
+      return false;
+    }
+  }
 
   // Estado so em memoria: some ao fechar ou recarregar a pagina. Nada e enviado nem guardado.
   const estado = { respostas: {}, posicao: 0, mudouEm: -Infinity, concluidaEm: null, petalas: 0 };
@@ -1339,21 +1373,29 @@ function dentroDaGuarda(agora, mudouEm, guarda) {
     });
     const aviso = no("p", "aviso", TEXTOS.aviso);
     aviso.setAttribute("role", "note");
-    const paraQuem = no("p", "para-quem", TEXTOS.para_quem);
+    const paraQuem = no("p", "para-quem", noApp ? TEXTOS.para_quem_app : TEXTOS.para_quem);
     const privacidade = no("p", "privacidade");
-    privacidade.appendChild(no("span", "privacidade__rotulo", TEXTOS.privacidade_rotulo));
-    privacidade.appendChild(document.createTextNode(" " + TEXTOS.privacidade));
+    privacidade.appendChild(no("span", "privacidade__rotulo", noApp ? TEXTOS.privacidade_rotulo_app : TEXTOS.privacidade_rotulo));
+    privacidade.appendChild(document.createTextNode(" " + (noApp ? TEXTOS.privacidade_app : TEXTOS.privacidade)));
     const base = no("p", "base", preencher(TEXTOS.base, { base: REGRAS.base }));
     const comecar = botao("btn", TEXTOS.botao_comecar, function () {
       recomecar();
       irPara(0);
     });
-    const conversar = ligacao("ligacao-simples", TEXTOS.ligacao_conversar, CONFIG.link_assistente);
-    // Os botoes vem logo depois do aviso, dentro do cartao, como no quiz: a abertura nao pode parecer um termo.
+    // Os botoes vem logo depois do aviso, dentro do cartao, como no quiz: a abertura nao pode parecer um termo. No app,
+    // a conversa ja esta na barra: sem a ligacao "Prefiro conversar".
     const inicio = no("div", "abertura__acoes");
     inicio.appendChild(comecar);
-    inicio.appendChild(conversar);
-    mostrar([selo, titulo, abertura, caminho, aviso, inicio, privacidade, paraQuem, blocoUrgente(), base], titulo, [], focar);
+    if (!noApp) inicio.appendChild(ligacao("ligacao-simples", TEXTOS.ligacao_conversar, CONFIG.link_assistente));
+    const blocos = [selo, titulo];
+    // A saudacao e de chegada: nao volta depois de Parar nem de Apagar (a abertura fica pronta para a proxima pessoa).
+    if (!noApp && !mensagem && veioPorIndicacao()) blocos.push(no("p", "indicado", TEXTOS.indicado));
+    blocos.push(abertura, caminho, aviso, inicio);
+    // No app, o convite para indicar vem logo abaixo do comecar; no site, no fim da abertura.
+    if (noApp) blocos.push(blocoIndicar());
+    blocos.push(privacidade, paraQuem, blocoUrgente(), base);
+    if (!noApp) blocos.push(blocoIndicar());
+    mostrar(blocos, titulo, [], focar);
     if (mensagem) retorno.textContent = mensagem;
   }
 
@@ -1519,6 +1561,46 @@ function dentroDaGuarda(agora, mudouEm, guarda) {
     }
   }
 
+  // Indicar: o link publico do teste e uma frase, nunca as respostas. Com a folha de compartilhar do aparelho; se ela
+  // nao existe ou recusa (fora a desistencia da pessoa), copia o link; sem copiar, mostra o endereco para copiar a mao.
+  // `saida` e onde vai o aviso: perto do botao que a pessoa tocou.
+  function indicar(saida) {
+    const navegador = typeof window.navigator === "object" && window.navigator !== null ? window.navigator : null;
+    const manual = preencher(TEXTOS.indicar_manual, { endereco: CONFIG.endereco_indicacao });
+    function copiar() {
+      if (navegador && navegador.clipboard && typeof navegador.clipboard.writeText === "function") {
+        navegador.clipboard.writeText(CONFIG.endereco_indicacao).then(
+          function () { saida.textContent = TEXTOS.indicar_copiado; },
+          function () { saida.textContent = manual; }
+        );
+        return;
+      }
+      saida.textContent = manual;
+    }
+    if (navegador && typeof navegador.share === "function") {
+      try {
+        const promessa = navegador.share({ title: TEXTOS.indicar_titulo, text: TEXTOS.indicar_texto, url: CONFIG.endereco_indicacao });
+        if (promessa && typeof promessa.catch === "function") {
+          promessa.catch(function (erro) { if (!erro || erro.name !== "AbortError") copiar(); });
+        }
+      } catch (erro) {
+        copiar();
+      }
+      return;
+    }
+    copiar();
+  }
+
+  function blocoIndicar() {
+    const bloco = no("div", "indicar so-tela");
+    bloco.appendChild(no("p", "", TEXTOS.indicar_chamada));
+    const aviso = no("p", "indicar__aviso");
+    aviso.setAttribute("role", "status");
+    bloco.appendChild(botao("btn btn--contorno", TEXTOS.botao_indicar, function () { indicar(aviso); }));
+    bloco.appendChild(aviso);
+    return bloco;
+  }
+
   function telaResultado() {
     const respostas = semOcultas(estado.respostas);
     const resultado = avaliar(respostas);
@@ -1553,7 +1635,8 @@ function dentroDaGuarda(agora, mudouEm, guarda) {
     }
     blocos.push(secao(TEXTOS.significa_titulo, [no("p", "", categoria.significado)]));
     const passos = categoria.passos.concat(resultado.prioridades.map(function (id) { return PRIORIDADES[id].passo; }));
-    if (resultado.sinais.length > 0 || resultado.categoria === "recomendada") passos.push(TEXTOS.passo_adolescente);
+    // A conta e so para 18 anos ou mais: no app, sem o passo da adolescencia.
+    if (!noApp && (resultado.sinais.length > 0 || resultado.categoria === "recomendada")) passos.push(TEXTOS.passo_adolescente);
     // Quem contou sintomas que atrapalham a rotina, sem nenhum sinal perguntado, nao ouve "se algum sintoma aparecer".
     if (resultado.categoria === "habitual" && resultado.contexto.indexOf("impacto") !== -1) passos.unshift(TEXTOS.passo_impacto_habitual);
     blocos.push(secao(TEXTOS.passos_titulo, [listaDeTextos(passos), blocoUrgente()]));
@@ -1562,10 +1645,11 @@ function dentroDaGuarda(agora, mudouEm, guarda) {
     blocos.push(no("p", "carimbo", preencher(TEXTOS.carimbo, { data: formatarData(estado.concluidaEm), teste: resultado.teste, regras: versaoLegivel(resultado.regras) }) +
       " " + preencher(TEXTOS.base, { base: REGRAS.base })));
 
+    // O convite: no site, conhecer a assistente (a conta gratuita); no app, voltar a conversa.
     const conversar = no("section", "conversar so-tela");
-    conversar.appendChild(no("h2", "", TEXTOS.conversar_titulo));
-    conversar.appendChild(no("p", "", TEXTOS.conversar_texto));
-    conversar.appendChild(ligacao("btn", TEXTOS.botao_conversar, CONFIG.link_assistente));
+    conversar.appendChild(no("h2", "", noApp ? TEXTOS.conversar_titulo_app : TEXTOS.conversar_titulo));
+    conversar.appendChild(no("p", "", noApp ? TEXTOS.conversar_texto_app : TEXTOS.conversar_texto));
+    conversar.appendChild(ligacao("btn", noApp ? TEXTOS.botao_conversar_app : TEXTOS.botao_conversar, CONFIG.link_assistente));
     blocos.push(conversar);
     // A frase pratica fica a vista, logo acima dos botoes, e nao no fim da letra miuda.
     blocos.push(no("p", "privacidade privacidade--final so-tela", TEXTOS.privacidade_final));
@@ -1589,12 +1673,8 @@ function dentroDaGuarda(agora, mudouEm, guarda) {
         );
       }));
     }
-    if (podeCompartilhar) {
-      // Indicar leva so o endereco do teste e uma frase: nunca as respostas.
-      botoes.push(botao("ligacao-botao", TEXTOS.botao_indicar, function () {
-        compartilhar({ title: TEXTOS.indicar_titulo, text: TEXTOS.indicar_texto, url: CONFIG.endereco_publico });
-      }));
-    }
+    // Indicar leva so o endereco do teste e uma frase: nunca as respostas.
+    botoes.push(botao("ligacao-botao", TEXTOS.botao_indicar, function () { indicar(retorno); }));
     botoes.push(botao("ligacao-botao", TEXTOS.botao_revisar, function () { irPara(0); }));
     botoes.push(botao("ligacao-botao", TEXTOS.botao_refazer, function () {
       recomecar();
@@ -1605,7 +1685,8 @@ function dentroDaGuarda(agora, mudouEm, guarda) {
       recomecar();
       telaInicial(TEXTOS.apagado, true);
     }));
-    botoes.push(ligacao("ligacao-simples", TEXTOS.ligacao_inicio, CONFIG.link_inicio));
+    // No app, nenhuma ligacao leva ao site (a pessoa nao sai do app por acaso).
+    if (CONFIG.link_inicio) botoes.push(ligacao("ligacao-simples", TEXTOS.ligacao_inicio, CONFIG.link_inicio));
     mostrar(blocos, titulo, botoes, true);
   }
 

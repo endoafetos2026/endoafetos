@@ -1,0 +1,1778 @@
+<!doctype html>
+<html lang="pt-BR" data-cara="v1">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste rápido | Maria FlorIA | EndoAfetos</title>
+<meta name="description" content="Em cerca de 2 minutos, organize sintomas que podem ter relação com a endometriose e receba um resultado claro, com próximos passos. Não é diagnóstico. Nada é enviado nem guardado.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EndoAfetos">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Teste rápido de sintomas | EndoAfetos">
+<meta property="og:description" content="Em cerca de 2 minutos, organize o que você sente e receba próximos passos claros. Não é diagnóstico. Suas respostas não vão para a EndoAfetos.">
+<meta property="og:url" content="https://endoafetos.com.br/teste-rapido/">
+<meta property="og:image" content="https://endoafetos.com.br/assets/logo.jpg">
+<meta property="og:image:alt" content="EndoAfetos, rede de apoio para mulheres com endometriose">
+<link rel="icon" type="image/png" href="../../../assets/logo.png">
+<style>
+/* Teste rapido de sintomas: paleta e tipografia do site EndoAfetos, sem carregar nada de fora */
+:root {
+  /* ==== CORES:INICIO ==== */
+  --cream: #f8f4f2;
+  --cream-2: #efe8ec;
+  --surface: #ffffff;
+  --rose: #b3427a;
+  --rose-dark: #8c2f5f;
+  --rose-mist: #f9eef3;
+  --gold-soft: #e7e0f6;
+  --lavender: #8a62a3;
+  --lavender-soft: #e4dbef;
+  --ink: #494f83;
+  --ink-soft: #6c6b88;
+  --line: #e6dde3;
+  /* ==== CORES:FIM ==== */
+  /* ==== FONTES:INICIO ==== */
+  --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --sans: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  /* ==== FONTES:FIM ==== */
+  --radius: 20px;
+  --radius-sm: 12px;
+  --shadow: 0 18px 45px -22px rgba(73, 79, 131, 0.40);
+  --shadow-sm: 0 8px 22px -14px rgba(73, 79, 131, 0.38);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--ink);
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, var(--gold-soft) 0%, transparent 55%),
+    linear-gradient(180deg, var(--cream) 0%, var(--cream-2) 100%);
+}
+img { max-width: 100%; }
+p { margin: 0 0 1em; }
+:focus-visible { outline: 3px solid var(--rose-dark); outline-offset: 3px; border-radius: 4px; }
+main:focus { outline: none; }
+.so-leitor { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.pular {
+  position: absolute; left: 1rem; top: -5rem; z-index: 10;
+  display: inline-flex; align-items: center; min-height: 44px;
+  padding: .6rem 1rem;
+  background: var(--surface); color: var(--rose-dark);
+  font-weight: 700;
+  border: 2px solid var(--rose-dark); border-radius: var(--radius-sm);
+}
+.pular:focus { top: 1rem; }
+
+.topo { display: flex; justify-content: center; padding: 1rem 1rem .25rem; }
+/* Espaco por margem, nao por gap em flex: o Safari do iOS anterior ao 14.5 ignora o gap */
+.topo__marca { display: inline-flex; align-items: center; min-height: 44px; margin: 0; color: var(--ink); text-decoration: none; }
+.topo__logo { width: 46px; height: auto; margin-right: .55rem; }
+.topo__nome { font-family: var(--serif); font-size: 1.4rem; font-weight: 600; color: var(--ink); }
+.topo__nome em { font-style: normal; color: var(--rose-dark); }
+
+main { padding: .75rem 1rem 1.5rem; }
+.cartao {
+  position: relative;
+  max-width: 640px;
+  margin: 0 auto;
+  /* Valor de reserva antes de cada clamp(): o iOS anterior ao 13.4 descarta a declaracao com clamp */
+  padding: 1.15rem;
+  padding: clamp(1.15rem, 5vw, 2.25rem);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ---------- A flor do progresso: as petalas acendem conforme as perguntas sao respondidas; no fim, a margarida abre ---------- */
+.flor { position: relative; width: 88px; height: 88px; margin: 0 auto .9rem; }
+.flor__desenho { display: block; width: 88px; height: 88px; overflow: visible; transform-origin: 50% 50%; }
+.petala ellipse { fill: var(--surface); stroke: var(--lavender); stroke-width: .9; transform-box: fill-box; transform-origin: center; transition: fill .4s ease, stroke .4s ease; }
+.flor__miolo { fill: var(--lavender-soft); stroke: var(--lavender); stroke-width: .9; transition: fill .4s ease, stroke .4s ease; }
+.flor[data-petalas="1"] .petala:nth-child(-n+1) ellipse,
+.flor[data-petalas="2"] .petala:nth-child(-n+2) ellipse,
+.flor[data-petalas="3"] .petala:nth-child(-n+3) ellipse,
+.flor[data-petalas="4"] .petala:nth-child(-n+4) ellipse,
+.flor[data-petalas="5"] .petala:nth-child(-n+5) ellipse,
+.flor[data-petalas="6"] .petala:nth-child(-n+6) ellipse,
+.flor[data-petalas="7"] .petala:nth-child(-n+7) ellipse,
+.flor[data-petalas="8"] .petala:nth-child(-n+8) ellipse,
+.flor[data-petalas="9"] .petala:nth-child(-n+9) ellipse,
+.flor[data-petalas="10"] .petala:nth-child(-n+10) ellipse,
+.flor[data-petalas="11"] .petala:nth-child(-n+11) ellipse,
+.flor[data-petalas="12"] .petala ellipse { fill: var(--rosa-suave, #eccbdb); stroke: var(--rose-dark); }
+/* A petala que acabou de acender brota (data-nova diz qual) */
+.flor[data-nova="1"] .petala:nth-child(1) ellipse,
+.flor[data-nova="2"] .petala:nth-child(2) ellipse,
+.flor[data-nova="3"] .petala:nth-child(3) ellipse,
+.flor[data-nova="4"] .petala:nth-child(4) ellipse,
+.flor[data-nova="5"] .petala:nth-child(5) ellipse,
+.flor[data-nova="6"] .petala:nth-child(6) ellipse,
+.flor[data-nova="7"] .petala:nth-child(7) ellipse,
+.flor[data-nova="8"] .petala:nth-child(8) ellipse,
+.flor[data-nova="9"] .petala:nth-child(9) ellipse,
+.flor[data-nova="10"] .petala:nth-child(10) ellipse,
+.flor[data-nova="11"] .petala:nth-child(11) ellipse,
+.flor[data-nova="12"] .petala:nth-child(12) ellipse { animation: brotar .55s cubic-bezier(.3, .7, .3, 1.4) 1 both; }
+@keyframes brotar { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
+/* No resultado, a margarida de verdade: petalas brancas e miolo dourado, e a borboleta pousa */
+.flor[data-fim="sim"] .petala ellipse { fill: #ffffff; stroke: var(--rose-dark); }
+.flor[data-fim="sim"] .flor__miolo { fill: var(--ouro, #f4c95d); stroke: #a8761a; }
+.flor[data-fim="sim"] .flor__desenho { animation: desabrochar 1.1s cubic-bezier(.3, .7, .3, 1) 1 both; }
+@keyframes desabrochar { 0% { transform: scale(.82) rotate(-28deg); } 60% { transform: scale(1.08) rotate(6deg); } 100% { transform: scale(1) rotate(0); } }
+.flor__borboleta { position: absolute; top: -24px; right: -44px; width: 48px; height: 48px; opacity: 0; visibility: hidden; }
+.flor[data-fim="sim"] .flor__borboleta { opacity: 1; visibility: visible; animation: pousar 1.8s cubic-bezier(.25, .8, .3, 1) .35s 1 both; }
+@keyframes pousar {
+  0% { opacity: 0; transform: translate3d(36px, -60px, 0) rotate(-22deg) scale(.7); }
+  30% { opacity: 1; }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0) scale(1); }
+}
+/* A borboleta da marca (o mesmo desenho da conversa), com cores de reserva para a cara de hoje */
+.v1-bf { display: block; width: 100%; height: 100%; overflow: visible; }
+.v1-asa { transform-box: view-box; transform-origin: 60px 58px; }
+/* Numero par de batidas: com alternate, a ultima volta ao comeco e a asa termina aberta, sem salto */
+.flor[data-fim="sim"] .v1-asa { animation: bater-asas .28s ease-in-out .35s 6 alternate; }
+@keyframes bater-asas { from { transform: scaleX(1); } to { transform: scaleX(.35); } }
+.v1-asa-sup { fill: var(--bf-asa-sup, #b9a5ef); stroke: var(--bf-contorno, #8c2f5f); stroke-width: 2.6; stroke-linejoin: round; }
+.v1-asa-sup-luz { fill: var(--bf-asa-sup-luz, #cdbdf6); }
+.v1-asa-inf { fill: var(--bf-asa-inf, #dcc0f2); stroke: var(--bf-contorno, #8c2f5f); stroke-width: 2.6; stroke-linejoin: round; }
+.v1-asa-inf-luz { fill: var(--bf-asa-inf-luz, #ead8f8); }
+.v1-pinta { fill: var(--bf-pinta, #e59fc2); }
+.v1-veio { fill: none; stroke: var(--bf-contorno, #8c2f5f); stroke-width: 2.2; stroke-linecap: round; }
+.v1-antena { fill: none; stroke: var(--bf-contorno, #8c2f5f); stroke-width: 2; stroke-linecap: round; }
+.v1-antena-ponta, .v1-tronco { fill: var(--bf-contorno, #8c2f5f); }
+.v1-cabeca { fill: var(--bf-cabeca, #fff8fb); stroke: var(--bf-contorno, #8c2f5f); stroke-width: 2.6; }
+.v1-olhos-ponto { display: none; }
+.v1-olhos-arco { fill: none; stroke: var(--bf-olho, #3d3566); stroke-width: 1.35; stroke-linecap: round; }
+
+/* ---------- Textos ---------- */
+.selo {
+  display: inline-block;
+  margin: 0 0 .7rem;
+  padding: .2rem .75rem;
+  border-radius: 999px;
+  background: var(--rose-mist);
+  color: var(--rose-dark);
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.selo--etapa { background: var(--lavender-soft); color: var(--ink); }
+.titulo {
+  margin: 0 0 .6em;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.5rem;
+  font-size: clamp(1.5rem, 6vw, 2.1rem);
+  line-height: 1.2;
+  color: var(--ink);
+}
+.titulo--pergunta { font-size: 1.3rem; font-size: clamp(1.3rem, 5.2vw, 1.7rem); }
+.titulo__nome, .titulo__sub, .progresso, .enunciado { display: block; }
+.titulo__sub { margin-top: .3rem; font-size: .62em; font-style: italic; color: var(--rose-dark); }
+.progresso {
+  margin-bottom: .5rem;
+  font-family: var(--sans);
+  font-size: .8rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--rose-dark);
+}
+.dica { margin: -.25rem 0 1rem; font-size: .95rem; color: var(--ink-soft); }
+.base { font-size: .88rem; color: var(--ink-soft); }
+
+/* O caminho das etapas, na tela de abertura */
+.caminho { display: flex; flex-wrap: wrap; margin: 1.1rem 0 .9rem; padding: 0; list-style: none; }
+.caminho__etapa {
+  display: flex; align-items: center;
+  flex: 1 1 10rem;
+  margin: 0 .6rem .6rem 0;
+  padding: .55rem .75rem;
+  border: 1px dashed var(--lavender);
+  border-radius: var(--radius-sm);
+  font-size: .95rem;
+  font-weight: 700;
+}
+.caminho__numero {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex: none;
+  width: 1.8rem; height: 1.8rem;
+  margin-right: .55rem;
+  border-radius: 50%;
+  background: var(--lavender-soft);
+  font-size: .85rem;
+  font-weight: 800;
+}
+
+.aviso {
+  margin: .25rem 0 1rem;
+  padding: .85rem 1rem;
+  border-left: 6px solid var(--rose);
+  border-radius: var(--radius-sm);
+  background: var(--rose-mist);
+  font-weight: 600;
+}
+.privacidade {
+  margin: 0 0 1rem;
+  padding: .75rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--lavender-soft);
+  font-size: .95rem;
+}
+.privacidade__rotulo { font-weight: 800; }
+.para-quem { margin: 0 0 1rem; font-size: .95rem; }
+/* Boas-vindas de quem chega pelo link de indicacao, e o convite para indicar */
+.indicado { margin: 0 0 1rem; padding: .7rem 1rem; border-radius: var(--radius-sm); background: var(--gold-soft); font-weight: 700; }
+.indicar { margin: 1.25rem 0 0; padding: 1rem 1.1rem; border: 1px dashed var(--lavender); border-radius: var(--radius-sm); }
+.indicar p { margin: 0 0 .75rem; }
+.indicar .btn { margin-bottom: 0; }
+.indicar .indicar__aviso { margin: .6rem 0 0; font-weight: 700; color: var(--rose-dark); }
+.indicar .indicar__aviso:empty { margin: 0; }
+/* Urgencia: parada, neutra e sem vermelho, como a seguranca da conversa */
+.urgente {
+  margin: 0 0 1rem;
+  padding: .85rem 1rem;
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--ink-soft);
+  border-radius: var(--radius-sm);
+  background: var(--cream);
+  font-size: .95rem;
+}
+.urgente p { margin: 0; }
+.urgente .urgente__logo { margin-top: .5rem; }
+.urgente__titulo { display: block; margin-bottom: .2rem; font-weight: 800; }
+
+/* ---------- Alternativas ---------- */
+.alternativas { display: grid; grid-gap: .7rem; gap: .7rem; }
+.alt {
+  display: flex; align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: .8rem 1rem;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--lavender);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+/* A bolinha de marcar e desenho: o estado de verdade e o aria-pressed, que o leitor de tela anuncia */
+.alt::before {
+  content: "";
+  flex: none;
+  width: 1.15rem; height: 1.15rem;
+  margin-right: .75rem;
+  border: 2px solid var(--lavender);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.alt:hover { background: var(--lavender-soft); }
+.alt[aria-pressed="true"] { border: 3px solid var(--rose-dark); background: var(--rose-mist); font-weight: 700; }
+.alt[aria-pressed="true"]::before { border-color: var(--rose-dark); background: var(--rose-dark); box-shadow: inset 0 0 0 3px var(--surface); }
+.alt:active { transform: scale(.98); }
+
+.campo__texto {
+  display: block;
+  width: 100%;
+  min-height: 6.5rem;
+  padding: .7rem .9rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 2px solid var(--ink-soft);
+  border-radius: var(--radius-sm);
+  resize: vertical;
+}
+.campo__conta { margin: .35rem 0 0; font-size: .85rem; color: var(--ink-soft); text-align: right; }
+
+/* ---------- Acoes ---------- */
+#retorno { min-height: 1.6em; margin-top: .75rem; font-weight: 700; color: var(--rose-dark); }
+#acoes { margin-top: .5rem; }
+#acoes:empty { display: none; }
+.btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin: 0 0 .65rem;
+  padding: .8rem 1.5rem;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  background: linear-gradient(135deg, var(--rose) 0%, var(--rose-dark) 100%);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.btn--contorno { color: var(--rose-dark); background: var(--surface); border-color: var(--rose-dark); box-shadow: none; }
+.ligacao-simples, .ligacao-botao {
+  display: inline-flex; align-items: center;
+  min-height: 44px;
+  margin: 0 1.1rem .25rem 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 800;
+  color: var(--rose-dark);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.ligacao-botao--discreta { font-weight: 700; color: var(--ink-soft); }
+
+/* ---------- Entre as etapas ---------- */
+.saber { margin: .5rem 0 0; padding: 1rem 1.1rem; border-radius: var(--radius-sm); background: var(--gold-soft); }
+.saber p { margin: 0; }
+.saber__rotulo { display: block; margin-bottom: .25rem; font-weight: 800; }
+
+/* ---------- Resultado ---------- */
+.escala { display: flex; margin: .25rem 0 1.25rem; padding: 0; list-style: none; }
+.escala__nivel {
+  flex: 1 1 0;
+  margin: 0 .45rem 0 0;
+  padding: .6rem .4rem .5rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: .82rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--ink-soft);
+}
+.escala__nivel:last-child { margin-right: 0; }
+/* Marcas iguais e destaque so no nivel atual: nada de semaforo (verde, amarelo, vermelho), que leria como risco */
+.escala__marca { display: block; width: 60%; height: 6px; margin: 0 auto .45rem; border-radius: 999px; background: var(--lavender-soft); }
+.escala__nivel--atual .escala__marca { background: var(--lilas, #7459c4); }
+.escala__nivel--atual { border-width: 3px; border-color: var(--lilas, #7459c4); color: var(--ink); background: var(--surface); box-shadow: var(--shadow-sm); }
+.escala__seu { display: block; margin-top: .2rem; font-size: .7rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+
+.resultado {
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.1rem;
+  border-left: 6px solid var(--lilas, #7459c4);
+  border-radius: var(--radius-sm);
+  background: var(--lavender-soft);
+}
+.resultado p { margin: 0; }
+.resultado--inconclusiva { border-left-color: var(--ink-soft); background: var(--cream); }
+.resultado__frase { font-size: 1.08rem; font-weight: 700; }
+
+.secao { margin: 1.4rem 0 0; }
+.secao h2, .conversar h2 { margin: 0 0 .5rem; font-family: var(--serif); font-weight: 600; font-size: 1.2rem; line-height: 1.25; color: var(--ink); }
+.secao ul { margin: 0; padding-left: 1.25rem; }
+.secao li { margin: 0 0 .4rem; }
+.secao .respostas { padding-left: 0; list-style: none; }
+.respostas li { display: flex; flex-wrap: wrap; margin: 0; padding: .45rem 0; border-bottom: 1px solid var(--line); }
+.respostas__pergunta { flex: 1 1 14rem; margin-right: 1rem; }
+/* min-width: 0 deixa a anotacao com palavra longa quebrar dentro da linha; pre-line guarda as quebras que ela fez */
+.respostas__pergunta, .respostas__resposta { min-width: 0; }
+.respostas__resposta { max-width: 100%; font-weight: 800; white-space: pre-line; }
+.carimbo { margin: 1.25rem 0 0; font-size: .85rem; color: var(--ink-soft); }
+.conversar { margin: 1.5rem 0 0; padding: 1.1rem; border-radius: var(--radius-sm); background: var(--rose-mist); }
+.conversar p { margin: 0 0 .9rem; }
+.conversar .btn { margin-bottom: 0; }
+.abertura__acoes { margin: .25rem 0 1.25rem; }
+.privacidade--final { margin: 1.25rem 0 0; }
+.so-impressao { display: none; }
+
+.rodape { padding: 0 1rem 2rem; text-align: center; font-size: .92rem; color: var(--ink); }
+.rodape p { margin: 0; }
+/* Rodape institucional (26/11): os canais de emergencia com desenho e legenda, discretos. Gerado pelo gerador das
+   paginas: nao edite o que esta entre os marcadores. */
+/* ==== EMERGENCIA:INICIO ==== */
+.rodape-canais { max-width: 40rem; margin: 2rem auto 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); text-align: left; font-size: .85rem; line-height: 1.4; color: var(--ink); }
+.rodape-canais .rodape-canais__titulo { margin: 0 0 .2rem; font-family: var(--sans); font-size: .92rem; font-weight: 700; line-height: 1.3; color: var(--ink); }
+.rodape-canais .rodape-canais__frase { margin: 0 0 .6rem; }
+.rodape-canais .rodape-canais__lista { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+.rodape-canais .rodape-canais__item { flex: 1 1 13rem; margin: 0 1rem .1rem 0; }
+.rodape-canais__canal { display: flex; align-items: flex-start; min-height: 44px; padding: .35rem 0; color: inherit; text-decoration: none; }
+.rodape-canais__icone { flex: none; width: 20px; height: 20px; margin: .1rem .6rem 0 0; opacity: .75; }
+.rodape-canais__nome { display: block; font-weight: 700; color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.rodape-canais__legenda { display: block; font-size: .8rem; }
+.rodape-canais__canal:hover .rodape-canais__nome, .rodape-canais__canal:focus-visible .rodape-canais__nome { text-decoration-thickness: 2px; }
+.rodape-canais__canal:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+main > .rodape-canais { max-width: none; margin-left: 0; margin-right: 0; }
+.rodape-documentos { max-width: 40rem; margin: 0 auto 1.25rem; text-align: left; font-size: .8rem; line-height: 1.4; color: var(--ink); }
+.rodape-documentos__documento { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.rodape-documentos__documento:hover, .rodape-documentos__documento:focus-visible { color: inherit; text-decoration-thickness: 2px; }
+.rodape-documentos__documento:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+main > .rodape-documentos { max-width: none; margin-left: 0; margin-right: 0; }
+/* ==== EMERGENCIA:FIM ==== */
+
+@media (min-width: 520px) {
+  .btn { display: inline-flex; width: auto; min-width: 13rem; margin-right: .65rem; }
+}
+@media (max-width: 380px) {
+  .escala__nivel { font-size: .74rem; }
+}
+/* Abaixo de 360 px os tres niveis nao cabem lado a lado: um embaixo do outro */
+@media (max-width: 359px) {
+  .escala { display: block; }
+  .escala__nivel { display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 .4rem; padding: .45rem .7rem; font-size: .85rem; text-align: left; }
+  .escala__nivel:last-child { margin-bottom: 0; }
+  .escala__marca { flex: none; width: 1.5rem; margin: 0 .6rem 0 0; }
+  .escala__seu { margin: 0 0 0 auto; }
+}
+/* Impressao (ou salvar em PDF): o nome do documento, o resultado e as respostas, em fundo branco */
+@media print {
+  body { background: #ffffff; color: #000000; font-size: 11pt; }
+  .pular, .topo, .rodape, #acoes, #retorno, .flor, .so-tela { display: none !important; }
+  .so-impressao { display: block; margin: 0 0 .5rem; font-weight: 800; }
+  .cartao { max-width: none; padding: 0; border: 0; box-shadow: none; }
+  .secao, .resultado, .escala { break-inside: avoid; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .btn:hover, .alt:active { transform: none; }
+}
+/* ==== V1:INICIO ==== */
+@font-face {
+  font-family: "Fraunces EndoAfetos";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../../../assets/fontes/fraunces-600.woff2") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026;
+}
+@font-face {
+  font-family: "Fraunces EndoAfetos";
+  font-style: italic;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../../../assets/fontes/fraunces-600-italico-flor.woff2") format("woff2");
+  unicode-range: U+0046, U+006C, U+006F, U+0072;
+}
+@font-face {
+  font-family: "Nunito EndoAfetos";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("../../../assets/fontes/nunito-400-800.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+html[data-cara="v1"] {
+  --cream: #f8f4f2;
+  --cream-2: #efe8ec;
+  --surface: #ffffff;
+  --rose: #b3427a;
+  --rose-dark: #8c2f5f;
+  --rose-mist: #f9eef3;
+  --gold-soft: #e7e0f6;
+  --lavender: #8a62a3;
+  --lavender-soft: #e4dbef;
+  --ink: #3f4470;
+  --ink-soft: #575672;
+  --line: #e6dde3;
+  --rosa-suave: #eccbdb;
+  --lilas: #7459c4;
+  --ouro: #f4c95d;
+  --ouro-texto: #7a5407;
+  --salvia: #3f6b4d;
+  --foco: #5a3fb5;
+  --acao: #8c2f5f;
+  --acao-texto: #ffffff;
+  --bf-contorno: #8c2f5f;
+  --bf-asa-sup: #b9a5ef;
+  --bf-asa-sup-luz: #cdbdf6;
+  --bf-asa-inf: #dcc0f2;
+  --bf-asa-inf-luz: #ead8f8;
+  --bf-pinta: #e59fc2;
+  --bf-cabeca: #fff8fb;
+  --bf-olho: #3d3566;
+  --serif: 'Fraunces EndoAfetos', Georgia, 'Times New Roman', serif;
+  --sans: 'Nunito EndoAfetos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+html[data-cara="v1"] {
+  --cream: #17152a;
+  --cream-2: #131225;
+  --surface: #24213a;
+  --rose: #f2a3c8;
+  --rose-dark: #f6bcd8;
+  --rose-mist: #33284a;
+  --gold-soft: #353055;
+  --lavender: #cdb7e0;
+  --lavender-soft: #353055;
+  --ink: #efeaf9;
+  --ink-soft: #c0bad6;
+  --line: #443d68;
+  --rosa-suave: #4a3558;
+  --lilas: #c3b3f3;
+  --ouro: #f4c95d;
+  --ouro-texto: #f4c95d;
+  --salvia: #a6cfb1;
+  --foco: #d6cbfa;
+  --acao: #f2a3c8;
+  --acao-texto: #2a1630;
+  --bf-contorno: #d77fae;
+  --bf-asa-sup: #a893e6;
+  --bf-asa-sup-luz: #bfaef2;
+  --bf-asa-inf: #cfaeea;
+  --bf-asa-inf-luz: #e0c9f5;
+  --bf-pinta: #f2a3c8;
+  --bf-cabeca: #fff8fb;
+  --bf-olho: #3d3566;
+}
+/* O teste rápido dentro do app (conta/teste/, 28/11): o mesmo teste do site, na luz baixa das páginas da conta
+   (decisão do Carlos de 26/11: o escuro é o padrão na assistente e na conta) e com a barra do painel no lugar do topo
+   do site. As regras da barra repetem as do estilo comum da conta (comum/estilo.css), sob .no-app para valer só aqui. */
+html[data-cara="v1"] { color-scheme: dark; }
+.no-app .topo { display: block; padding: 0; background: var(--cream); border-bottom: 1px solid var(--line); }
+.no-app .topo__dentro { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; max-width: 760px; margin: 0 auto; padding: .65rem 1rem; }
+.no-app .topo__marca { display: inline-flex; align-items: center; min-height: 44px; margin: 0 1rem 0 0; font-family: var(--serif); font-size: 1.3rem; font-weight: 600; color: var(--ink); }
+.no-app .topo__logo { flex: none; width: 40px; height: 40px; margin-right: .6rem; padding: 4px; object-fit: contain; background: #fff; border: 2px solid var(--rose); border-radius: 50%; }
+.no-app .topo__nome { font-size: inherit; color: var(--ink); }
+.no-app .topo__nome em { font-style: normal; color: var(--rose); }
+.no-app .nome__flor { font-style: italic; }
+.no-app .abas { display: flex; flex-wrap: wrap; flex: 1 1 100%; margin: .35rem -.3rem 0; }
+.no-app .aba { display: inline-flex; align-items: center; min-height: 44px; margin: 0 .3rem; padding: .3rem .45rem; border-bottom: 3px solid transparent; color: var(--ink); font-weight: 700; text-decoration: none; }
+.no-app .aba__icone { flex: none; width: 22px; height: 22px; margin-right: .4rem; }
+.no-app .aba[aria-current="page"] { color: var(--rose-dark); border-bottom-color: var(--rose); }
+@media (max-width: 759px) {
+  /* Até 759 px, as seis abas dividem a linha: o desenho em cima e o nome embaixo, em letra menor. */
+  .no-app .abas { margin-left: 0; margin-right: 0; }
+  .no-app .aba { flex: 1 1 0; flex-direction: column; justify-content: center; min-width: 0; margin: 0; padding: .3rem .1rem; font-size: .78rem; line-height: 1.2; text-align: center; }
+  .no-app .aba__icone { margin: 0 0 .15rem; }
+}
+/* Seis abas: em .7rem cabem a partir de uns 343 px; abaixo de 360 px, ver o bloco seguinte. */
+@media (max-width: 380px) {
+  .no-app .aba { font-size: .7rem; }
+}
+@media (max-width: 359px) {
+  .no-app .topo__dentro { padding-left: .5rem; padding-right: .5rem; }
+  .no-app .aba { font-size: .66rem; }
+}
+/* Na luz baixa, o botão cheio usa a cor de ação da conta: o degradê rosa claro com letra branca não teria contraste. */
+html[data-cara="v1"] .no-app .btn { color: var(--acao-texto); background: var(--acao); }
+html[data-cara="v1"] .no-app .btn--contorno { color: var(--rose-dark); background: var(--surface); border-color: var(--rose-dark); }
+/* No papel, como nas páginas da conta: todo texto preto sobre o branco. */
+@media print {
+  html[data-cara="v1"], html[data-cara="v1"] body { color: #000 !important; background: #fff !important; }
+  html[data-cara="v1"] * { color: #000 !important; background: transparent !important; box-shadow: none !important; }
+  /* As bordas também: o nível atual da escala e o resultado em preto, os outros níveis em cinza. */
+  html[data-cara="v1"] .escala__nivel { border-color: #999 !important; }
+  html[data-cara="v1"] .escala__nivel--atual, html[data-cara="v1"] .resultado { border-color: #000 !important; }
+}
+/* ==== V1:FIM ==== */
+</style>
+</head>
+<body class="no-app">
+<a class="pular" href="#principal">Pular para o conteúdo</a>
+
+<!-- ==== TOPO:INICIO ==== -->
+<header class="topo">
+  <div class="topo__dentro">
+    <p class="topo__marca"><img class="topo__logo" src="../../../assets/logo.png" alt="" width="40" height="40" onerror="this.hidden=true"><span class="topo__nome"><span aria-hidden="true">Maria <span class="nome__flor">Flor</span><em>IA</em></span><span class="so-leitor">Maria Flor</span></span></p>
+    <nav class="abas" aria-label="Painel">
+      <a class="aba" id="aba-conversa" href="../conversa/#conversa"><svg class="aba__icone" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="aba__nome">Conversa</span></a>
+      <a class="aba" id="aba-bitacora" href="../conversa/#bitacora"><svg class="aba__icone" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6.5 3.5h10A1.5 1.5 0 0 1 18 5v14a1.5 1.5 0 0 1-1.5 1.5h-10zM6.5 3.5v17M9.5 8h5.5M9.5 12h5.5M4.5 7.5h2M4.5 12h2M4.5 16.5h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="aba__nome">Bitácora</span></a>
+      <a class="aba" id="aba-relatorio" href="../conversa/#relatorio"><svg class="aba__icone" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5zM14 3.5v4h4M8.5 16.5v-3M12 16.5v-6M15.5 16.5v-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="aba__nome">Relatório</span></a>
+      <a class="aba" id="aba-teste" href="./" aria-current="page"><svg class="aba__icone" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M9 3.5h6v3H9zM9 5H7a1.5 1.5 0 0 0-1.5 1.5v13A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 17 5h-2M8.75 14l2.25 2.25 4.25-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="aba__nome">Teste</span></a>
+      <a class="aba" id="aba-plano" href="../conversa/#plano"><svg class="aba__icone" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 4 3.5 8.5 12 13l8.5-4.5zM3.5 12.5 12 17l8.5-4.5M3.5 16.5 12 21l8.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="aba__nome">Plano</span></a>
+      <a class="aba" id="aba-conta" href="../"><svg class="aba__icone" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="aba__nome">Minha conta</span></a>
+    </nav>
+  </div>
+</header>
+<!-- ==== TOPO:FIM ==== -->
+
+<main id="principal" tabindex="-1">
+  <div class="cartao">
+    <div class="flor" id="flor" data-petalas="0" data-fim="nao" aria-hidden="true">
+      <svg class="flor__desenho" viewBox="0 0 40 40" width="88" height="88" focusable="false" aria-hidden="true">
+        <g class="flor__petalas">
+          <g class="petala"><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2"/></g>
+          <g class="petala" transform="rotate(30 20 20)"><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2"/></g>
+          <g class="petala" transform="rotate(60 20 20)"><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2"/></g>
+          <g class="petala" transform="rotate(90 20 20)"><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2"/></g>
+          <g class="petala" transform="rotate(120 20 20)"><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2"/></g>
+          <g class="petala" transform="rotate(150 20 20)"><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2"/></g>
+          <g class="petala" transform="rotate(180 20 20)"><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2"/></g>
+          <g class="petala" transform="rotate(210 20 20)"><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2"/></g>
+          <g class="petala" transform="rotate(240 20 20)"><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2"/></g>
+          <g class="petala" transform="rotate(270 20 20)"><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2"/></g>
+          <g class="petala" transform="rotate(300 20 20)"><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2"/></g>
+          <g class="petala" transform="rotate(330 20 20)"><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2"/></g>
+        </g>
+        <circle class="flor__miolo" cx="20" cy="20" r="5.4"/>
+      </svg>
+      <span class="flor__borboleta">
+        <svg class="v1-bf" viewBox="0 0 120 120" width="52" height="52" data-postura="acolhimento" focusable="false" aria-hidden="true">
+        <g class="v1-asa v1-asa--esq"><g transform="matrix(-1 0 0 1 120 0)"><path class="v1-asa-inf" d="M63 60C80 59 99 64 102 79C105 94 91 104 79 98C69 93 64 79 63 60Z"/><path class="v1-asa-inf-luz" d="M69 66C82 66 94 70 96 80C97 88 89 93 82 90C75 87 71 78 69 66Z"/><circle class="v1-pinta" cx="88" cy="84" r="3.4"/><path class="v1-asa-sup" d="M63 54C63 36 72 15 91 11C107 8 115 22 109 38C103 52 86 58 63 56Z"/><path class="v1-asa-sup-luz" d="M70 49C72 35 80 21 93 18C103 16 107 26 103 35C99 44 87 49 70 49Z"/><path class="v1-veio" d="M82 21C92 17 99 26 92 32C85 37 88 44 99 42"/></g></g>
+        <g class="v1-asa v1-asa--dir"><path class="v1-asa-inf" d="M63 60C80 59 99 64 102 79C105 94 91 104 79 98C69 93 64 79 63 60Z"/><path class="v1-asa-inf-luz" d="M69 66C82 66 94 70 96 80C97 88 89 93 82 90C75 87 71 78 69 66Z"/><circle class="v1-pinta" cx="88" cy="84" r="3.4"/><path class="v1-asa-sup" d="M63 54C63 36 72 15 91 11C107 8 115 22 109 38C103 52 86 58 63 56Z"/><path class="v1-asa-sup-luz" d="M70 49C72 35 80 21 93 18C103 16 107 26 103 35C99 44 87 49 70 49Z"/><path class="v1-veio" d="M82 21C92 17 99 26 92 32C85 37 88 44 99 42"/></g>
+        <g class="v1-corpo"><path class="v1-antena" d="M58 31C56 22 53 13 48 8M62 31C64 22 67 13 72 8"/><circle class="v1-antena-ponta" cx="47.6" cy="7.6" r="2.1"/><circle class="v1-antena-ponta" cx="72.4" cy="7.6" r="2.1"/><path class="v1-tronco" d="M60 45C63 52 63 75 60 88C57 75 57 52 60 45Z"/><circle class="v1-cabeca" cx="60" cy="38" r="7.6"/><g class="v1-olhos"><g class="v1-olhos-ponto"><circle cx="56.9" cy="38.6" r="1.35"/><circle cx="63.1" cy="38.6" r="1.35"/></g><g class="v1-olhos-arco"><path d="M55.1 39.5Q56.9 37 58.7 39.5"/><path d="M61.3 39.5Q63.1 37 64.9 39.5"/></g></g></g>
+        </svg>
+      </span>
+    </div>
+    <div id="palco">
+      <noscript><p>Este teste precisa de JavaScript ativado no navegador.</p></noscript>
+    </div>
+    <div id="retorno" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div id="acoes"></div>
+  </div>
+</main>
+
+<footer class="rodape">
+  <!-- ==== URGENCIA:INICIO ==== -->
+  <section class="rodape-canais" aria-labelledby="titulo-urgencia">
+    <h2 id="titulo-urgencia" class="rodape-canais__titulo">Precisa de ajuda agora?</h2>
+    <p class="rodape-canais__frase">Se precisar de atendimento médico de urgência, procure um serviço de saúde ou ligue 192 (SAMU).</p>
+    <ul class="rodape-canais__lista">
+      <li class="rodape-canais__item"><a class="rodape-canais__canal" href="tel:192"><svg class="rodape-canais__icone" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="currentColor"/></svg><span class="rodape-canais__texto"><span class="rodape-canais__nome">SAMU 192</span> <span class="rodape-canais__legenda">Emergência médica</span></span></a></li>
+      <li class="rodape-canais__item"><a class="rodape-canais__canal" href="tel:190"><svg class="rodape-canais__icone" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="rodape-canais__texto"><span class="rodape-canais__nome">Polícia 190</span> <span class="rodape-canais__legenda">Perigo imediato ou violência acontecendo agora</span></span></a></li>
+      <li class="rodape-canais__item"><a class="rodape-canais__canal" href="tel:180"><svg class="rodape-canais__icone" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 14v8M8.5 18.5h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="rodape-canais__texto"><span class="rodape-canais__nome">Ligue 180</span> <span class="rodape-canais__legenda">Violência contra a mulher: orientação e denúncia</span></span></a></li>
+      <li class="rodape-canais__item"><a class="rodape-canais__canal" href="tel:100"><svg class="rodape-canais__icone" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3" fill="currentColor"/><circle cx="16.5" cy="9.5" r="2.5" fill="currentColor"/><path d="M2.5 20c0-3.6 2.5-6 5.5-6s5.5 2.4 5.5 6zM13.5 20c.3-2.9 1.6-5 3.5-5 2.3 0 4.5 2 4.5 5z" fill="currentColor"/></svg><span class="rodape-canais__texto"><span class="rodape-canais__nome">Disque 100</span> <span class="rodape-canais__legenda">Direitos humanos: violência contra crianças, adolescentes, pessoas idosas e outros grupos</span></span></a></li>
+      <li class="rodape-canais__item"><a class="rodape-canais__canal" href="tel:188"><svg class="rodape-canais__icone" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 4h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 13s-3.5-2.1-3.5-4.2A1.9 1.9 0 0 1 12 8a1.9 1.9 0 0 1 3.5.8c0 2.1-3.5 4.2-3.5 4.2z" fill="currentColor"/></svg><span class="rodape-canais__texto"><span class="rodape-canais__nome">CVV 188</span> <span class="rodape-canais__legenda">Apoio emocional e prevenção do suicídio, 24 horas</span></span></a></li>
+    </ul>
+  </section>
+  <nav class="rodape-documentos" aria-label="Documentos">
+    <a class="rodape-documentos__documento" href="../../../assets/documentos/termo-de-uso.pdf" target="_blank" rel="noopener" aria-describedby="nota-dos-documentos">Termo de Uso</a><span aria-hidden="true"> · </span><a class="rodape-documentos__documento" href="../../../assets/documentos/politica-de-privacidade.pdf" target="_blank" rel="noopener" aria-describedby="nota-dos-documentos">Política de Privacidade</a> <span id="nota-dos-documentos" class="rodape-documentos__nota">(PDF, abrem em outra aba)</span>
+  </nav>
+  <!-- ==== URGENCIA:FIM ==== -->
+  <p>EndoAfetos | Conhecer para cuidar.</p>
+</footer>
+
+<script>
+/* ==== DADOS:INICIO ==== */
+/* ==== IDENTIDADE:INICIO ==== */
+// Nome da assistente e como a voz o diz. Gerado a partir da identidade: nao edite o que esta entre os marcadores.
+const IDENTIDADE = {
+  versao: "0.2.0-provisoria",
+  nome: "Maria FlorIA",
+  nome_falado: "Maria Flor",
+  artigo: "a",
+  descricao: "assistente virtual da EndoAfetos",
+  pronuncias: [["FlorIA", "Flor"]]
+};
+// Nos textos, o nome da assistente e a marca {assistente}: aqui ela vira o nome, em todo texto do objeto.
+function comIdentidade(valor) {
+  if (typeof valor === "string") return valor.split("{assistente}").join(IDENTIDADE.nome);
+  if (valor && typeof valor === "object") {
+    Object.keys(valor).forEach(function (chave) { valor[chave] = comIdentidade(valor[chave]); });
+  }
+  return valor;
+}
+/* ==== IDENTIDADE:FIM ==== */
+// Teste rapido de sintomas: organiza o que a pessoa conta para levar a consulta. Tudo roda neste aparelho: sem rede,
+// sem armazenamento e sem IA.
+// Perguntas, criterios, categorias e textos sao PROVISORIOS ate a revisao clinica da equipe (REGRAS.revisao).
+// O indicador sai so das regras abaixo (avaliar, no bloco PURAS): deterministico, versionado e testado.
+const VERSAO_TESTE = "0.2.0";
+
+const CONFIG = {
+  // "site" na pagina publica (teste-rapido/); "app" na versao de dentro da conta (assistente/conta/teste/), que o
+  // gerador das paginas grava a partir desta, trocando estas tres linhas (nunca a mao).
+  modo: "app",
+  link_assistente: "../conversa/",
+  link_inicio: "",
+  endereco_publico: "https://endoafetos.com.br/teste-rapido/",
+  // O link de indicacao: sempre o da pagina publica, com a origem marcada para quem chega se sentir bem-vinda. Nao
+  // leva quem indicou nem nenhum dado: a pagina nao guarda nada.
+  endereco_indicacao: "https://endoafetos.com.br/teste-rapido/?origem=indicacao",
+  nota_max: 280,
+  guarda_toque_ms: 350
+};
+
+// Quantas petalas tem a margarida do progresso (o desenho da pagina tem 12).
+const PETALAS = 12;
+
+// As duas premissas (Carlos, 28/11/2026): a diretriz NICE NG73 e o PCDT da Endometriose do Ministerio da Saude de
+// junho de 2026. Nenhuma das duas define escore, probabilidade ou faixa de risco: as tres categorias sao a traducao da
+// EndoAfetos das duas acoes do NICE, "suspeitar" (1.3.1, e a lista da secao 3 do PCDT) e "encaminhar" (1.5.5 e
+// 1.5.6), para a revisao clinica.
+const REGRAS = {
+  versao: "0.2.0-provisoria",
+  revisao: "pendente",
+  // Sem nenhum sinal, o resultado "atencao habitual" so sai com pelo menos tantas perguntas centrais respondidas com
+  // sim, as vezes, nao ou "antes eram assim"; abaixo disso, o teste diz que nao pode concluir.
+  minimo_de_centrais: 4,
+  base: "diretriz NICE NG73 (Reino Unido, atualizada em 2024) e Protocolo Clínico e Diretrizes Terapêuticas da Endometriose do Ministério da Saúde (junho de 2026)",
+  fontes: [
+    "NICE NG73, Endometriosis: diagnosis and management, publicada em 06/09/2017 e atualizada em 11/11/2024 (recomendações 1.3.1 a 1.3.4, 1.5.1 a 1.5.7 e termos usados)",
+    "Ministério da Saúde, Portaria Conjunta SAES/SAPS/SCTIE nº 54, de 02/06/2026, Protocolo Clínico e Diretrizes Terapêuticas da Endometriose (seções 1, 3, 4, 6.3 e 8)"
+  ]
+};
+
+const ETAPAS = [
+  {
+    id: "ciclo",
+    nome: "Ciclo e dor",
+    conclusao_titulo: "Primeira etapa feita. Olhar para o próprio corpo já é um jeito de se cuidar.",
+    conclusao_texto: "Entre o começo dos sintomas e o diagnóstico de endometriose passam, em média, de 8 a 12 anos. Uma das razões é a ideia de que cólica forte é normal. Dor que atrapalha a sua vida merece ser ouvida e investigada.",
+    conclusao_base: "PCDT da Endometriose 2026, seção 1; NICE NG73, contexto"
+  },
+  {
+    id: "corpo",
+    nome: "Intestino e bexiga",
+    conclusao_titulo: "Segunda etapa feita. Falta pouco.",
+    conclusao_texto: "A endometriose pode atingir o intestino, a bexiga e até cicatrizes. Por isso, o protocolo do Ministério da Saúde pede atenção a estes sinais na menstruação: dor ao evacuar ou ao urinar, sangue na urina e cicatriz que dói.",
+    conclusao_base: "PCDT da Endometriose 2026, seção 3"
+  },
+  {
+    id: "rotina",
+    nome: "Rotina e família",
+    conclusao_titulo: "",
+    conclusao_texto: ""
+  }
+];
+
+// As tres perguntas de dor que abrem as perguntas de aprofundamento.
+const DOR = { perguntas: ["colica", "dor_pelvica", "dor_relacao"], valores: ["sim", "as_vezes"] };
+
+// central: entra na conta do minimo para concluir. base: de onde vem a pergunta (ver REGRAS.base).
+const PERGUNTAS = [
+  {
+    id: "colica", etapa: "ciclo", central: true, resumo: "Cólicas que atrapalham as atividades", base: "NICE NG73 1.3.1; PCDT 2026, seção 3",
+    enunciado: "Suas cólicas menstruais são tão fortes que atrapalham suas atividades ou fazem você parar para descansar?",
+    opcoes: [
+      { id: "sim", texto: "Sim" }, { id: "as_vezes", texto: "Às vezes" }, { id: "nao", texto: "Não" },
+      { id: "antes", texto: "Hoje não menstruo, mas antes eram assim" },
+      { id: "nao_menstruo", texto: "Não menstruo atualmente" }, { id: "prefiro", texto: "Prefiro não responder" }
+    ]
+  },
+  {
+    id: "dor_pelvica", etapa: "ciclo", central: true, resumo: "Dor pélvica fora da menstruação", base: "NICE NG73 1.3.1; PCDT 2026, seção 1",
+    enunciado: "Você sente dor no pé da barriga (a região pélvica) fora da menstruação?",
+    opcoes: [
+      { id: "sim", texto: "Sim" }, { id: "as_vezes", texto: "Às vezes" }, { id: "nao", texto: "Não" },
+      { id: "nao_sei", texto: "Não sei" }
+    ]
+  },
+  {
+    id: "dor_relacao", etapa: "ciclo", central: true, resumo: "Dor profunda na relação sexual", base: "NICE NG73 1.3.1; PCDT 2026, seção 3",
+    enunciado: "Você sente dor profunda, por dentro, durante ou depois da relação sexual com penetração?",
+    opcoes: [
+      { id: "sim", texto: "Sim" }, { id: "as_vezes", texto: "Às vezes" }, { id: "nao", texto: "Não" },
+      { id: "nao_se_aplica", texto: "Não se aplica ou prefiro não responder" }
+    ]
+  },
+  {
+    id: "frequencia", etapa: "ciclo", mostrar_se: DOR, resumo: "Com que frequência a dor aparece", base: "NICE NG73 1.5.5",
+    enunciado: "Pensando na dor que mais incomoda você: com que frequência ela aparece?",
+    dica: "Se for mais de uma, pense na que mais pesa no seu dia a dia.",
+    opcoes: [
+      { id: "quase_sempre", texto: "Quase todo mês, ou quase sempre", frase: "aparece em quase todos os ciclos, ou quase sempre" },
+      { id: "alguns", texto: "Em alguns meses", frase: "aparece em alguns ciclos" },
+      { id: "raramente", texto: "Raramente", frase: "aparece raramente" },
+      { id: "nao_identifico", texto: "Não sei dizer", frase: "frequência não identificada" }
+    ]
+  },
+  {
+    id: "intensidade", etapa: "ciclo", mostrar_se: DOR, resumo: "Intensidade da dor", base: "NICE NG73 1.3.4 (só descreve: não muda a categoria)",
+    enunciado: "Quando ela vem, como você descreveria a intensidade?",
+    dica: "Quanto dói e quanto atrapalha a sua vida são coisas diferentes. As duas importam e entram no seu resumo.",
+    opcoes: [
+      { id: "leve", texto: "Leve", frase: "intensidade leve" }, { id: "moderada", texto: "Moderada", frase: "intensidade moderada" },
+      { id: "forte", texto: "Forte", frase: "intensidade forte" }, { id: "muito_forte", texto: "Muito forte", frase: "intensidade muito forte" }
+    ]
+  },
+  {
+    id: "duracao", etapa: "ciclo", mostrar_se: DOR, resumo: "Há quanto tempo convive com a dor",
+    base: "NICE NG73, termos (dor pélvica crônica: 6 meses ou mais) e 1.5.5; PCDT 2026, seção 4",
+    enunciado: "Há quanto tempo você convive com essa dor?",
+    opcoes: [
+      { id: "menos_6", texto: "Menos de 6 meses", frase: "há menos de 6 meses" },
+      { id: "mais_6", texto: "6 meses ou mais", frase: "há 6 meses ou mais" },
+      { id: "nao_sei", texto: "Não sei dizer", frase: "tempo não informado" }
+    ]
+  },
+  {
+    id: "tratamento", etapa: "ciclo", mostrar_se: DOR, resumo: "Remédios e tratamentos aliviam a dor", base: "NICE NG73 1.5.5; PCDT 2026, seção 4",
+    enunciado: "Os remédios para dor (como ibuprofeno) ou os tratamentos com hormônio (como pílula, injeção ou DIU hormonal) aliviam essa dor?",
+    opcoes: [
+      { id: "nao_aliviam", texto: "Não aliviam, ou já não aliviam", frase: "remédios e tratamentos não aliviam" },
+      { id: "em_parte", texto: "Aliviam só em parte", frase: "remédios e tratamentos aliviam só em parte" },
+      { id: "aliviam", texto: "Aliviam bem", frase: "remédios e tratamentos aliviam bem" },
+      { id: "nao_posso", texto: "Não posso usar, ou me fizeram mal", frase: "não pode usar remédios ou tratamentos, ou eles fizeram mal" },
+      { id: "nunca", texto: "Nunca usei ou não sei", frase: "sem informação sobre remédios e tratamentos" }
+    ]
+  },
+  {
+    id: "evacuar", etapa: "corpo", central: true, resumo: "Dor ao evacuar perto ou durante a menstruação", base: "NICE NG73 1.3.1; PCDT 2026, seção 3",
+    enunciado: "Nos dias da menstruação ou perto deles, você sente dor ou desconforto importante ao evacuar?",
+    dica: "Evacuar é o mesmo que fazer cocô.",
+    opcoes: [
+      { id: "sim", texto: "Sim" }, { id: "as_vezes", texto: "Às vezes" }, { id: "nao", texto: "Não" },
+      { id: "nao_sei", texto: "Não sei ou não se aplica" }
+    ]
+  },
+  {
+    id: "urinar", etapa: "corpo", central: true, resumo: "Dor ao urinar perto ou durante a menstruação", base: "NICE NG73 1.3.1; PCDT 2026, seção 3",
+    enunciado: "Nos dias da menstruação ou perto deles, você sente dor ou ardência ao urinar?",
+    opcoes: [
+      { id: "sim", texto: "Sim" }, { id: "as_vezes", texto: "Às vezes" }, { id: "nao", texto: "Não" },
+      { id: "nao_sei", texto: "Não sei ou não se aplica" }
+    ]
+  },
+  {
+    id: "sangue_ciclo", etapa: "corpo", resumo: "Sangue na urina, ou nas fezes com dor, perto da menstruação", base: "NICE NG73 1.3.1 e 1.5.6; PCDT 2026, seção 3",
+    enunciado: "Nos dias da menstruação ou perto deles, você já viu sangue no xixi, ou sangue nas fezes com dor ao evacuar?",
+    dica: "Não conta o sangue da própria menstruação, que aparece no vaso ou no papel. Se não der para separar, marque “Não sei” e conte na consulta.",
+    opcoes: [
+      { id: "urina", texto: "Sim, no xixi" }, { id: "fezes", texto: "Sim, nas fezes" }, { id: "os_dois", texto: "Sim, nos dois" },
+      { id: "nao", texto: "Não" }, { id: "nao_sei", texto: "Não sei" }
+    ]
+  },
+  {
+    id: "intestino_ciclo", etapa: "corpo", central: true, resumo: "Intestino que piora em certas fases do ciclo", base: "NICE NG73 1.3.1; PCDT 2026, seção 1",
+    enunciado: "Sintomas do intestino, como dor, inchaço, diarreia ou prisão de ventre, pioram em certos momentos do ciclo menstrual?",
+    opcoes: [
+      { id: "sim", texto: "Sim" }, { id: "as_vezes", texto: "Às vezes" }, { id: "nao", texto: "Não" },
+      { id: "nao_sei", texto: "Não sei ou não se aplica" }
+    ]
+  },
+  {
+    id: "cicatriz", etapa: "corpo", resumo: "Cicatriz que dói ou incha na menstruação", base: "PCDT 2026, seção 3; NICE NG73 1.5.6",
+    enunciado: "Você tem alguma cicatriz, como a da cesárea, que fica dolorida ou inchada durante a menstruação?",
+    opcoes: [
+      { id: "sim", texto: "Sim" }, { id: "as_vezes", texto: "Às vezes" }, { id: "nao", texto: "Não" },
+      { id: "nao_se_aplica", texto: "Não tenho cicatriz ou não sei" }
+    ]
+  },
+  {
+    id: "impacto", etapa: "rotina", resumo: "Sintomas que afetaram a rotina nos últimos 6 meses", base: "NICE NG73 1.3.1 e 1.5.5",
+    enunciado: "Nos últimos 6 meses, a dor ou outros sintomas fizeram você faltar ao trabalho ou aos estudos, cancelar compromissos ou deixar de fazer coisas importantes?",
+    opcoes: [{ id: "sim", texto: "Sim, mais de uma vez" }, { id: "as_vezes", texto: "Sim, uma vez" }, { id: "nao", texto: "Não" }]
+  },
+  {
+    id: "fertilidade", etapa: "rotina", resumo: "Dificuldade para engravidar", base: "NICE NG73 1.3.1; PCDT 2026, seções 1 e 3",
+    enunciado: "Você tem dificuldade para engravidar ou já buscou avaliação por esse motivo?",
+    opcoes: [
+      { id: "sim", texto: "Sim" }, { id: "nao", texto: "Não" }, { id: "nao_se_aplica", texto: "Não se aplica" },
+      { id: "prefiro", texto: "Prefiro não responder" }
+    ]
+  },
+  {
+    id: "familia", etapa: "rotina", resumo: "Endometriose na família", base: "NICE NG73 1.3.2; PCDT 2026, seção 1",
+    enunciado: "Alguém da sua família, especialmente mãe ou irmã, tem diagnóstico de endometriose?",
+    opcoes: [{ id: "sim", texto: "Sim" }, { id: "nao", texto: "Não" }, { id: "nao_sei", texto: "Não sei" }]
+  },
+  {
+    id: "nota", etapa: "rotina", tipo: "texto", opcional: true, resumo: "Sua anotação",
+    enunciado: "Se quiser, conte em poucas palavras o que mais incomoda você.",
+    dica: "É opcional. Este texto não vai para a EndoAfetos: ele só aparece no seu resumo, para você levar à consulta se quiser."
+  }
+];
+
+// O que leva a atencao prioritaria. Os ids sao os de avaliar(). Os cinco primeiros sao os criterios de encaminhamento
+// do NICE que a propria pessoa consegue relatar (1.5.5 e 1.5.6); o da fertilidade e adaptacao da EndoAfetos (o NICE
+// so a cita entre os sinais de suspeita, 1.3.1), para a revisao clinica. O texto e o relato (vai para o resumo que o
+// profissional le); o passo e so a acao (o encaminhamento ja esta no primeiro passo da categoria).
+const PRIORIDADES = {
+  impacto_na_rotina: {
+    texto: "Nos últimos 6 meses, os sintomas que você contou fizeram você faltar, cancelar compromissos ou deixar de fazer coisas importantes mais de uma vez.",
+    passo: "Diga na consulta o que a dor já fez você deixar de fazer.",
+    base: "NICE NG73 1.5.5"
+  },
+  persistente: {
+    texto: "A dor que mais incomoda você aparece quase todo mês, ou já volta há 6 meses ou mais sem estar bem controlada.",
+    passo: "Conte há quanto tempo a dor dura e em quantos meses ela aparece.",
+    base: "NICE NG73 1.5.5; PCDT 2026, seção 4"
+  },
+  tratamento_sem_alivio: {
+    texto: "Os remédios ou tratamentos não aliviam essa dor, ou você não pode usá-los.",
+    passo: "Leve a lista dos remédios e tratamentos que já usou, ou que não pode usar, e diga como foi com cada um.",
+    base: "NICE NG73 1.5.5; PCDT 2026, seção 4"
+  },
+  intestino_ou_bexiga: {
+    texto: "Você contou dor ao evacuar ou ao urinar, ou sangue na urina ou nas fezes, perto ou durante a menstruação. Sinais no intestino ou na bexiga pedem uma avaliação cuidadosa.",
+    passo: "Descreva com clareza o que acontece no intestino e na bexiga perto e durante a menstruação: às vezes é preciso um serviço especializado em endometriose.",
+    base: "NICE NG73 1.3.1 e 1.5.6; PCDT 2026, seção 3"
+  },
+  fora_da_pelve: {
+    texto: "Você contou uma cicatriz que dói ou incha na menstruação. Sinais fora da pelve pedem uma avaliação cuidadosa.",
+    passo: "Mostre a cicatriz na consulta e conte quando ela dói ou incha: às vezes é preciso um serviço especializado em endometriose.",
+    base: "NICE NG73 1.5.6; PCDT 2026, seção 3"
+  },
+  fertilidade_com_sintomas: {
+    texto: "Você contou dificuldade para engravidar junto com outros sintomas perguntados neste teste.",
+    passo: "Fale também da dificuldade para engravidar: contar cedo ajuda a planejar o cuidado, que pode envolver ginecologia e reprodução humana.",
+    base: "NICE NG73 1.3.1; PCDT 2026, seções 1 e 6.3"
+  }
+};
+
+const CONTEXTO = {
+  impacto: "Você contou que sintomas já atrapalharam a sua rotina. Vale dizer isso numa consulta, com exemplos do que você deixou de fazer.",
+  familia: "Você contou que há endometriose na família. Vale dizer isso na consulta.",
+  fertilidade_sozinha: "Você contou dificuldade para engravidar. O protocolo do Ministério da Saúde inclui a infertilidade entre os sinais para considerar a endometriose: diga isso na consulta e na avaliação de fertilidade."
+};
+
+// Categorias de atencao. Nao sao faixas numericas nem probabilidade: saem das regras de avaliar().
+const CATEGORIAS = {
+  habitual: {
+    nome: "Atenção habitual",
+    titulo: "Seu resultado: atenção habitual",
+    frase: "Você não marcou nenhum dos sinais perguntados neste teste, que vêm das diretrizes de saúde para considerar a endometriose.",
+    significado: "Isso não exclui a endometriose: é possível ter a doença mesmo sem estes sintomas, e outras condições também merecem cuidado. Se você sente dor, ela merece atenção mesmo assim.",
+    passos: [
+      "Se você tem algum sintoma que incomoda, ou se algo aparecer, mudar ou piorar, converse com um profissional de saúde.",
+      "Você pode refazer este teste quando quiser, por exemplo depois de observar alguns meses."
+    ]
+  },
+  recomendada: {
+    nome: "Atenção recomendada",
+    titulo: "Seu resultado: atenção recomendada",
+    frase: "Você contou sinais que as diretrizes de saúde citam para considerar a endometriose. Vale observar esses sinais e falar sobre eles com um profissional de saúde.",
+    significado: "Isso não quer dizer que você tem endometriose. Só uma avaliação profissional pode investigar a causa, e outras condições podem dar sintomas parecidos.",
+    passos: [
+      "Marque uma consulta no posto de saúde (UBS) ou com ginecologista. Pelo protocolo do Ministério da Saúde, o cuidado da endometriose começa no posto de saúde.",
+      "Leve o resumo deste teste e, se puder, anote por um ou dois meses: quando a dor aparece, quanto dói e o que ela impede você de fazer.",
+      "O diagnóstico pode começar pela sua história e pelo exame, e o tratamento da dor não precisa esperar uma cirurgia: isso se decide junto com quem cuida de você."
+    ]
+  },
+  prioritaria: {
+    nome: "Atenção prioritária",
+    titulo: "Seu resultado: atenção prioritária",
+    frase: "Você contou sintomas, ou um peso na sua rotina, que pedem uma consulta sem deixar para depois.",
+    significado: "Isso não é um diagnóstico de endometriose. Quer dizer que o que você sente merece ser investigado com prioridade por uma equipe de saúde.",
+    passos: [
+      "Marque uma consulta o quanto antes e conte tudo o que respondeu aqui. No posto de saúde (UBS), você pode pedir avaliação e, se for o caso, encaminhamento para ginecologia. Isso não é o mesmo que urgência: se aparecer algum sinal do quadro abaixo, aí sim procure um serviço de urgência na hora.",
+      "Leve o resumo deste teste e, se tiver, exames anteriores. Se eles vieram normais e a dor continua, diga isso: exame normal não exclui endometriose."
+    ]
+  },
+  inconclusiva: {
+    nome: "Sem conclusão",
+    titulo: "Não foi possível concluir",
+    frase: "Algumas perguntas importantes ficaram sem resposta ou não se aplicam a você. Por isso, o teste não chegou a um resultado.",
+    significado: "Isso não diz nada sobre a sua saúde: só que faltou informação para o teste.",
+    passos: [
+      "Se alguma pergunta não combinou com a sua situação, por exemplo porque você não menstrua agora, não é falha sua: este teste não cobre todos os casos.",
+      "Se você sente dor ou desconforto, converse com um profissional de saúde mesmo assim."
+    ]
+  }
+};
+
+// A ordem da escala que aparece no resultado (a inconclusiva fica fora dela).
+const ESCALA = ["habitual", "recomendada", "prioritaria"];
+
+// Limites que todo resultado mostra (especificacao, 7.3).
+const LIMITES = [
+  "O teste não confirma endometriose.",
+  "Um resultado de atenção habitual não exclui a doença.",
+  "Outras condições, como adenomiose, miomas, doença inflamatória pélvica e síndrome do intestino irritável, podem causar sintomas parecidos.",
+  "Exames de imagem normais não excluem todos os tipos de endometriose: pelo protocolo do Ministério da Saúde, cerca de 70% dos casos são superficiais e nem sempre aparecem no exame.",
+  "A interpretação depende de avaliação profissional e do seu contexto.",
+  "O resultado não substitui consulta, exame clínico ou investigação."
+];
+
+const TEXTOS = comIdentidade({
+  selo: "Teste rápido · cerca de 2 minutos",
+  titulo: "Seus sintomas, com cuidado",
+  subtitulo: "Um teste rápido para organizar o que você sente",
+  abertura: "São perguntas curtas sobre dor, menstruação e rotina, com base nas diretrizes do NICE e do Ministério da Saúde. Conforme você responde, as pétalas da margarida vão se acendendo. No fim, você recebe um resultado, os próximos passos e um resumo para levar à consulta.",
+  caminho_titulo: "O caminho do teste",
+  aviso: "Este teste não faz diagnóstico e não substitui uma consulta. Ele ajuda você a organizar o que sente para conversar com um profissional de saúde.",
+  para_quem: "É para quem ainda não tem diagnóstico de endometriose. Se você já tem, a {assistente} pode ajudar no seu acompanhamento. Se você tem menos de 18 anos, pode fazer o teste e mostrar o resumo a uma pessoa adulta de confiança.",
+  privacidade_rotulo: "Sem cadastro e sem envio.",
+  privacidade_rotulo_app: "Nada vai para a sua conta nem é enviado.",
+  privacidade_app: "Suas respostas são dados de saúde, que a lei considera sensíveis. Elas ficam só neste aparelho e não entram na sua conta nem na conversa com a {assistente}: a EndoAfetos não recebe, não grava e não vê suas respostas. Tudo some quando você fecha a página ou toca em outra aba do painel.",
+  para_quem_app: "É para quem ainda não tem diagnóstico de endometriose. Se você já tem, a conversa com a {assistente} pode ajudar você a se preparar para as consultas.",
+  privacidade: "Suas respostas são dados de saúde, que a lei considera sensíveis. Elas ficam só neste aparelho: a EndoAfetos não recebe, não grava e não vê suas respostas, e tudo some quando você fecha a página.",
+  passo_adolescente: "Se você tem menos de 18 anos, vale ir à consulta com uma pessoa adulta de confiança e perguntar se há, na sua região, atendimento em ginecologia para adolescentes: a diretriz NICE sugere considerar esse cuidado nessa idade.",
+  passo_impacto_habitual: "Mesmo sem os sinais que este teste pergunta, sintomas que já atrapalham a sua rotina pedem uma consulta: marque um horário no posto de saúde (UBS) e leve este resumo.",
+  urgente_titulo: "Quando não dá para esperar",
+  urgente: "Procure já um serviço de urgência ou ligue 192 (SAMU) se tiver: dor muito forte que começou de repente e é diferente da que você costuma ter, febre com dor na barriga, desmaio, sangramento muito forte (por exemplo, encharcar um absorvente por hora, por duas horas seguidas) ou com tontura, dor no peito ou falta de ar de repente, ou dor ou sangramento quando você pode estar grávida.",
+  atencao_logo: "Procure avaliação médica logo, mesmo que este teste não aponte nada, se tiver: sangramento depois da relação sexual ou depois da menopausa, sangue na urina ou nas fezes, barriga inchada quase todos os dias, perda de peso sem explicação, ou tosse com sangue, dor no peito ou dor na ponta do ombro que voltam a cada menstruação.",
+  base: "Base: {base}. Perguntas e critérios provisórios, à espera de revisão clínica.",
+  botao_comecar: "Começar o teste",
+  ligacao_conversar: "Prefiro conversar com a {assistente}",
+  progresso: "Etapa {etapa} de {etapas} · {nome}",
+  botao_seguir: "Seguir",
+  botao_voltar: "Voltar",
+  botao_ver_resultado: "Ver meu resultado",
+  botao_pular: "Pular",
+  botao_parar: "Parar o teste",
+  interrompido: "Teste interrompido. Nada foi guardado.",
+  anotado: "Resposta anotada.",
+  conta_nota: "{usados} de {maximo} caracteres",
+  etapa_concluida: "Etapa {etapa} de {etapas} concluída",
+  voce_sabia: "Você sabia?",
+  botao_proxima_etapa: "Seguir para {nome}",
+  resultado_selo: "Fim do teste",
+  escala_rotulo: "Escala de atenção do teste",
+  escala_seu: "seu resultado",
+  chamou_titulo: "O que chamou atenção",
+  chamou_nada: "Você não marcou nenhum dos sintomas perguntados.",
+  sobre_a_dor: "Sobre a dor: {detalhes}.",
+  prioridade_titulo: "Por que a atenção é prioritária",
+  nao_avaliadas: "Ficaram de fora do resultado (sem resposta, não sei ou não se aplica): {lista}.",
+  significa_titulo: "O que isso significa",
+  passos_titulo: "Próximos passos",
+  limites_titulo: "O que este teste não pode dizer",
+  respostas_titulo: "Suas respostas",
+  sem_resposta: "Sem resposta",
+  carimbo: "Feito em {data}. Versão do teste {teste}; versão dos critérios {regras}.",
+  provisoria: " (provisória)",
+  privacidade_final: "Este resultado some quando você fecha a página: nada foi enviado nem guardado. Para levar à consulta, salve, imprima ou mande o resumo para você.",
+  conversar_titulo: "Conheça a {assistente}",
+  conversar_texto: "A {assistente} é a assistente virtual da EndoAfetos: ela tira dúvidas sobre endometriose e ajuda você a organizar o que perguntar na consulta. Para conversar, é preciso ter conta, com 18 anos ou mais, e a conta gratuita já basta para começar. Ela também não faz diagnóstico, e este resultado não vai junto para a conversa: conte só o que quiser.",
+  botao_conversar: "Conhecer a {assistente}",
+  conversar_titulo_app: "Quer conversar sobre isso?",
+  conversar_texto_app: "Na conversa, a {assistente} tira dúvidas sobre endometriose e ajuda você a organizar o que perguntar na consulta. Ela também não faz diagnóstico, e este resultado não vai junto para a conversa: conte só o que quiser.",
+  botao_conversar_app: "Voltar à conversa",
+  indicado: "Este teste chegou até você por uma indicação. Que bom ter você aqui.",
+  indicar_chamada: "Conhece alguém que vive com cólica forte ou com uma dor que atrapalha a vida? Indique o teste: é gratuito e sem cadastro.",
+  indicar_copiado: "Link do teste copiado. É só colar na conversa com quem você quer indicar.",
+  indicar_manual: "Copie e envie este endereço: {endereco}",
+  botao_imprimir: "Salvar ou imprimir o resumo",
+  botao_enviar: "Mandar o resumo por mensagem ou e-mail",
+  aviso_envio: "O resumo tem dados de saúde: confira para quem vai antes de mandar.",
+  botao_copiar: "Copiar o resumo",
+  copiado: "Resumo copiado.",
+  nao_copiado: "Não foi possível copiar. Use o botão de salvar ou imprimir.",
+  botao_indicar: "Indicar o teste a alguém",
+  indicar_titulo: "Teste rápido de sintomas | EndoAfetos",
+  indicar_texto: "Um teste rápido e cuidadoso para organizar sintomas que podem ter relação com a endometriose. Não é diagnóstico, e as respostas ficam só com quem responde.",
+  botao_revisar: "Revisar minhas respostas",
+  botao_refazer: "Refazer o teste",
+  botao_apagar: "Terminar e apagar minhas respostas",
+  apagado: "Respostas apagadas deste aparelho.",
+  ligacao_inicio: "Conhecer a EndoAfetos",
+  resumo_titulo: "Resumo do teste rápido de sintomas | EndoAfetos",
+  resumo_resultado: "Resultado: {nome}",
+  resumo_aviso: "Este teste não faz diagnóstico e não substitui uma consulta."
+});
+/* ==== DADOS:FIM ==== */
+
+/* ==== PURAS:INICIO ==== */
+function preencher(modelo, valores) {
+  return String(modelo).replace(/\{(\w+)\}/g, function (trecho, chave) {
+    return Object.prototype.hasOwnProperty.call(valores, chave) ? String(valores[chave]) : trecho;
+  });
+}
+
+function perguntaPorId(id) {
+  return PERGUNTAS.find(function (pergunta) { return pergunta.id === id; }) || null;
+}
+
+function opcaoDe(pergunta, valor) {
+  if (!pergunta || !pergunta.opcoes) return null;
+  return pergunta.opcoes.find(function (opcao) { return opcao.id === valor; }) || null;
+}
+
+function visivel(pergunta, respostas) {
+  if (!pergunta.mostrar_se) return true;
+  return pergunta.mostrar_se.perguntas.some(function (id) {
+    return pergunta.mostrar_se.valores.indexOf(respostas[id]) !== -1;
+  });
+}
+
+// So as respostas das perguntas que aparecem, na ordem: resposta de aprofundamento que deixou de valer sai.
+function semOcultas(respostas) {
+  const limpas = {};
+  PERGUNTAS.forEach(function (pergunta) {
+    if (!Object.prototype.hasOwnProperty.call(respostas, pergunta.id)) return;
+    if (!visivel(pergunta, limpas)) return;
+    const valor = respostas[pergunta.id];
+    if (pergunta.tipo === "texto") {
+      if (typeof valor === "string" && valor !== "") limpas[pergunta.id] = valor;
+      return;
+    }
+    if (opcaoDe(pergunta, valor)) limpas[pergunta.id] = valor;
+  });
+  return limpas;
+}
+
+// Os passos do teste para as respostas de agora: as perguntas que aparecem, uma pausa entre as etapas e o resultado.
+function roteiro(respostas) {
+  const passos = [];
+  ETAPAS.forEach(function (etapa, indice) {
+    PERGUNTAS.forEach(function (pergunta) {
+      if (pergunta.etapa === etapa.id && visivel(pergunta, respostas)) passos.push({ tipo: "pergunta", id: pergunta.id, etapa: indice });
+    });
+    if (indice < ETAPAS.length - 1) passos.push({ tipo: "etapa", etapa: indice });
+  });
+  passos.push({ tipo: "resultado" });
+  return passos;
+}
+
+// Petalas acesas na posicao: a parte das perguntas ja feitas (com a de agora, se respondida). No resultado, todas.
+// Conta sobre todas as perguntas possiveis: a opcao escolhida nunca muda quantas petalas acendem (um "Sim" sobre dor,
+// que abre o aprofundamento, acende o mesmo que um "Nao").
+function petalasAte(passos, posicao, comAtual) {
+  if (passos[posicao] && passos[posicao].tipo === "resultado") return PETALAS;
+  const total = PERGUNTAS.length;
+  let feitas = 0;
+  for (let i = 0; i < posicao && i < passos.length; i += 1) if (passos[i].tipo === "pergunta") feitas += 1;
+  if (comAtual) feitas += 1;
+  return total === 0 ? 0 : Math.min(PETALAS, Math.round(PETALAS * feitas / total));
+}
+
+// O indicador. Deterministico: as mesmas respostas dao sempre o mesmo resultado. A IA nunca entra aqui.
+function avaliar(respostas) {
+  const r = semOcultas(respostas);
+  const faltando = PERGUNTAS.filter(function (pergunta) {
+    return !pergunta.opcional && visivel(pergunta, r) && !Object.prototype.hasOwnProperty.call(r, pergunta.id);
+  }).map(function (pergunta) { return pergunta.id; });
+  const base = { teste: VERSAO_TESTE, regras: REGRAS.versao };
+  if (faltando.length > 0) {
+    return Object.assign(base, { status: "incompleta", categoria: null, faltando: faltando, sinais: [], prioridades: [], contexto: [], nao_avaliadas: [] });
+  }
+  // "Hoje nao menstruo, mas antes eram assim" conta como colica que atrapalhava: quem parou de menstruar por causa do
+  // tratamento nao perde o sinal.
+  function tem(id) { return r[id] === "sim" || r[id] === "as_vezes" || (id === "colica" && r[id] === "antes"); }
+  const sangue = ["urina", "fezes", "os_dois"].indexOf(r.sangue_ciclo) !== -1;
+  // Sinais para considerar endometriose (NICE NG73 1.3.1; PCDT 2026, secao 3).
+  const sinais = [];
+  if (tem("colica")) sinais.push("colica");
+  if (tem("dor_pelvica")) sinais.push("dor_pelvica");
+  if (tem("dor_relacao")) sinais.push("dor_relacao");
+  if (tem("evacuar")) sinais.push("evacuar");
+  if (tem("urinar")) sinais.push("urinar");
+  if (sangue) sinais.push("sangue_ciclo");
+  if (tem("intestino_ciclo")) sinais.push("intestino_ciclo");
+  if (tem("cicatriz")) sinais.push("cicatriz");
+  const comSinal = sinais.length > 0;
+  const dor = tem("colica") || tem("dor_pelvica") || tem("dor_relacao");
+  // O que pede consulta sem deixar para depois: os criterios de encaminhamento do NICE NG73 que a pessoa relata
+  // (1.5.5: sintomas que prejudicam a rotina, persistentes ou que voltam, ou tratamento inicial que nao funciona, nao e
+  // tolerado ou nao pode ser usado; 1.5.6: intestino, bexiga ou fora da pelve) e a dificuldade para engravidar junto
+  // com outro sinal (adaptacao da EndoAfetos). Dor de 6 meses ou mais so conta se nao for rara e nao estiver bem
+  // controlada (PCDT 2026, secao 4). A intensidade so descreve a dor.
+  const prioridades = [];
+  if (comSinal && r.impacto === "sim") prioridades.push("impacto_na_rotina");
+  if (dor && (r.frequencia === "quase_sempre" || (r.duracao === "mais_6" && r.frequencia !== "raramente" && r.tratamento !== "aliviam"))) prioridades.push("persistente");
+  if (dor && (r.tratamento === "nao_aliviam" || r.tratamento === "nao_posso")) prioridades.push("tratamento_sem_alivio");
+  if (r.evacuar === "sim" || r.urinar === "sim" || sangue) prioridades.push("intestino_ou_bexiga");
+  if (r.cicatriz === "sim") prioridades.push("fora_da_pelve");
+  if (comSinal && r.fertilidade === "sim") prioridades.push("fertilidade_com_sintomas");
+  const contexto = [];
+  if (tem("impacto") && prioridades.indexOf("impacto_na_rotina") === -1) contexto.push("impacto");
+  if (r.familia === "sim") contexto.push("familia");
+  if (!comSinal && r.fertilidade === "sim") contexto.push("fertilidade_sozinha");
+  const centrais = PERGUNTAS.filter(function (pergunta) { return pergunta.central; });
+  const avaliadas = centrais.filter(function (pergunta) { return ["sim", "as_vezes", "nao", "antes"].indexOf(r[pergunta.id]) !== -1; });
+  const naoAvaliadas = centrais.filter(function (pergunta) { return avaliadas.indexOf(pergunta) === -1; }).map(function (pergunta) { return pergunta.id; });
+  // A infertilidade sozinha ja e sinal para o PCDT (secao 3); para o NICE (1.3.1) so junto de outro sinal.
+  let categoria = "inconclusiva";
+  if (prioridades.length > 0) categoria = "prioritaria";
+  else if (comSinal || r.fertilidade === "sim") categoria = "recomendada";
+  else if (avaliadas.length >= REGRAS.minimo_de_centrais) categoria = "habitual";
+  return Object.assign(base, {
+    status: categoria === "inconclusiva" ? "inconclusiva" : "concluida",
+    categoria: categoria, faltando: [], sinais: sinais, prioridades: prioridades, contexto: contexto, nao_avaliadas: naoAvaliadas
+  });
+}
+
+function textoDaResposta(id, respostas) {
+  const pergunta = perguntaPorId(id);
+  const opcao = opcaoDe(pergunta, respostas[id]);
+  return opcao ? opcao.texto : "";
+}
+
+// O que chamou atencao, em linhas de texto: cada sinal com a resposta, a dor em detalhe e o contexto.
+function linhasDoQueChamou(resultado, respostas) {
+  const linhas = resultado.sinais.map(function (id) {
+    return perguntaPorId(id).resumo + ": " + textoDaResposta(id, respostas).toLowerCase() + ".";
+  });
+  const sobreADor = ["frequencia", "intensidade", "duracao", "tratamento"].map(function (id) {
+    const opcao = opcaoDe(perguntaPorId(id), respostas[id]);
+    return opcao ? opcao.frase : "";
+  }).filter(Boolean);
+  if (sobreADor.length > 0) linhas.push(preencher(TEXTOS.sobre_a_dor, { detalhes: sobreADor.join("; ") }));
+  resultado.contexto.forEach(function (id) { linhas.push(CONTEXTO[id]); });
+  return linhas;
+}
+
+// Dois digitos sem recurso de texto novo (o Chrome anterior ao 57 nao completa com zeros sozinho).
+function formatarData(data) {
+  const dois = function (numero) { return ("0" + numero).slice(-2); };
+  return dois(data.getDate()) + "/" + dois(data.getMonth() + 1) + "/" + data.getFullYear();
+}
+
+// A versao das regras como a pessoa le: "0.2.0 (provisória)" no lugar de "0.2.0-provisoria".
+function versaoLegivel(versao) {
+  return String(versao).split("-provisoria").join(TEXTOS.provisoria);
+}
+
+// Os caracteres que a anotacao perde: controle (a quebra de linha fica), espacos de largura zero e marcas de direcao.
+// A classe da regex sai de codigos numericos: assim o codigo-fonte nao leva nenhum caractere invisivel cru.
+const INVISIVEIS = new RegExp("[" + [[0x0, 0x9], [0xB, 0x1F], [0x7F, 0x9F], [0x200B, 0x200F], [0x202A, 0x202E], [0x2066, 0x2069]].map(function (faixa) {
+  return String.fromCharCode(faixa[0]) + "-" + String.fromCharCode(faixa[1]);
+}).join("") + "]", "g");
+
+// Sem caracteres de controle (a quebra de linha fica), sem espacos nas pontas e sem cortar emoji no meio.
+function limparNota(texto, maximo) {
+  const limpo = String(texto === undefined || texto === null ? "" : texto)
+    .replace(INVISIVEIS, "")
+    .trim();
+  return Array.from(limpo).slice(0, maximo).join("");
+}
+
+// O resumo em texto, para enviar para si mesma ou copiar. Leva as respostas e o resultado; nada mais.
+function montarResumo(respostas, resultado, data) {
+  const r = semOcultas(respostas);
+  const categoria = CATEGORIAS[resultado.categoria];
+  const linhas = [TEXTOS.resumo_titulo, preencher(TEXTOS.carimbo, { data: formatarData(data), teste: resultado.teste, regras: versaoLegivel(resultado.regras) }), ""];
+  linhas.push(preencher(TEXTOS.resumo_resultado, { nome: categoria.nome }));
+  linhas.push(categoria.frase);
+  const chamou = linhasDoQueChamou(resultado, r);
+  if (chamou.length > 0) {
+    linhas.push("", TEXTOS.chamou_titulo + ":");
+    chamou.forEach(function (linha) { linhas.push("- " + linha); });
+  }
+  if (resultado.prioridades.length > 0) {
+    linhas.push("", TEXTOS.prioridade_titulo + ":");
+    resultado.prioridades.forEach(function (id) { linhas.push("- " + PRIORIDADES[id].texto); });
+  }
+  linhas.push("", TEXTOS.respostas_titulo + ":");
+  PERGUNTAS.forEach(function (pergunta) {
+    if (!visivel(pergunta, r)) return;
+    const resposta = pergunta.tipo === "texto" ? (r[pergunta.id] || "") : textoDaResposta(pergunta.id, r);
+    if (pergunta.tipo === "texto" && resposta === "") return;
+    linhas.push("- " + pergunta.resumo + ": " + (resposta || TEXTOS.sem_resposta));
+  });
+  linhas.push("", preencher(TEXTOS.base, { base: REGRAS.base }));
+  linhas.push(TEXTOS.resumo_aviso);
+  return linhas.join("\n");
+}
+
+function dentroDaGuarda(agora, mudouEm, guarda) {
+  return agora - mudouEm < guarda;
+}
+/* ==== PURAS:FIM ==== */
+
+/* ==== CARA:INICIO ==== */
+// Chave da cara da pagina: "atual" (a de hoje) ou "v1" (a cara nova, para conferencia). O padrao vem gravado no
+// proprio <html> pelo gerador (ferramentas/gerar-paginas.mjs): sem atributo e a de hoje; data-cara="v1" e a nova. O
+// endereco com ?cara=v1 ou ?cara=atual
+// troca so nesta visita, e os links da propria pagina levam a escolha adiante. Nada e guardado no navegador.
+(function () {
+  "use strict";
+  if (typeof document === "undefined" || !document.documentElement || typeof window === "undefined") return;
+  var raiz = document.documentElement;
+  var busca = "";
+  try {
+    busca = String((window.location && window.location.search) || "");
+  } catch (erro) {
+    busca = "";
+  }
+  var pedido = /(?:^\?|&)cara=(v1|atual)(?:&|$)/.exec(busca);
+  if (!pedido || pedido[1] === (raiz.getAttribute("data-cara") || "atual")) return;
+  var escolha = pedido[1];
+  raiz.setAttribute("data-cara", escolha);
+  // Leva a escolha para os links do proprio site (caminho relativo), na hora do toque: vale tambem para os links
+  // que o script cria depois. Link de fora, de telefone, de e-mail ou da mesma pagina (#) fica como esta.
+  document.addEventListener("click", function (evento) {
+    var alvo = evento.target;
+    while (alvo && alvo.nodeType === 1 && String(alvo.nodeName).toLowerCase() !== "a") alvo = alvo.parentNode;
+    if (!alvo || alvo.nodeType !== 1 || !alvo.getAttribute) return;
+    var destino = alvo.getAttribute("href");
+    if (typeof destino !== "string" || destino === "" || destino.charAt(0) === "#") return;
+    if (/^[a-z][a-z0-9+.-]*:/i.test(destino) || destino.indexOf("//") === 0 || /[?&]cara=/.test(destino)) return;
+    var marca = destino.indexOf("#");
+    var antes = marca === -1 ? destino : destino.slice(0, marca);
+    var depois = marca === -1 ? "" : destino.slice(marca);
+    alvo.setAttribute("href", antes + (antes.indexOf("?") === -1 ? "?" : "&") + "cara=" + escolha + depois);
+  }, true);
+})();
+/* ==== CARA:FIM ==== */
+/* ==== PAGINA:INICIO ==== */
+(function () {
+  "use strict";
+  if (typeof document === "undefined") return;
+
+  const palco = document.getElementById("palco");
+  const retorno = document.getElementById("retorno");
+  const acoes = document.getElementById("acoes");
+  const flor = document.getElementById("flor");
+  const movimentoReduzido = Boolean(window.matchMedia) &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // A versao de dentro da conta (o gerador troca o modo): o convite volta a conversa e nada leva ao site.
+  const noApp = CONFIG.modo === "app";
+
+  // Quem chega pelo link de indicacao ve uma frase de boas-vindas. O endereco so diz a origem, nunca quem indicou.
+  function veioPorIndicacao() {
+    try {
+      return /(?:^\?|&)origem=indicacao(?:&|$)/.test(String((window.location && window.location.search) || ""));
+    } catch (erro) {
+      return false;
+    }
+  }
+
+  // Estado so em memoria: some ao fechar ou recarregar a pagina. Nada e enviado nem guardado.
+  const estado = { respostas: {}, posicao: 0, mudouEm: -Infinity, concluidaEm: null, petalas: 0 };
+
+  function agora() {
+    return window.performance && typeof window.performance.now === "function"
+      ? window.performance.now()
+      : Date.now();
+  }
+
+  // Toque duplo: logo depois de a tela mudar, o cartao e o rodape ignoram cliques por um instante. O rodape entra
+  // porque a tela que encolhe pode deixar um telefone de urgencia sob o dedo do segundo toque.
+  function guardaDoToque(evento) {
+    if (!dentroDaGuarda(agora(), estado.mudouEm, CONFIG.guarda_toque_ms)) return;
+    evento.preventDefault();
+    evento.stopPropagation();
+  }
+  palco.parentNode.addEventListener("click", guardaDoToque, true);
+  const rodape = typeof document.querySelector === "function" ? document.querySelector("footer.rodape") : null;
+  if (rodape) rodape.addEventListener("click", guardaDoToque, true);
+
+  // Todo texto entra por textContent.
+  function no(etiqueta, classe, texto) {
+    const elemento = document.createElement(etiqueta);
+    if (classe) elemento.className = classe;
+    if (texto !== undefined && texto !== null) elemento.textContent = texto;
+    return elemento;
+  }
+
+  function esvaziar(elemento) {
+    while (elemento.firstChild) elemento.removeChild(elemento.firstChild);
+  }
+
+  function botao(classe, texto, aoClicar) {
+    const elemento = no("button", classe, texto);
+    elemento.type = "button";
+    elemento.addEventListener("click", aoClicar);
+    return elemento;
+  }
+
+  function ligacao(classe, texto, endereco) {
+    const elemento = no("a", classe, texto);
+    elemento.href = endereco;
+    return elemento;
+  }
+
+  function comEmoji(elemento, emoji) {
+    elemento.appendChild(document.createTextNode(" "));
+    const marca = no("span", "", emoji);
+    marca.setAttribute("aria-hidden", "true");
+    elemento.appendChild(marca);
+    return elemento;
+  }
+
+  function mostrar(blocos, titulo, botoes, focar) {
+    esvaziar(palco);
+    esvaziar(retorno);
+    esvaziar(acoes);
+    blocos.forEach(function (bloco) { palco.appendChild(bloco); });
+    botoes.filter(Boolean).forEach(function (elemento) { acoes.appendChild(elemento); });
+    estado.mudouEm = agora();
+    if (focar) {
+      window.scrollTo(0, 0);
+      titulo.focus({ preventScroll: true });
+    }
+  }
+
+  function tituloDaTela(classe, texto) {
+    const titulo = no("h1", classe, texto);
+    titulo.id = "titulo-tela";
+    titulo.tabIndex = -1;
+    return titulo;
+  }
+
+  function desenharFlor(petalas, fim) {
+    if (!flor) return;
+    if (petalas > estado.petalas && !movimentoReduzido) flor.setAttribute("data-nova", String(petalas));
+    else flor.removeAttribute("data-nova");
+    estado.petalas = petalas;
+    flor.setAttribute("data-petalas", String(petalas));
+    flor.setAttribute("data-fim", fim ? "sim" : "nao");
+  }
+
+  function blocoUrgente() {
+    const caixa = no("div", "urgente");
+    caixa.setAttribute("role", "note");
+    const texto = no("p");
+    texto.appendChild(no("strong", "urgente__titulo", TEXTOS.urgente_titulo));
+    // O espaco nao aparece (o titulo e um bloco), mas o leitor de tela nao junta as duas frases.
+    texto.appendChild(document.createTextNode(" " + TEXTOS.urgente));
+    caixa.appendChild(texto);
+    caixa.appendChild(no("p", "urgente__logo", TEXTOS.atencao_logo));
+    return caixa;
+  }
+
+  function secao(titulo, conteudo) {
+    const bloco = no("section", "secao");
+    bloco.appendChild(no("h2", "", titulo));
+    conteudo.forEach(function (elemento) { bloco.appendChild(elemento); });
+    return bloco;
+  }
+
+  function listaDeTextos(textos) {
+    const lista = no("ul");
+    textos.forEach(function (texto) { lista.appendChild(no("li", "", texto)); });
+    return lista;
+  }
+
+  function recomecar() {
+    estado.respostas = {};
+    estado.concluidaEm = null;
+  }
+
+  function irPara(posicao) {
+    const passos = roteiro(estado.respostas);
+    estado.posicao = Math.max(0, Math.min(posicao, passos.length - 1));
+    const passo = passos[estado.posicao];
+    const respondida = passo.tipo === "pergunta" && Object.prototype.hasOwnProperty.call(estado.respostas, passo.id);
+    desenharFlor(petalasAte(passos, estado.posicao, respondida), passo.tipo === "resultado");
+    if (passo.tipo === "pergunta") telaPergunta(passo, passos);
+    else if (passo.tipo === "etapa") telaEtapa(passo);
+    else telaResultado();
+  }
+
+  // ---------- Abertura ----------
+  function telaInicial(mensagem, focar) {
+    desenharFlor(0, false);
+    const selo = no("p", "selo", TEXTOS.selo);
+    const titulo = tituloDaTela("titulo");
+    titulo.appendChild(no("span", "titulo__nome", TEXTOS.titulo));
+    titulo.appendChild(document.createTextNode(" "));
+    titulo.appendChild(no("span", "titulo__sub", TEXTOS.subtitulo));
+    const abertura = no("p", "abertura", TEXTOS.abertura);
+    // role=list: o WebKit nao expoe como lista um ol sem marcador, e o aria-label se perderia.
+    const caminho = no("ol", "caminho");
+    caminho.setAttribute("role", "list");
+    caminho.setAttribute("aria-label", TEXTOS.caminho_titulo);
+    ETAPAS.forEach(function (etapa, indice) {
+      const item = no("li", "caminho__etapa");
+      const numero = no("span", "caminho__numero", String(indice + 1));
+      numero.setAttribute("aria-hidden", "true");
+      item.appendChild(numero);
+      item.appendChild(no("span", "", etapa.nome));
+      caminho.appendChild(item);
+    });
+    const aviso = no("p", "aviso", TEXTOS.aviso);
+    aviso.setAttribute("role", "note");
+    const paraQuem = no("p", "para-quem", noApp ? TEXTOS.para_quem_app : TEXTOS.para_quem);
+    const privacidade = no("p", "privacidade");
+    privacidade.appendChild(no("span", "privacidade__rotulo", noApp ? TEXTOS.privacidade_rotulo_app : TEXTOS.privacidade_rotulo));
+    privacidade.appendChild(document.createTextNode(" " + (noApp ? TEXTOS.privacidade_app : TEXTOS.privacidade)));
+    const base = no("p", "base", preencher(TEXTOS.base, { base: REGRAS.base }));
+    const comecar = botao("btn", TEXTOS.botao_comecar, function () {
+      recomecar();
+      irPara(0);
+    });
+    // Os botoes vem logo depois do aviso, dentro do cartao, como no quiz: a abertura nao pode parecer um termo. No app,
+    // a conversa ja esta na barra: sem a ligacao "Prefiro conversar".
+    const inicio = no("div", "abertura__acoes");
+    inicio.appendChild(comecar);
+    if (!noApp) inicio.appendChild(ligacao("ligacao-simples", TEXTOS.ligacao_conversar, CONFIG.link_assistente));
+    const blocos = [selo, titulo];
+    // A saudacao e de chegada: nao volta depois de Parar nem de Apagar (a abertura fica pronta para a proxima pessoa).
+    if (!noApp && !mensagem && veioPorIndicacao()) blocos.push(no("p", "indicado", TEXTOS.indicado));
+    blocos.push(abertura, caminho, aviso, inicio);
+    // No app, o convite para indicar vem logo abaixo do comecar; no site, no fim da abertura.
+    if (noApp) blocos.push(blocoIndicar());
+    blocos.push(privacidade, paraQuem, blocoUrgente(), base);
+    if (!noApp) blocos.push(blocoIndicar());
+    mostrar(blocos, titulo, [], focar);
+    if (mensagem) retorno.textContent = mensagem;
+  }
+
+  // ---------- Perguntas ----------
+  function textoDoSeguir(passos) {
+    const seguinte = passos[estado.posicao + 1];
+    return seguinte && seguinte.tipo === "resultado" ? TEXTOS.botao_ver_resultado : TEXTOS.botao_seguir;
+  }
+
+  // antesDeSair guarda o que a tela tem antes de voltar (a anotacao digitada). Na revisao, voltar da primeira pergunta
+  // leva de volta ao resultado, e nao a abertura (onde Comecar apagaria tudo).
+  function botoesDeVoltarEParar(antesDeSair) {
+    const voltar = botao("btn btn--contorno", TEXTOS.botao_voltar, function () {
+      if (typeof antesDeSair === "function") antesDeSair();
+      if (estado.posicao > 0) irPara(estado.posicao - 1);
+      else if (estado.concluidaEm) irPara(roteiro(estado.respostas).length - 1);
+      else telaInicial(null, true);
+    });
+    const parar = botao("ligacao-botao ligacao-botao--discreta", TEXTOS.botao_parar, function () {
+      recomecar();
+      telaInicial(TEXTOS.interrompido, true);
+    });
+    return [voltar, parar];
+  }
+
+  function telaPergunta(passo, passos) {
+    const pergunta = perguntaPorId(passo.id);
+    const etapa = ETAPAS[passo.etapa];
+    const titulo = tituloDaTela("titulo titulo--pergunta");
+    titulo.appendChild(no("span", "progresso", preencher(TEXTOS.progresso, { etapa: passo.etapa + 1, etapas: ETAPAS.length, nome: etapa.nome })));
+    // O espaco nao aparece (os dois sao blocos), mas o nome do grupo nao sai "Ciclo e dorSuas".
+    titulo.appendChild(document.createTextNode(" "));
+    titulo.appendChild(no("span", "enunciado", pergunta.enunciado));
+    const blocos = [titulo];
+    let dica = null;
+    if (pergunta.dica) {
+      dica = no("p", "dica", pergunta.dica);
+      dica.id = "dica-pergunta";
+      blocos.push(dica);
+    }
+
+    if (pergunta.tipo === "texto") {
+      const campo = no("textarea", "campo__texto");
+      campo.id = "campo-nota";
+      campo.maxLength = CONFIG.nota_max;
+      campo.rows = 4;
+      campo.value = estado.respostas[pergunta.id] || "";
+      campo.setAttribute("aria-labelledby", "titulo-tela");
+      if (dica) campo.setAttribute("aria-describedby", "dica-pergunta");
+      const conta = no("p", "campo__conta", preencher(TEXTOS.conta_nota, { usados: Array.from(campo.value).length, maximo: CONFIG.nota_max }));
+      conta.setAttribute("aria-hidden", "true");
+      // Voltar tambem guarda o que foi digitado; Pular so aparece com o campo vazio (nao apaga a anotacao salva).
+      const guardarNota = function () {
+        const nota = limparNota(campo.value, CONFIG.nota_max);
+        if (nota === "") delete estado.respostas[pergunta.id];
+        else estado.respostas[pergunta.id] = nota;
+      };
+      const seguir = botao("btn", textoDoSeguir(passos), function () {
+        guardarNota();
+        irPara(estado.posicao + 1);
+      });
+      const pular = botao("btn btn--contorno", TEXTOS.botao_pular, function () {
+        delete estado.respostas[pergunta.id];
+        irPara(estado.posicao + 1);
+      });
+      pular.hidden = campo.value !== "";
+      campo.addEventListener("input", function () {
+        conta.textContent = preencher(TEXTOS.conta_nota, { usados: Array.from(String(campo.value)).length, maximo: CONFIG.nota_max });
+        pular.hidden = String(campo.value) !== "";
+      });
+      mostrar(blocos.concat([campo, conta]), titulo, [seguir, pular].concat(botoesDeVoltarEParar(guardarNota)), true);
+      return;
+    }
+
+    const grupo = no("div", "alternativas");
+    grupo.setAttribute("role", "group");
+    grupo.setAttribute("aria-labelledby", "titulo-tela");
+    if (dica) grupo.setAttribute("aria-describedby", "dica-pergunta");
+    const seguir = botao("btn", textoDoSeguir(passos), function () { irPara(estado.posicao + 1); });
+    seguir.hidden = !Object.prototype.hasOwnProperty.call(estado.respostas, pergunta.id);
+    const opcoes = pergunta.opcoes.map(function (opcao) {
+      const elemento = botao("alt", opcao.texto, function () { escolher(pergunta, opcao, opcoes, seguir); });
+      elemento.setAttribute("aria-pressed", estado.respostas[pergunta.id] === opcao.id ? "true" : "false");
+      grupo.appendChild(elemento);
+      return elemento;
+    });
+    blocos.push(grupo);
+    mostrar(blocos, titulo, [seguir].concat(botoesDeVoltarEParar()), true);
+  }
+
+  function escolher(pergunta, opcao, opcoes, seguir) {
+    estado.respostas[pergunta.id] = opcao.id;
+    estado.respostas = semOcultas(estado.respostas);
+    pergunta.opcoes.forEach(function (outra, indice) {
+      opcoes[indice].setAttribute("aria-pressed", outra.id === opcao.id ? "true" : "false");
+    });
+    const passos = roteiro(estado.respostas);
+    seguir.textContent = textoDoSeguir(passos);
+    seguir.hidden = false;
+    desenharFlor(petalasAte(passos, estado.posicao, true), false);
+    retorno.textContent = TEXTOS.anotado;
+  }
+
+  // ---------- Entre as etapas ----------
+  function telaEtapa(passo) {
+    const etapa = ETAPAS[passo.etapa];
+    const proxima = ETAPAS[passo.etapa + 1];
+    const selo = comEmoji(no("p", "selo selo--etapa", preencher(TEXTOS.etapa_concluida, { etapa: passo.etapa + 1, etapas: ETAPAS.length })), "🌼");
+    const titulo = tituloDaTela("titulo", etapa.conclusao_titulo);
+    const saber = no("div", "saber");
+    const texto = no("p");
+    texto.appendChild(no("strong", "saber__rotulo", TEXTOS.voce_sabia));
+    texto.appendChild(document.createTextNode(" " + etapa.conclusao_texto));
+    saber.appendChild(texto);
+    const seguir = botao("btn", preencher(TEXTOS.botao_proxima_etapa, { nome: proxima.nome }), function () { irPara(estado.posicao + 1); });
+    // A pausa tambem deixa parar (especificacao, 3.3).
+    mostrar([selo, titulo, saber], titulo, [seguir].concat(botoesDeVoltarEParar()), true);
+  }
+
+  // ---------- Resultado ----------
+  function blocoEscala(categoria) {
+    const lista = no("ol", "escala");
+    lista.setAttribute("role", "list");
+    lista.setAttribute("aria-label", TEXTOS.escala_rotulo);
+    ESCALA.forEach(function (id) {
+      const item = no("li", "escala__nivel escala__nivel--" + id + (id === categoria ? " escala__nivel--atual" : ""));
+      const marca = no("span", "escala__marca");
+      marca.setAttribute("aria-hidden", "true");
+      item.appendChild(marca);
+      item.appendChild(no("span", "", CATEGORIAS[id].nome));
+      if (id === categoria) {
+        item.setAttribute("aria-current", "true");
+        item.appendChild(document.createTextNode(" "));
+        item.appendChild(no("span", "escala__seu", TEXTOS.escala_seu));
+      }
+      lista.appendChild(item);
+    });
+    return lista;
+  }
+
+  function blocoRespostas(respostas) {
+    const lista = no("ul", "respostas");
+    lista.setAttribute("role", "list");
+    PERGUNTAS.forEach(function (pergunta) {
+      if (!visivel(pergunta, respostas)) return;
+      const resposta = pergunta.tipo === "texto" ? (respostas[pergunta.id] || "") : textoDaResposta(pergunta.id, respostas);
+      if (pergunta.tipo === "texto" && resposta === "") return;
+      const item = no("li");
+      item.appendChild(no("span", "respostas__pergunta", pergunta.resumo));
+      item.appendChild(no("span", "so-leitor", ": "));
+      item.appendChild(no("span", "respostas__resposta", resposta || TEXTOS.sem_resposta));
+      lista.appendChild(item);
+    });
+    return lista;
+  }
+
+  function compartilhar(dados) {
+    try {
+      const promessa = window.navigator.share(dados);
+      if (promessa && typeof promessa.catch === "function") promessa.catch(function () { /* a pessoa desistiu */ });
+    } catch (erro) {
+      /* sem compartilhamento neste aparelho */
+    }
+  }
+
+  // Indicar: o link publico do teste e uma frase, nunca as respostas. Com a folha de compartilhar do aparelho; se ela
+  // nao existe ou recusa (fora a desistencia da pessoa), copia o link; sem copiar, mostra o endereco para copiar a mao.
+  // `saida` e onde vai o aviso: perto do botao que a pessoa tocou.
+  function indicar(saida) {
+    const navegador = typeof window.navigator === "object" && window.navigator !== null ? window.navigator : null;
+    const manual = preencher(TEXTOS.indicar_manual, { endereco: CONFIG.endereco_indicacao });
+    function copiar() {
+      if (navegador && navegador.clipboard && typeof navegador.clipboard.writeText === "function") {
+        navegador.clipboard.writeText(CONFIG.endereco_indicacao).then(
+          function () { saida.textContent = TEXTOS.indicar_copiado; },
+          function () { saida.textContent = manual; }
+        );
+        return;
+      }
+      saida.textContent = manual;
+    }
+    if (navegador && typeof navegador.share === "function") {
+      try {
+        const promessa = navegador.share({ title: TEXTOS.indicar_titulo, text: TEXTOS.indicar_texto, url: CONFIG.endereco_indicacao });
+        if (promessa && typeof promessa.catch === "function") {
+          promessa.catch(function (erro) { if (!erro || erro.name !== "AbortError") copiar(); });
+        }
+      } catch (erro) {
+        copiar();
+      }
+      return;
+    }
+    copiar();
+  }
+
+  function blocoIndicar() {
+    const bloco = no("div", "indicar so-tela");
+    bloco.appendChild(no("p", "", TEXTOS.indicar_chamada));
+    const aviso = no("p", "indicar__aviso");
+    aviso.setAttribute("role", "status");
+    bloco.appendChild(botao("btn btn--contorno", TEXTOS.botao_indicar, function () { indicar(aviso); }));
+    bloco.appendChild(aviso);
+    return bloco;
+  }
+
+  function telaResultado() {
+    const respostas = semOcultas(estado.respostas);
+    const resultado = avaliar(respostas);
+    if (resultado.status === "incompleta") {
+      const passos = roteiro(respostas);
+      const falta = passos.findIndex(function (passo) { return passo.tipo === "pergunta" && resultado.faltando.indexOf(passo.id) !== -1; });
+      irPara(falta === -1 ? 0 : falta);
+      return;
+    }
+    // A data e a da tela que a pessoa esta vendo (o resumo le o mesmo valor), tambem depois de revisar.
+    estado.concluidaEm = new Date();
+    const categoria = CATEGORIAS[resultado.categoria];
+    const selo = comEmoji(no("p", "selo", TEXTOS.resultado_selo), "🌼");
+    const titulo = tituloDaTela("titulo", categoria.titulo);
+    // Na folha impressa, o nome do documento e a marca no alto (o topo da pagina some na impressao).
+    const blocos = [no("p", "so-impressao", TEXTOS.resumo_titulo), selo, titulo];
+    if (resultado.categoria !== "inconclusiva") blocos.push(blocoEscala(resultado.categoria));
+    const destaque = no("div", "resultado resultado--" + resultado.categoria);
+    destaque.appendChild(no("p", "resultado__frase", categoria.frase));
+    blocos.push(destaque);
+
+    const chamou = linhasDoQueChamou(resultado, respostas);
+    const conteudoChamou = [chamou.length > 0 ? listaDeTextos(chamou) : no("p", "", TEXTOS.chamou_nada)];
+    if (resultado.nao_avaliadas.length > 0 && resultado.categoria !== "prioritaria" && resultado.categoria !== "recomendada") {
+      conteudoChamou.push(no("p", "dica", preencher(TEXTOS.nao_avaliadas, {
+        lista: resultado.nao_avaliadas.map(function (id) { return perguntaPorId(id).resumo.toLowerCase(); }).join("; ")
+      })));
+    }
+    blocos.push(secao(TEXTOS.chamou_titulo, conteudoChamou));
+    if (resultado.prioridades.length > 0) {
+      blocos.push(secao(TEXTOS.prioridade_titulo, [listaDeTextos(resultado.prioridades.map(function (id) { return PRIORIDADES[id].texto; }))]));
+    }
+    blocos.push(secao(TEXTOS.significa_titulo, [no("p", "", categoria.significado)]));
+    const passos = categoria.passos.concat(resultado.prioridades.map(function (id) { return PRIORIDADES[id].passo; }));
+    // A conta e so para 18 anos ou mais: no app, sem o passo da adolescencia.
+    if (!noApp && (resultado.sinais.length > 0 || resultado.categoria === "recomendada")) passos.push(TEXTOS.passo_adolescente);
+    // Quem contou sintomas que atrapalham a rotina, sem nenhum sinal perguntado, nao ouve "se algum sintoma aparecer".
+    if (resultado.categoria === "habitual" && resultado.contexto.indexOf("impacto") !== -1) passos.unshift(TEXTOS.passo_impacto_habitual);
+    blocos.push(secao(TEXTOS.passos_titulo, [listaDeTextos(passos), blocoUrgente()]));
+    blocos.push(secao(TEXTOS.limites_titulo, [listaDeTextos(LIMITES)]));
+    blocos.push(secao(TEXTOS.respostas_titulo, [blocoRespostas(respostas)]));
+    blocos.push(no("p", "carimbo", preencher(TEXTOS.carimbo, { data: formatarData(estado.concluidaEm), teste: resultado.teste, regras: versaoLegivel(resultado.regras) }) +
+      " " + preencher(TEXTOS.base, { base: REGRAS.base })));
+
+    // O convite: no site, conhecer a assistente (a conta gratuita); no app, voltar a conversa.
+    const conversar = no("section", "conversar so-tela");
+    conversar.appendChild(no("h2", "", noApp ? TEXTOS.conversar_titulo_app : TEXTOS.conversar_titulo));
+    conversar.appendChild(no("p", "", noApp ? TEXTOS.conversar_texto_app : TEXTOS.conversar_texto));
+    conversar.appendChild(ligacao("btn", noApp ? TEXTOS.botao_conversar_app : TEXTOS.botao_conversar, CONFIG.link_assistente));
+    blocos.push(conversar);
+    // A frase pratica fica a vista, logo acima dos botoes, e nao no fim da letra miuda.
+    blocos.push(no("p", "privacidade privacidade--final so-tela", TEXTOS.privacidade_final));
+
+    const temNavegador = typeof window.navigator === "object" && window.navigator !== null;
+    const podeCompartilhar = temNavegador && typeof window.navigator.share === "function";
+    const podeCopiar = temNavegador && window.navigator.clipboard && typeof window.navigator.clipboard.writeText === "function";
+    const resumo = function () { return montarResumo(respostas, resultado, estado.concluidaEm); };
+    if (podeCompartilhar) blocos.push(no("p", "dica so-tela", TEXTOS.aviso_envio));
+    const botoes = [];
+    if (typeof window.print === "function") botoes.push(botao("btn btn--contorno", TEXTOS.botao_imprimir, function () { window.print(); }));
+    if (podeCompartilhar) {
+      botoes.push(botao("btn btn--contorno", TEXTOS.botao_enviar, function () {
+        compartilhar({ title: TEXTOS.resumo_titulo, text: resumo() });
+      }));
+    } else if (podeCopiar) {
+      botoes.push(botao("btn btn--contorno", TEXTOS.botao_copiar, function () {
+        window.navigator.clipboard.writeText(resumo()).then(
+          function () { retorno.textContent = TEXTOS.copiado; },
+          function () { retorno.textContent = TEXTOS.nao_copiado; }
+        );
+      }));
+    }
+    // Indicar leva so o endereco do teste e uma frase: nunca as respostas.
+    botoes.push(botao("ligacao-botao", TEXTOS.botao_indicar, function () { indicar(retorno); }));
+    botoes.push(botao("ligacao-botao", TEXTOS.botao_revisar, function () { irPara(0); }));
+    botoes.push(botao("ligacao-botao", TEXTOS.botao_refazer, function () {
+      recomecar();
+      irPara(0);
+    }));
+    // Encerrar (especificacao, 8.1 e 9): apaga e volta a abertura, com o aviso e a urgencia para a proxima pessoa.
+    botoes.push(botao("ligacao-botao", TEXTOS.botao_apagar, function () {
+      recomecar();
+      telaInicial(TEXTOS.apagado, true);
+    }));
+    // No app, nenhuma ligacao leva ao site (a pessoa nao sai do app por acaso).
+    if (CONFIG.link_inicio) botoes.push(ligacao("ligacao-simples", TEXTOS.ligacao_inicio, CONFIG.link_inicio));
+    mostrar(blocos, titulo, botoes, true);
+  }
+
+  telaInicial(null, false);
+})();
+/* ==== PAGINA:FIM ==== */
+</script>
+</body>
+</html>

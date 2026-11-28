@@ -682,6 +682,14 @@ main > .rodape-canais { max-width: none; margin-left: 0; margin-right: 0; }
   border-color: var(--rose-soft);
 }
 .caminho__avatar { width: 64px; height: auto; margin-bottom: .9rem; filter: drop-shadow(0 8px 16px rgba(122, 74, 82, .25)); }
+/* O teste rápido de sintomas (28/11): uma faixa na largura da grade, antes dos três cartões, como porta de entrada
+   gratuita que leva a conhecer a assistente. */
+.caminho--faixa {
+  grid-column: 1 / -1;
+  background-image: linear-gradient(120deg, #fff 0%, #f9eef3 60%, var(--gold-soft) 100%);
+  border-color: var(--rose-soft);
+}
+.caminho--faixa > p:not([class]), .caminho--faixa .caminho__nota { max-width: 62ch; }
 
 /* Sobre o fim das seções em tom (--cream-2), o cinza (--ink-soft) não chega a 4,5 para 1: ali o texto vai na cor principal. */
 .section--tint .section__head p, .section--tint .tl-continuous, .interesse__direto { color: var(--ink); }
