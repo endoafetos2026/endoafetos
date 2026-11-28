@@ -83,53 +83,14 @@ button.dia { cursor: pointer; }
 .registro-dia__fala { padding-left: .7rem; border-left: 3px solid var(--rose); font-style: italic; }
 .acoes { display: flex; flex-wrap: wrap; margin: .25rem 0 0; }
 
-/* Relatório: a folha para levar à consulta. */
-.rel-cabeca { padding-bottom: .75rem; border-bottom: 2px solid var(--ink); }
-.rel-cabeca h2 { margin: 0 0 .25rem; }
-.rel-cabeca p { margin: 0 0 .25rem; }
-.rel-assinatura { font-size: .9rem; }
-.rel-dados { display: flex; flex-wrap: wrap; margin: .75rem -.5rem 0; }
-.rel-dados div { flex: 1 1 12rem; margin: 0 .5rem .6rem; }
-.rel-dados dt { font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
-.rel-dados dd { margin: 0; }
-.rel-bloco { margin-top: 1.25rem; }
-.rel-bloco h3 { padding-bottom: .3rem; border-bottom: 1px solid var(--line); }
-.rel-lista { margin: .25rem 0 0; padding: 0; list-style: none; }
-.rel-lista li { padding: .5rem 0; border-top: 1px solid var(--line); }
-.rel-lista li:first-child { border-top: 0; }
-.rel-lista p { margin: 0; }
-.rel-fala { font-style: italic; }
-.rel-perguntas { margin: .5rem 0 0; padding-left: 1.4rem; }
-.rel-perguntas li { margin-bottom: .35rem; }
-.rel-tabela { width: 100%; border-collapse: collapse; margin-top: .5rem; font-size: .92rem; }
-.rel-tabela th, .rel-tabela td { padding: .4rem .5rem .4rem 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
-.rel-tabela thead th { border-top: 0; font-size: .78rem; text-transform: uppercase; letter-spacing: .04em; }
-.barras { display: flex; align-items: flex-end; height: 96px; margin-top: .75rem; border-bottom: 2px solid var(--ink); }
-.barra { display: flex; flex-direction: column; justify-content: flex-end; flex: 1 1 0; min-width: 0; height: 100%; margin: 0 1px; }
-.barra__coluna { display: block; min-height: 2px; border-radius: 3px 3px 0 0; background: var(--lavender); }
-.barra--forte .barra__coluna { background: var(--dor-forte); }
-.barra--vazia .barra__coluna { min-height: 0; background: transparent; }
-.barra--ciclo { border-bottom: 4px solid var(--rose); }
-.barras__eixo { display: flex; justify-content: space-between; margin: .35rem 0 .5rem; font-size: .8rem; }
-.rel-rodape { margin-top: 1.25rem; padding-top: .75rem; border-top: 2px solid var(--ink); font-size: .9rem; }
+/* Relatório pessoal (28/11/2026): o cartão do PDF pronto (feito neste aparelho) e as perguntas de cada relatório. */
+.rel-pronto { border: 2px solid var(--rose); }
+.rel-pronto h2 { margin-top: 0; }
+.acoes > .btn { margin: 0 .5rem .5rem 0; }
+.rel-editor { margin: .5rem 0 0; padding: .75rem 0 0; border-top: 1px dashed var(--line); }
 
 /* Plano: os cartões, com o plano em vigor marcado. */
 .selo { display: inline-block; margin: 0 0 .75rem; padding: .1rem .7rem; border-radius: 999px; background: var(--lavender-soft); color: var(--ink); font-size: .9rem; font-weight: 700; }
-
-/* No papel, com um relatório aberto, só o relatório. */
-@media print {
-  html[data-imprime="relatorio"] body > *:not(main),
-  html[data-imprime="relatorio"] main > *:not(#tela-relatorio),
-  html[data-imprime="relatorio"] #tela-relatorio > *:not(#rel-vista),
-  .nao-imprime { display: none !important; }
-  html[data-imprime="relatorio"] main { max-width: none; padding: 0; }
-  html[data-imprime="relatorio"] #rel-vista { margin: 0; padding: 0; border: 0; box-shadow: none; }
-  .barra__coluna, html[data-cara="v1"] .barra__coluna { background: #777 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .barra--forte .barra__coluna, html[data-cara="v1"] .barra--forte .barra__coluna { background: #000 !important; }
-  .barra--vazia .barra__coluna, html[data-cara="v1"] .barra--vazia .barra__coluna { background: transparent !important; }
-  .barra--ciclo, html[data-cara="v1"] .barra--ciclo { border-bottom-color: #000 !important; }
-  .rel-tabela, .rel-lista li, .rel-bloco { break-inside: avoid; }
-}
 </style>
 </head>
 <body>
@@ -305,24 +266,24 @@ button.dia { cursor: pointer; }
     <p id="bit-tudo-status" class="status" role="status" aria-live="polite"></p>
   </section>
 
-  <!-- Relatório: até 2 por mês, montados com a bitácora. O nome no papel nunca sai da página. -->
+  <!-- Relatório pessoal para consulta (28/11/2026): até 2 novos por mês, um por quinzena; o PDF é desenhado no aparelho. O nome no PDF nunca sai da página. -->
   <section id="tela-relatorio" class="tela" aria-labelledby="titulo-relatorio" hidden>
-    <h1 id="titulo-relatorio" tabindex="-1">Relatório para a consulta</h1>
+    <h1 id="titulo-relatorio" tabindex="-1">Relatório pessoal para consulta</h1>
     <p id="rel-carregando" class="dica" role="status" hidden>Carregando os seus relatórios.</p>
     <p id="rel-aviso" class="status" role="status" aria-live="polite"></p>
     <button id="rel-tentar" class="btn btn--contorno" type="button" hidden>Tentar de novo</button>
 
     <div id="rel-fora" class="cartao" hidden>
-      <h2>Uma página para levar à consulta</h2>
-      <p>Com o que você registrar na bitácora, o relatório junta num papel só os dias de dor, onde doeu, a menstruação, o que isso afetou, os remédios e as perguntas que você quer fazer. Ele traz só fatos e as suas palavras.</p>
-      <p>Os relatórios fazem parte do plano Completo: até 2 por mês.</p>
+      <h2>Um relatório para levar à consulta</h2>
+      <p>Com o que você registrar na bitácora, o relatório junta num PDF os dias de dor, onde doeu, a menstruação, o que isso afetou, os remédios e as perguntas que você quer fazer, na linguagem do profissional de saúde ou na simples. Ele traz só contas, datas e as suas palavras, e é feito no seu aparelho.</p>
+      <p>Os relatórios fazem parte do plano Completo: até 2 novos por mês, um por quinzena.</p>
       <a class="btn" href="#plano">Conhecer o plano Completo</a>
       <a class="btn btn--contorno" href="../../demonstracao/" target="_blank" rel="noopener">Ver um exemplo (abre em outra aba)</a>
     </div>
 
     <div id="rel-em-breve" class="cartao" hidden>
       <h2>O relatório <span class="em-breve">em breve</span></h2>
-      <p>O relatório para a consulta, montado com a bitácora, chega em breve no plano Completo: até 2 por mês.</p>
+      <p>O relatório para a consulta, montado com a bitácora, chega em breve no plano Completo: até 2 novos por mês, um por quinzena.</p>
       <a class="btn btn--contorno" href="../../demonstracao/" target="_blank" rel="noopener">Ver um exemplo (abre em outra aba)</a>
     </div>
 
@@ -333,18 +294,55 @@ button.dia { cursor: pointer; }
     </div>
 
     <div id="rel-aberto" hidden>
+      <section id="rel-pronto" class="cartao rel-pronto" hidden aria-labelledby="rel-pronto-titulo">
+        <h2 id="rel-pronto-titulo" tabindex="-1">Seu PDF está pronto</h2>
+        <p id="rel-pronto-gerado"></p>
+        <p id="rel-pronto-arquivo" class="dica"></p>
+        <p class="acoes">
+          <a id="rel-baixar" class="btn" href="#rel-pronto">Baixar PDF</a>
+          <a id="rel-abrir-pdf" class="btn btn--contorno" href="#rel-pronto" target="_blank" rel="noopener">Abrir</a>
+          <button id="rel-compartilhar" class="btn btn--contorno" type="button" hidden>Compartilhar</button>
+          <button id="rel-descartar" class="btn btn--contorno" type="button">Descartar</button>
+        </p>
+        <p class="dica">O PDF existe só neste aparelho. Ele sai daqui só quando você baixar ou compartilhar.</p>
+        <p id="rel-pronto-status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <div class="cartao">
+        <h2>Como o PDF sai</h2>
+        <fieldset>
+          <legend class="legenda">Linguagem</legend>
+          <label class="caixa"><input id="rel-linguagem-profissional" type="radio" name="rel-linguagem" value="profissional" checked> <span>Para o profissional de saúde</span></label>
+          <label class="caixa"><input id="rel-linguagem-simples" type="radio" name="rel-linguagem" value="simples"> <span>Linguagem simples</span></label>
+        </fieldset>
+        <label class="caixa"><input id="rel-anexo" type="checkbox" checked> <span>Incluir os meus registros, dia a dia, no fim</span></label>
+        <div class="campo">
+          <label for="rel-nome">Nome no PDF (opcional)</label>
+          <input id="rel-nome" type="text" maxlength="120" autocomplete="off" aria-describedby="rel-nome-dica">
+          <p id="rel-nome-dica" class="dica">Aparece só no PDF, que é feito neste aparelho. Não é enviado nem guardado.</p>
+        </div>
+      </div>
+
       <form id="rel-form" class="cartao" novalidate aria-labelledby="rel-form-titulo">
-        <h2 id="rel-form-titulo">Gerar um relatório</h2>
+        <h2 id="rel-form-titulo">Relatório novo</h2>
         <p id="rel-contagem"></p>
-        <div class="campo">
-          <label for="rel-inicio">Do dia</label>
-          <input id="rel-inicio" type="date">
-        </div>
-        <div class="campo">
-          <label for="rel-fim">Até o dia</label>
-          <input id="rel-fim" type="date" aria-describedby="rel-periodo-dica">
-          <p id="rel-periodo-dica" class="dica">O padrão são os últimos 30 dias. O período vai até 62 dias e termina hoje, no máximo.</p>
-        </div>
+        <fieldset>
+          <legend class="legenda">Período</legend>
+          <label class="caixa"><input id="rel-modo-automatico" type="radio" name="rel-modo" value="automatico" checked aria-describedby="rel-automatico-texto"> <span>Desde o último relatório</span></label>
+          <p id="rel-automatico-texto" class="dica"></p>
+          <label class="caixa"><input id="rel-modo-personalizado" type="radio" name="rel-modo" value="personalizado"> <span>Escolher o período</span></label>
+          <div id="rel-datas" hidden>
+            <div class="campo">
+              <label for="rel-inicio">Do dia</label>
+              <input id="rel-inicio" type="date">
+            </div>
+            <div class="campo">
+              <label for="rel-fim">Até o dia</label>
+              <input id="rel-fim" type="date" aria-describedby="rel-periodo-dica">
+              <p id="rel-periodo-dica" class="dica">Até 62 dias, terminando hoje, no máximo.</p>
+            </div>
+          </div>
+        </fieldset>
         <fieldset>
           <legend class="legenda">Perguntas para a consulta (opcionais, até 5)</legend>
           <div class="campo"><label for="rel-pergunta-1">Pergunta 1</label><input id="rel-pergunta-1" type="text" maxlength="200" autocomplete="off"></div>
@@ -353,81 +351,17 @@ button.dia { cursor: pointer; }
           <div class="campo"><label for="rel-pergunta-4">Pergunta 4</label><input id="rel-pergunta-4" type="text" maxlength="200" autocomplete="off"></div>
           <div class="campo"><label for="rel-pergunta-5">Pergunta 5</label><input id="rel-pergunta-5" type="text" maxlength="200" autocomplete="off"></div>
         </fieldset>
-        <div class="campo">
-          <label for="rel-nome">Nome no papel (opcional)</label>
-          <input id="rel-nome" type="text" maxlength="120" autocomplete="off" aria-describedby="rel-nome-dica">
-          <p id="rel-nome-dica" class="dica">Aparece só no papel que você imprimir. Não é enviado nem guardado.</p>
-        </div>
         <p id="rel-status" class="status" role="status" aria-live="polite"></p>
-        <button id="rel-gerar" class="btn" type="submit" aria-describedby="rel-gerar-dica">Gerar relatório</button>
-        <p id="rel-gerar-dica" class="dica">Cada relatório gerado conta 1 dos 2 do mês.</p>
+        <button id="rel-gerar" class="btn" type="submit" aria-describedby="rel-gerar-dica">Gerar relatório e PDF</button>
+        <p id="rel-gerar-dica" class="dica">Cada relatório novo conta 1 dos 2 do mês, um por quinzena. Se a quinzena fechar sem pedido, o relatório automático do tempo não relatado aparece na lista. Gerar o PDF de novo de um relatório da lista não conta.</p>
       </form>
 
       <div class="cartao">
-        <h2>Relatórios gerados</h2>
-        <p id="rel-sem-lista" class="dica" hidden>Você ainda não gerou nenhum relatório.</p>
+        <h2>Meus relatórios</h2>
+        <p id="rel-sem-lista" class="dica" hidden>Você ainda não tem relatório.</p>
         <ul id="rel-lista" class="registros"></ul>
       </div>
     </div>
-
-    <article id="rel-vista" class="cartao folha-relatorio" hidden tabindex="-1" aria-labelledby="rel-vista-titulo">
-      <header class="rel-cabeca">
-        <h2 id="rel-vista-titulo">Relatório para a consulta</h2>
-        <p id="rel-vista-periodo"></p>
-        <p id="rel-vista-nome" hidden></p>
-        <p id="rel-assinatura" class="rel-assinatura"></p>
-      </header>
-      <dl id="rel-resumo" class="rel-dados"></dl>
-
-      <section class="rel-bloco" aria-labelledby="rel-t-relevantes">
-        <h3 id="rel-t-relevantes">O que marcou o período</h3>
-        <p id="rel-sem-relevantes" hidden>Nada de destaque no período.</p>
-        <ul id="rel-relevantes" class="rel-lista"></ul>
-      </section>
-
-      <section class="rel-bloco" aria-labelledby="rel-t-dor">
-        <h3 id="rel-t-dor">Dor por dia</h3>
-        <div id="rel-barras" class="barras" aria-hidden="true"></div>
-        <p class="barras__eixo" aria-hidden="true"><span id="rel-barras-inicio"></span><span id="rel-barras-fim"></span></p>
-        <p class="dica">Dor que informei, de 0 a 10, em cada dia do período. O traço embaixo marca os dias de menstruação; dia sem barra é dia sem registro.</p>
-        <ul id="rel-dias-leitor" class="so-leitor"></ul>
-      </section>
-
-      <section id="rel-bloco-sintomas" class="rel-bloco" aria-labelledby="rel-t-sintomas">
-        <h3 id="rel-t-sintomas">Onde ou quando doeu</h3>
-        <table class="rel-tabela">
-          <thead><tr><th scope="col">Onde ou quando</th><th scope="col">Dias</th><th scope="col">Maior dor</th><th scope="col">Quando</th></tr></thead>
-          <tbody id="rel-sintomas"></tbody>
-        </table>
-      </section>
-
-      <section id="rel-bloco-impacto" class="rel-bloco" aria-labelledby="rel-t-impacto">
-        <h3 id="rel-t-impacto">O que isso afetou</h3>
-        <table class="rel-tabela">
-          <thead><tr><th scope="col">Afetou</th><th scope="col">Dias</th><th scope="col">Quando</th></tr></thead>
-          <tbody id="rel-impacto"></tbody>
-        </table>
-      </section>
-
-      <section id="rel-bloco-remedios" class="rel-bloco" aria-labelledby="rel-t-remedios">
-        <h3 id="rel-t-remedios">Remédios que registrei</h3>
-        <ul id="rel-remedios" class="rel-lista"></ul>
-      </section>
-
-      <section id="rel-bloco-perguntas" class="rel-bloco" aria-labelledby="rel-t-perguntas">
-        <h3 id="rel-t-perguntas">O que quero perguntar na consulta</h3>
-        <ol id="rel-perguntas" class="rel-perguntas"></ol>
-      </section>
-
-      <footer class="rel-rodape">
-        <p id="rel-vista-gerado"></p>
-        <p>Preparado pela própria pessoa, com o que ela registrou, com apoio de uma assistente educativa. Não é laudo, diagnóstico nem prontuário.</p>
-      </footer>
-      <p class="nao-imprime">
-        <button id="rel-imprimir" class="btn" type="button">Imprimir ou salvar em PDF</button>
-        <button id="rel-fechar" class="btn btn--contorno" type="button">Fechar o relatório</button>
-      </p>
-    </article>
   </section>
 
   <!-- Plano: no primeiro acesso, a escolha; depois, os mesmos cartões com o plano em vigor e o uso. -->
@@ -637,7 +571,6 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     if (nome === "relatorio") abrirRelatorio();
     if (nome === "plano") abrirPlano();
     atualizarApagarTudo();
-    atualizarImpressao();
     if (focar === "campo") campo.focus();
     else if (focar) titulos[nome].focus();
   }
@@ -1543,27 +1476,47 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     });
   });
 
-  // ----- Relatório (plano Completo): até 2 por mês, pelas rotas de /api/relatorios
+  // ----- Relatório pessoal para consulta (28/11/2026). Decisões do Carlos: "o pdf é desenhado no aparelho, o relatório
+  // é da pessoa"; até 2 relatórios novos por mês, um por quinzena; a quinzena que fecha sem pedido ganha o relatório
+  // automático do tempo não relatado; e a pessoa pode escolher o período. O Worker entrega só o modelo (contas sem
+  // inteligência artificial, com a data e a hora de cada emissão); o PDF é desenhado aqui, com os arquivos de
+  // relatorio/ (carregados só na hora), e só sai do aparelho quando a pessoa baixa ou compartilha.
 
+  var ARQUIVOS_DO_PDF = ["relatorio/pdf-lib.min.js?v=0f9a5cad07", "relatorio/fontkit.min.js?v=d8df561b9f", "relatorio/relatorio-pdf.js?v=73454108af"];
   var relAberto = document.getElementById("rel-aberto");
   var relAviso = document.getElementById("rel-aviso");
   var relForm = document.getElementById("rel-form");
   var relInicio = document.getElementById("rel-inicio");
   var relFim = document.getElementById("rel-fim");
+  var relDatas = document.getElementById("rel-datas");
+  var relModoAutomatico = document.getElementById("rel-modo-automatico");
+  var relModoPersonalizado = document.getElementById("rel-modo-personalizado");
+  var relAutomaticoTexto = document.getElementById("rel-automatico-texto");
   var relNome = document.getElementById("rel-nome");
+  var relAnexo = document.getElementById("rel-anexo");
+  var relSimples = document.getElementById("rel-linguagem-simples");
   var relGerar = document.getElementById("rel-gerar");
   var relStatus = document.getElementById("rel-status");
   var relLista = document.getElementById("rel-lista");
-  var relVista = document.getElementById("rel-vista");
+  var relPronto = document.getElementById("rel-pronto");
+  var relBaixar = document.getElementById("rel-baixar");
+  var relAbrirPdf = document.getElementById("rel-abrir-pdf");
+  var relCompartilhar = document.getElementById("rel-compartilhar");
+  var relProntoStatus = document.getElementById("rel-pronto-status");
   var PERGUNTAS = [
     document.getElementById("rel-pergunta-1"), document.getElementById("rel-pergunta-2"), document.getElementById("rel-pergunta-3"),
     document.getElementById("rel-pergunta-4"), document.getElementById("rel-pergunta-5")
   ];
+  var ORIGENS = {
+    pedido: "Pedido por você, com o tempo ainda não relatado.",
+    personalizado: "Período escolhido por você.",
+    automatico: "Automático: a quinzena fechou sem pedido, e o tempo não relatado virou relatório."
+  };
 
-  // Como a bitácora: `lidaEm` é o dia do aparelho em que a lista foi lida (o contador é do mês), e cada leitura leva
-  // um número, para a resposta velha não sobrescrever a nova.
+  // Como a bitácora: `lidaEm` é o dia do aparelho em que a lista foi lida (o contador é do mês e a vaga, da quinzena),
+  // e cada leitura leva um número, para a resposta velha não sobrescrever a nova.
   function relatoriosNovos() {
-    return { carregada: false, carregando: false, lidaEm: null, consentido: true, porMes: 2, usados: 0, restantes: 2, lista: [], gerando: false };
+    return { carregada: false, carregando: false, lidaEm: null, consentido: true, porMes: 2, usados: 0, restantes: 2, quinzena: null, podeGerar: false, automatico: null, lista: [], gerando: false, emitindo: false };
   }
   var rel = relatoriosNovos();
   var leiturasDosRelatorios = 0;
@@ -1596,6 +1549,20 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     desenharRelatorios();
   }
 
+  function periodoValido(valor) {
+    return valor && typeof valor === "object" && typeof valor.inicio === "string" && DIA_ISO.test(valor.inicio) && typeof valor.fim === "string" && DIA_ISO.test(valor.fim) ? { inicio: valor.inicio, fim: valor.fim } : null;
+  }
+  function perguntasValidas(valor) {
+    return (Array.isArray(valor) ? valor : []).filter(function (p) { return typeof p === "string" && p !== ""; }).slice(0, 5);
+  }
+  function itemDaLista(item) {
+    return {
+      id: item.id, criado_em: item.criado_em, inicio: item.inicio, fim: item.fim,
+      origem: Object.prototype.hasOwnProperty.call(ORIGENS, item.origem) ? item.origem : "pedido",
+      perguntas: perguntasValidas(item.perguntas)
+    };
+  }
+
   function carregarRelatorios() {
     if (rel.carregando) return;
     var alvo = rel;
@@ -1622,7 +1589,11 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
       rel.porMes = numero(dados.por_mes) !== null ? dados.por_mes : 2;
       rel.usados = numero(dados.usados_no_mes) !== null ? dados.usados_no_mes : 0;
       rel.restantes = numero(dados.restantes_no_mes) !== null ? dados.restantes_no_mes : Math.max(0, rel.porMes - rel.usados);
-      rel.lista = (Array.isArray(dados.lista) ? dados.lista : []).filter(function (item) { return item && typeof item.id === "string"; });
+      var quinzena = dados.quinzena && typeof dados.quinzena === "object" && periodoValido(dados.quinzena) ? dados.quinzena : null;
+      rel.quinzena = quinzena ? { inicio: quinzena.inicio, fim: quinzena.fim, usada: quinzena.usada === true, proximaEm: typeof quinzena.proxima_em === "string" && DIA_ISO.test(quinzena.proxima_em) ? quinzena.proxima_em : null } : null;
+      rel.podeGerar = typeof dados.pode_gerar === "boolean" ? dados.pode_gerar : rel.restantes > 0;
+      rel.automatico = periodoValido(dados.periodo_automatico);
+      rel.lista = (Array.isArray(dados.lista) ? dados.lista : []).filter(function (item) { return item && typeof item.id === "string"; }).map(itemDaLista);
       // A resposta traz a autorização da bitácora; sem ela (aceito: false), a lista vem vazia e os contadores, zerados.
       rel.consentido = !(dados.consentimento && typeof dados.consentimento === "object" && dados.consentimento.aceito === false);
       abrirRelatorio();
@@ -1633,11 +1604,31 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     carregarRelatorios();
   });
 
+  function textoDaContagem() {
+    var texto = "Relatórios novos deste mês: " + rel.usados + " de " + rel.porMes + ".";
+    var q = rel.quinzena;
+    if (q) {
+      var trecho = curta(q.inicio) + " a " + curta(q.fim);
+      if (q.usada) texto += " O desta quinzena (" + trecho + ") já foi feito" + (q.proximaEm ? "; o próximo fica disponível em " + comAno(q.proximaEm) + "." : ".");
+      else if (rel.restantes > 0) texto += " O desta quinzena (" + trecho + ") está disponível.";
+    }
+    if (rel.restantes <= 0) texto += " Os deste mês já foram usados; no mês que vem, entram mais " + rel.porMes + ".";
+    return texto;
+  }
+
   function desenharRelatorios() {
-    var contagem = "Relatórios deste mês: " + rel.usados + " de " + rel.porMes + ".";
-    if (rel.restantes <= 0) contagem += " Os deste mês já foram usados; no mês que vem, entram mais " + rel.porMes + ".";
-    document.getElementById("rel-contagem").textContent = contagem;
-    relGerar.disabled = rel.restantes <= 0 || rel.gerando;
+    document.getElementById("rel-contagem").textContent = textoDaContagem();
+    relGerar.disabled = !rel.podeGerar || rel.gerando;
+    if (rel.automatico) {
+      relAutomaticoTexto.textContent = "De " + comAno(rel.automatico.inicio) + " a " + comAno(rel.automatico.fim) + ": o tempo ainda não relatado.";
+      relModoAutomatico.disabled = false;
+    } else {
+      relAutomaticoTexto.textContent = "Não há registro novo desde o último relatório.";
+      relModoAutomatico.disabled = true;
+      relModoAutomatico.checked = false;
+      relModoPersonalizado.checked = true;
+    }
+    relDatas.hidden = !relModoPersonalizado.checked;
     var hoje = bit.hoje || hojeEmSalvador();
     relFim.setAttribute("max", hoje);
     relInicio.setAttribute("max", hoje);
@@ -1645,206 +1636,272 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     if (relInicio.value === "") relInicio.value = somarDias(hoje, -29);
     limpar(relLista);
     document.getElementById("rel-sem-lista").hidden = rel.lista.length > 0;
-    rel.lista.forEach(function (item) {
-      var linha = C.no("li", "registro-dia");
-      var periodo = typeof item.inicio === "string" && DIA_ISO.test(item.inicio) && typeof item.fim === "string" && DIA_ISO.test(item.fim)
-        ? "De " + comAno(item.inicio) + " a " + comAno(item.fim) : "Relatório";
-      linha.appendChild(C.no("h3", null, periodo));
-      if (item.criado_em) linha.appendChild(C.no("p", null, "Gerado em " + C.data(item.criado_em) + "."));
-      var acoes = C.no("p", "acoes");
-      var abrir = C.no("button", "btn btn--pequeno btn--contorno", "Abrir");
-      abrir.setAttribute("type", "button");
-      abrir.setAttribute("data-abrir", item.id);
-      abrir.setAttribute("aria-label", "Abrir o relatório: " + periodo.charAt(0).toLowerCase() + periodo.slice(1));
-      acoes.appendChild(abrir);
-      linha.appendChild(acoes);
-      relLista.appendChild(linha);
-    });
+    rel.lista.forEach(function (item, posicao) { relLista.appendChild(linhaDoRelatorio(item, posicao)); });
   }
 
-  relForm.addEventListener("submit", function (evento) {
-    evento.preventDefault();
-    if (rel.gerando) return;
-    var hoje = bit.hoje || hojeEmSalvador();
-    var inicio = relInicio.value;
-    var fim = relFim.value;
-    if (!DIA_ISO.test(inicio) || !DIA_ISO.test(fim)) return C.anunciar(relStatus, "Escolha o primeiro e o último dia do período.", "");
-    if (inicio > fim) return C.anunciar(relStatus, "O primeiro dia precisa vir antes do último.", "");
-    if (fim > hoje) return C.anunciar(relStatus, "O período termina hoje, no máximo.", "");
-    if (diasEntre(inicio, fim) + 1 > MAXIMO_DO_PERIODO) return C.anunciar(relStatus, "O período vai até " + MAXIMO_DO_PERIODO + " dias. Encurte para gerar.", "");
-    if (rel.restantes <= 0) return C.anunciar(relStatus, C.frase("limite_de_relatorios"), "");
+  // Um relatório guardado: o período, de onde veio, as perguntas guardadas e "Gerar PDF" (nova emissão: não conta).
+  function linhaDoRelatorio(item, posicao) {
+    var linha = C.no("li", "registro-dia");
+    var periodo = typeof item.inicio === "string" && DIA_ISO.test(item.inicio) && typeof item.fim === "string" && DIA_ISO.test(item.fim)
+      ? "De " + comAno(item.inicio) + " a " + comAno(item.fim) : "Relatório";
+    linha.appendChild(C.no("h3", null, periodo));
+    linha.appendChild(C.no("p", null, ORIGENS[item.origem] + (item.criado_em ? " Criado em " + C.data(item.criado_em) + "." : "")));
+    linha.appendChild(C.no("p", "dica", item.perguntas.length ? plural(item.perguntas.length, "pergunta guardada", "perguntas guardadas") + "." : "Sem perguntas guardadas."));
+    var acoes = C.no("p", "acoes");
+    var gerar = C.no("button", "btn btn--pequeno", "Gerar PDF");
+    gerar.setAttribute("type", "button");
+    gerar.setAttribute("data-emitir", item.id);
+    gerar.setAttribute("aria-label", "Gerar o PDF do relatório: " + periodo.charAt(0).toLowerCase() + periodo.slice(1));
+    var mudar = C.no("button", "btn btn--pequeno btn--contorno", "Mudar as perguntas");
+    mudar.setAttribute("type", "button");
+    mudar.setAttribute("data-perguntas", item.id);
+    mudar.setAttribute("aria-expanded", "false");
+    acoes.appendChild(gerar);
+    acoes.appendChild(mudar);
+    linha.appendChild(acoes);
+    // As perguntas deste relatório, para mudar antes de gerar o PDF de novo (ficam guardadas com ele).
+    var editor = C.no("div", "rel-editor");
+    editor.hidden = true;
+    editor.setAttribute("data-editor", item.id);
+    for (var n = 1; n <= 5; n += 1) {
+      var caixa = C.no("div", "campo");
+      var id = "rel-item-" + posicao + "-pergunta-" + n;
+      var rotulo = C.no("label", null, "Pergunta " + n);
+      rotulo.setAttribute("for", id);
+      var entrada = document.createElement("input");
+      entrada.id = id;
+      entrada.type = "text";
+      entrada.setAttribute("maxlength", "200");
+      entrada.setAttribute("autocomplete", "off");
+      entrada.value = item.perguntas[n - 1] || "";
+      caixa.appendChild(rotulo);
+      caixa.appendChild(entrada);
+      editor.appendChild(caixa);
+    }
+    var gerarComPerguntas = C.no("button", "btn", "Gerar PDF com estas perguntas");
+    gerarComPerguntas.setAttribute("type", "button");
+    gerarComPerguntas.setAttribute("data-emitir", item.id);
+    editor.appendChild(gerarComPerguntas);
+    linha.appendChild(editor);
+    return linha;
+  }
+
+  function perguntasDe(caixas) {
     var perguntas = [];
-    PERGUNTAS.forEach(function (caixa) {
+    caixas.forEach(function (caixa) {
       var texto = caixa.value.trim().slice(0, 200);
       if (texto !== "") perguntas.push(texto);
     });
+    return perguntas;
+  }
+  function escolhasDoPdf() {
+    return { linguagem: relSimples.checked ? "simples" : "profissional", anexo: relAnexo.checked === true };
+  }
+
+  relModoAutomatico.addEventListener("change", function () { relDatas.hidden = !relModoPersonalizado.checked; });
+  relModoPersonalizado.addEventListener("change", function () { relDatas.hidden = !relModoPersonalizado.checked; });
+
+  relForm.addEventListener("submit", function (evento) {
+    evento.preventDefault();
+    if (rel.gerando || rel.emitindo) return;
+    var escolhas = escolhasDoPdf();
+    var corpo = { perguntas: perguntasDe(PERGUNTAS), linguagem: escolhas.linguagem, anexo: escolhas.anexo };
+    if (relModoPersonalizado.checked) {
+      var hoje = bit.hoje || hojeEmSalvador();
+      var inicio = relInicio.value;
+      var fim = relFim.value;
+      if (!DIA_ISO.test(inicio) || !DIA_ISO.test(fim)) return C.anunciar(relStatus, "Escolha o primeiro e o último dia do período.", "");
+      if (inicio > fim) return C.anunciar(relStatus, "O primeiro dia precisa vir antes do último.", "");
+      if (fim > hoje) return C.anunciar(relStatus, "O período termina hoje, no máximo.", "");
+      if (diasEntre(inicio, fim) + 1 > MAXIMO_DO_PERIODO) return C.anunciar(relStatus, "O período vai até " + MAXIMO_DO_PERIODO + " dias. Encurte para gerar.", "");
+      corpo.modo = "personalizado";
+      corpo.inicio = inicio;
+      corpo.fim = fim;
+    } else {
+      if (!rel.automatico) return C.anunciar(relStatus, "Não há registro novo desde o último relatório. Escolha o período para gerar.", "");
+      corpo.modo = "automatico";
+    }
+    if (rel.restantes <= 0) return C.anunciar(relStatus, C.frase("limite_de_relatorios"), "");
+    if (rel.quinzena && rel.quinzena.usada) return C.anunciar(relStatus, fraseDaQuinzenaUsada(), "");
     rel.gerando = true;
     relGerar.disabled = true;
     C.anunciar(relStatus, "Montando o relatório.", "");
-    C.pedir("POST", "/api/relatorios/gerar", { inicio: inicio, fim: fim, perguntas: perguntas }, token).then(function (resposta) {
+    C.pedir("POST", "/api/relatorios/gerar", corpo, token).then(function (resposta) {
       rel.gerando = false;
       if (!resposta.ok) {
-        if (resposta.json.erro === "limite_de_relatorios") {
+        var erro = resposta.json.erro;
+        if (erro === "limite_de_relatorios") {
           rel.restantes = 0;
           rel.usados = rel.porMes;
+          rel.podeGerar = false;
           desenharRelatorios();
         }
-        relGerar.disabled = rel.restantes <= 0;
+        if (erro === "quinzena_usada") {
+          if (rel.quinzena) {
+            rel.quinzena.usada = true;
+            if (typeof resposta.json.proxima_em === "string" && DIA_ISO.test(resposta.json.proxima_em)) rel.quinzena.proximaEm = resposta.json.proxima_em;
+          }
+          rel.podeGerar = false;
+          desenharRelatorios();
+          return C.anunciar(relStatus, fraseDaQuinzenaUsada(), "");
+        }
+        if (erro === "nada_a_relatar") {
+          rel.automatico = null;
+          desenharRelatorios();
+          relGerar.disabled = !rel.podeGerar;
+          return C.anunciar(relStatus, "Não há registro novo desde o último relatório. Escolha o período para gerar.", "");
+        }
+        relGerar.disabled = !rel.podeGerar;
         return recusaDaBitacora(resposta, relStatus);
       }
-      rel.restantes = numero(resposta.json.restantes_no_mes) !== null ? resposta.json.restantes_no_mes : Math.max(0, rel.restantes - 1);
+      var dados = resposta.json;
+      rel.restantes = numero(dados.restantes_no_mes) !== null ? dados.restantes_no_mes : Math.max(0, rel.restantes - 1);
       rel.usados = Math.max(0, rel.porMes - rel.restantes);
-      var relatorio = resposta.json.relatorio;
-      if (relatorio && typeof relatorio.id === "string") rel.lista.unshift({ id: relatorio.id, criado_em: relatorio.gerado_em, inicio: relatorio.inicio, fim: relatorio.fim });
+      if (rel.quinzena) rel.quinzena.usada = true;
+      rel.podeGerar = false;
+      rel.automatico = null;
+      if (dados.relatorio && typeof dados.relatorio.id === "string") rel.lista.unshift(itemDaLista(dados.relatorio));
+      PERGUNTAS.forEach(function (caixa) { caixa.value = ""; });
       desenharRelatorios();
-      C.anunciar(relStatus, "Relatório gerado.", "ok");
-      mostrarVista(relatorio);
+      C.anunciar(relStatus, "Relatório criado. Ele fica na lista abaixo.", "ok");
+      desenharPdf(dados.modelo, relStatus);
     });
   });
+
+  function fraseDaQuinzenaUsada() {
+    var proxima = rel.quinzena && rel.quinzena.proximaEm ? " O próximo fica disponível em " + comAno(rel.quinzena.proximaEm) + "." : "";
+    return "O relatório novo desta quinzena já foi feito." + proxima + " Você pode gerar o PDF de novo dos relatórios da lista.";
+  }
 
   relLista.addEventListener("click", function (evento) {
     var alvo = evento.target;
-    while (alvo && alvo !== relLista && !(alvo.getAttribute && alvo.getAttribute("data-abrir"))) alvo = alvo.parentNode;
+    while (alvo && alvo !== relLista && !(alvo.getAttribute && (alvo.getAttribute("data-emitir") || alvo.getAttribute("data-perguntas")))) alvo = alvo.parentNode;
     if (!alvo || alvo === relLista) return;
-    var id = alvo.getAttribute("data-abrir");
-    C.anunciar(relAviso, "Abrindo o relatório.", "");
-    C.pedir("POST", "/api/relatorios/abrir", { id: id }, token).then(function (resposta) {
-      if (!resposta.ok) return recusaDaBitacora(resposta, relAviso);
-      C.anunciar(relAviso, "", "");
-      mostrarVista(resposta.json.relatorio);
-    });
+    if (alvo.getAttribute("data-perguntas")) return alternarEditor(alvo);
+    emitir(alvo.getAttribute("data-emitir"), alvo);
   });
 
-  // A vista do relatório. O nome no papel é só desta página: nunca vai ao servidor.
-  function dado(lista, rotulo, valor) {
-    var grupo = C.no("div");
-    grupo.appendChild(C.no("dt", null, rotulo));
-    grupo.appendChild(C.no("dd", null, valor));
-    lista.appendChild(grupo);
+  function editorDe(no) {
+    var linha = no;
+    while (linha && linha !== relLista && linha.tagName !== "LI") linha = linha.parentNode;
+    return linha && linha !== relLista ? linha.querySelector(".rel-editor") : null;
   }
-  function celulas(linha, valores) {
-    var tr = document.createElement("tr");
-    valores.forEach(function (valor, i) {
-      var celula = C.no(i === 0 ? "th" : "td", null, valor);
-      if (i === 0) celula.setAttribute("scope", "row");
-      tr.appendChild(celula);
-    });
-    linha.appendChild(tr);
-  }
-  function texto(valor) { return typeof valor === "string" ? valor : typeof valor === "number" ? String(valor) : ""; }
-  function decimal(valor) { return String(Math.round(valor * 10) / 10).replace(".", ","); }
-  function atualizarNomeNoPapel() {
-    var nome = relNome.value.trim();
-    var linha = document.getElementById("rel-vista-nome");
-    linha.textContent = nome === "" ? "" : "Nome: " + nome;
-    linha.hidden = nome === "";
-  }
-  relNome.addEventListener("input", atualizarNomeNoPapel);
-
-  function mostrarVista(r) {
-    if (!r || typeof r !== "object") return;
-    var resumo = r.resumo && typeof r.resumo === "object" ? r.resumo : {};
-    var inicio = typeof r.inicio === "string" && DIA_ISO.test(r.inicio) ? r.inicio : "";
-    var fim = typeof r.fim === "string" && DIA_ISO.test(r.fim) ? r.fim : "";
-    var periodo = texto(r.periodo) || (inicio && fim ? comAno(inicio) + " a " + comAno(fim) : "");
-    var diasNoPeriodo = numero(r.dias_no_periodo);
-    document.getElementById("rel-vista-periodo").textContent = periodo ? "Período: " + periodo + (diasNoPeriodo !== null ? " (" + plural(diasNoPeriodo, "dia", "dias") + ")" : "") : "";
-    atualizarNomeNoPapel();
-    document.getElementById("rel-assinatura").textContent = "Preparado com apoio da " + AUTOR_DA_ASSISTENTE + " · EndoAfetos";
-    document.getElementById("rel-vista-gerado").textContent = r.gerado_em ? "Gerado em " + C.data(r.gerado_em) + "." : "";
-
-    var dados = document.getElementById("rel-resumo");
-    limpar(dados);
-    var registros = Array.isArray(r.registros) ? r.registros.length : numero(r.registros);
-    if (registros !== null) dado(dados, "Dias com registro", String(registros) + (diasNoPeriodo !== null ? " de " + diasNoPeriodo : ""));
-    if (numero(resumo.dias_de_dor_forte) !== null) dado(dados, "Dias de dor forte (7 a 10)", String(resumo.dias_de_dor_forte) + (texto(resumo.datas_de_dor_forte) ? ": " + texto(resumo.datas_de_dor_forte) : ""));
-    if (numero(resumo.dias_de_ciclo) !== null) dado(dados, "Dias de menstruação", String(resumo.dias_de_ciclo) + (texto(resumo.periodo_do_ciclo) ? ": " + texto(resumo.periodo_do_ciclo) : ""));
-    var maior = resumo.maior_dor && typeof resumo.maior_dor === "object" && numero(resumo.maior_dor.valor) !== null ? resumo.maior_dor : null;
-    dado(dados, "Maior dor", maior ? maior.valor + " de 10" + (texto(maior.data) ? ", em " + texto(maior.data) : "") : "Sem registro de dor");
-    if (numero(resumo.media_da_dor) !== null) dado(dados, "Média da dor", decimal(resumo.media_da_dor) + " de 10");
-
-    var relevantes = document.getElementById("rel-relevantes");
-    limpar(relevantes);
-    var fatos = Array.isArray(r.relevantes) ? r.relevantes : [];
-    fatos.forEach(function (fato) {
-      if (!fato || typeof fato !== "object") return;
-      var item = C.no("li");
-      item.appendChild(C.no("p", null, [texto(fato.data), texto(fato.titulo)].filter(Boolean).join(": ")));
-      if (texto(fato.texto)) item.appendChild(C.no("p", null, texto(fato.texto)));
-      if (texto(fato.fala)) item.appendChild(C.no("p", "rel-fala", "“" + texto(fato.fala) + "”"));
-      relevantes.appendChild(item);
-    });
-    document.getElementById("rel-sem-relevantes").hidden = relevantes.firstChild !== null;
-
-    var barras = document.getElementById("rel-barras");
-    var leitor = document.getElementById("rel-dias-leitor");
-    limpar(barras);
-    limpar(leitor);
-    var porDia = (Array.isArray(r.dor_por_dia) ? r.dor_por_dia : []).filter(function (item) { return item && typeof item.dia === "string" && DIA_ISO.test(item.dia); });
-    porDia.forEach(function (item) {
-      var dor = numero(item.dor);
-      var barra = C.no("span", "barra" + (dor === null ? " barra--vazia" : dor >= 7 ? " barra--forte" : "") + (item.ciclo === true ? " barra--ciclo" : ""));
-      var coluna = C.no("span", "barra__coluna");
-      if (dor !== null) coluna.style.height = Math.max(0, Math.min(10, dor)) * 10 + "%";
-      barra.appendChild(coluna);
-      barras.appendChild(barra);
-      if (dor !== null) leitor.appendChild(C.no("li", null, curta(item.dia) + ": dor " + dor + " de 10" + (item.ciclo === true ? ", menstruação" : "")));
-    });
-    document.getElementById("rel-barras-inicio").textContent = porDia.length ? curta(porDia[0].dia) : "";
-    document.getElementById("rel-barras-fim").textContent = porDia.length ? curta(porDia[porDia.length - 1].dia) : "";
-
-    var sintomas = document.getElementById("rel-sintomas");
-    limpar(sintomas);
-    (Array.isArray(r.sintomas) ? r.sintomas : []).forEach(function (item) {
-      if (!item || typeof item !== "object") return;
-      var onde = Object.prototype.hasOwnProperty.call(ONDE, item.onde) ? ONDE[item.onde] : texto(item.onde);
-      celulas(sintomas, [onde, texto(item.dias), numero(item.maior) !== null ? item.maior + " de 10" : "", texto(item.quando)]);
-    });
-    document.getElementById("rel-bloco-sintomas").hidden = sintomas.firstChild === null;
-
-    var impacto = document.getElementById("rel-impacto");
-    limpar(impacto);
-    (Array.isArray(r.impacto) ? r.impacto : []).forEach(function (item) {
-      if (!item || typeof item !== "object") return;
-      var area = Object.prototype.hasOwnProperty.call(AFETOU, item.area) ? AFETOU[item.area] : texto(item.area);
-      celulas(impacto, [area, texto(item.dias), texto(item.quando)]);
-    });
-    document.getElementById("rel-bloco-impacto").hidden = impacto.firstChild === null;
-
-    var remedios = document.getElementById("rel-remedios");
-    limpar(remedios);
-    (Array.isArray(r.remedios) ? r.remedios : []).forEach(function (item) {
-      if (!item || typeof item !== "object" || !texto(item.nome)) return;
-      var dias = numero(item.dias);
-      remedios.appendChild(C.no("li", null, texto(item.nome) + (dias !== null ? ": " + plural(dias, "dia", "dias") : "") + (texto(item.quando) ? " (" + texto(item.quando) + ")" : "")));
-    });
-    document.getElementById("rel-bloco-remedios").hidden = remedios.firstChild === null;
-
-    var perguntas = document.getElementById("rel-perguntas");
-    limpar(perguntas);
-    (Array.isArray(r.perguntas) ? r.perguntas : []).forEach(function (pergunta) {
-      if (texto(pergunta)) perguntas.appendChild(C.no("li", null, texto(pergunta)));
-    });
-    document.getElementById("rel-bloco-perguntas").hidden = perguntas.firstChild === null;
-
-    relVista.hidden = false;
-    atualizarImpressao();
-    relVista.focus();
+  function alternarEditor(botao) {
+    var editor = editorDe(botao);
+    if (!editor) return;
+    editor.hidden = !editor.hidden;
+    botao.setAttribute("aria-expanded", editor.hidden ? "false" : "true");
+    if (!editor.hidden) editor.querySelector("input").focus();
   }
 
+  // Nova emissão de um relatório guardado: o servidor monta com os registros de agora; não conta no mês.
+  function emitir(id, botao) {
+    if (rel.emitindo || rel.gerando) return;
+    var escolhas = escolhasDoPdf();
+    var corpo = { id: id, linguagem: escolhas.linguagem, anexo: escolhas.anexo };
+    var editor = editorDe(botao);
+    if (editor && !editor.hidden) corpo.perguntas = perguntasDe([].slice.call(editor.querySelectorAll("input")));
+    rel.emitindo = true;
+    C.anunciar(relAviso, "Montando o relatório com os registros de agora.", "");
+    C.pedir("POST", "/api/relatorios/abrir", corpo, token).then(function (resposta) {
+      rel.emitindo = false;
+      if (!resposta.ok) return recusaDaBitacora(resposta, relAviso);
+      C.anunciar(relAviso, "", "");
+      var guardado = resposta.json.relatorio;
+      rel.lista.forEach(function (item) {
+        if (item.id === id && guardado && typeof guardado === "object") item.perguntas = perguntasValidas(guardado.perguntas);
+      });
+      if (corpo.perguntas) desenharRelatorios();
+      desenharPdf(resposta.json.modelo, relAviso);
+    });
+  }
+
+  // ----- O PDF, desenhado neste aparelho
+
+  var desenho = null;
+  function carregarScript(endereco) {
+    return new Promise(function (pronto, falhou) {
+      var script = document.createElement("script");
+      script.src = endereco;
+      script.onload = function () { pronto(); };
+      script.onerror = function () { falhou(new Error("não carregou " + endereco)); };
+      document.head.appendChild(script);
+    });
+  }
+  // pdf-lib, fontkit e o desenho do relatório: só na primeira vez que a pessoa pede um PDF, um depois do outro.
+  function carregarDesenho() {
+    if (window.RelatorioPDF && window.PDFLib && window.fontkit) return Promise.resolve();
+    if (!desenho) {
+      desenho = carregarScript(ARQUIVOS_DO_PDF[0])
+        .then(function () { return carregarScript(ARQUIVOS_DO_PDF[1]); })
+        .then(function () { return carregarScript(ARQUIVOS_DO_PDF[2]); });
+      desenho.then(null, function () { desenho = null; });
+    }
+    return desenho;
+  }
+
+  function desenharPdf(modelo, saida) {
+    if (!modelo || typeof modelo !== "object") return C.anunciar(saida, C.frase("indisponivel"), "");
+    var escolhas = escolhasDoPdf();
+    C.anunciar(relProntoStatus, "", "");
+    return carregarDesenho().then(function () {
+      return window.RelatorioPDF.gerar(modelo, { linguagem: escolhas.linguagem, anexo: escolhas.anexo, nome: relNome.value.trim().slice(0, 120), assistente: AUTOR_DA_ASSISTENTE });
+    }).then(function (feito) {
+      mostrarPdf(feito, modelo);
+    }, function () {
+      C.anunciar(saida, "Não deu para desenhar o PDF neste aparelho, e nada foi enviado. O relatório está na lista: toque em Gerar PDF para tentar de novo.", "");
+    });
+  }
+
+  var pdfAtual = null;
+  function mostrarPdf(feito, modelo) {
+    descartarPdf();
+    var blob = new Blob([feito.bytes], { type: "application/pdf" });
+    var endereco = URL.createObjectURL(blob);
+    var arquivo = null;
+    try {
+      arquivo = new File([blob], feito.arquivo, { type: "application/pdf" });
+    } catch (e) {
+      arquivo = null;
+    }
+    pdfAtual = { endereco: endereco, arquivo: arquivo };
+    relBaixar.setAttribute("href", endereco);
+    relBaixar.setAttribute("download", feito.arquivo);
+    relAbrirPdf.setAttribute("href", endereco);
+    var emissao = modelo.emissao && typeof modelo.emissao.texto === "string" ? modelo.emissao.texto : "";
+    document.getElementById("rel-pronto-gerado").textContent = emissao ? "PDF gerado em " + emissao + " (horário de Brasília)." : "PDF gerado agora.";
+    document.getElementById("rel-pronto-arquivo").textContent = feito.arquivo + " · " + plural(feito.paginas, "página", "páginas") + " · " + Math.max(1, Math.round(feito.bytes.length / 1024)) + " KB";
+    relCompartilhar.hidden = !(arquivo && navigator.canShare && navigator.share && navigator.canShare({ files: [arquivo] }));
+    relPronto.hidden = false;
+    document.getElementById("rel-pronto-titulo").focus();
+  }
+  function descartarPdf() {
+    if (pdfAtual && window.URL && typeof URL.revokeObjectURL === "function") URL.revokeObjectURL(pdfAtual.endereco);
+    pdfAtual = null;
+    relPronto.hidden = true;
+    relBaixar.setAttribute("href", "#rel-pronto");
+    relBaixar.removeAttribute("download");
+    relAbrirPdf.setAttribute("href", "#rel-pronto");
+    C.anunciar(relProntoStatus, "", "");
+  }
+  // A aba muda ou a bitácora é apagada: o PDF sai da memória da página.
   function fecharVista() {
-    relVista.hidden = true;
-    atualizarImpressao();
+    descartarPdf();
   }
-  // No papel, com o relatório aberto na aba dele, só o relatório (o @media print da página lê este atributo).
-  function atualizarImpressao() {
-    if (!relVista.hidden && telaAtual === "relatorio") document.documentElement.setAttribute("data-imprime", "relatorio");
-    else document.documentElement.removeAttribute("data-imprime");
-  }
-  document.getElementById("rel-imprimir").addEventListener("click", function () { window.print(); });
-  document.getElementById("rel-fechar").addEventListener("click", function () {
-    fecharVista();
-    titulos.relatorio.focus();
+
+  relCompartilhar.addEventListener("click", function () {
+    if (!pdfAtual || !pdfAtual.arquivo) return;
+    // Só o arquivo e um título neutro: nada de dado de saúde no texto do compartilhamento.
+    navigator.share({ files: [pdfAtual.arquivo], title: "Relatório pessoal" }).then(function () {
+      C.anunciar(relProntoStatus, "Compartilhamento feito pelo aparelho.", "ok");
+    }, function (erro) {
+      if (erro && erro.name === "AbortError") return;
+      C.anunciar(relProntoStatus, "O aparelho não conseguiu compartilhar. Use Baixar PDF.", "");
+    });
+  });
+  document.getElementById("rel-descartar").addEventListener("click", function () {
+    descartarPdf();
+    C.anunciar(relStatus, "PDF descartado deste aparelho. O relatório continua na lista.", "");
   });
 
   lerConta();
