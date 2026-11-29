@@ -33,6 +33,475 @@
   }, true);
 })();
 /* ==== CARA:FIM ==== */
+/* ==== CENA:INICIO ==== */
+// Cara nova da pagina (v1): ceu de cabine pela fase da conversa e pela hora do aparelho, borboleta com posturas,
+// petalas e vento nas trocas de cena, e os controles "Luz baixa" e "Movimento". So liga com data-cara="v1" no <html>
+// (ver CARA). Regra de base: a luz e a postura seguem a FASE da conversa e a HORA do aparelho, nunca um palpite sobre
+// o humor da pessoa. Nada e guardado: as escolhas valem ate recarregar a pagina. A pagina avisa por avisarV1().
+// As regras puras sao as de identidade-visual/fonte/cenas.mjs (prototipo de 24/11), testadas em _prova/v1.test.mjs.
+var EndoAfetosV1 = (function () {
+  "use strict";
+
+  /* -- Regras puras: hora, saudacao, luz e cena -- */
+
+  function horaValida(hora) {
+    var h = Math.floor(Number(hora));
+    if (!isFinite(h)) return 12;
+    return ((h % 24) + 24) % 24;
+  }
+  // Periodo do dia pela hora local do aparelho (0 a 23): o tom de base do "meio do voo".
+  function periodoDoDia(hora) {
+    var h = horaValida(hora);
+    if (h < 5) return "madrugada";
+    if (h < 12) return "manha";
+    if (h < 17) return "tarde";
+    if (h < 19) return "entardecer";
+    return "noite";
+  }
+  // Bom dia ate 11h59, boa tarde ate 17h59, boa noite depois.
+  function saudacao(hora) {
+    var h = horaValida(hora);
+    if (h >= 5 && h < 12) return "Bom dia";
+    if (h >= 12 && h < 18) return "Boa tarde";
+    return "Boa noite";
+  }
+  // A escolha da pessoa vence; sem escolha, a luz baixa, a qualquer hora e com qualquer modo do aparelho (decisao do
+  // Carlos de 26/11: "a estetica deve ser por defeito em escuro"). A pessoa troca no icone de luz.
+  function luzEfetiva(escolha) {
+    if (escolha === "clara" || escolha === "baixa") return escolha;
+    return "baixa";
+  }
+
+  var CENAS = {
+    embarque: { trecho: "inicio", fundo: "embarque", movimento: true },
+    cruzeiro: { trecho: "meio", fundo: "cruzeiro", movimento: false },
+    leitura: { trecho: "meio", fundo: "leitura", movimento: false },
+    amanhecer: { trecho: "meio", fundo: "amanhecer", movimento: false },
+    seguranca: { trecho: "meio", fundo: "seguranca", movimento: false },
+    apoio: { trecho: "meio", fundo: "cruzeiro", movimento: false },
+    cinto: { trecho: "meio", fundo: null, movimento: false },
+    desembarque: { trecho: "fim", fundo: "desembarque", movimento: false },
+    manutencao: { trecho: "meio", fundo: "manutencao", movimento: false }
+  };
+  var POR_ESTADO = {
+    acolhimento: { cena: "embarque", postura: "acolhimento" },
+    escuta: { cena: "cruzeiro", postura: "escuta" },
+    informacao: { cena: "leitura", postura: "informacao" },
+    orientacao: { cena: "amanhecer", postura: "orientacao" }
+  };
+  var POR_FASE = {
+    carregando: { cena: "embarque", postura: "repouso" },
+    aceite: { cena: "embarque", postura: "acolhimento" },
+    encerrada: { cena: "desembarque", postura: "despedida" }
+  };
+
+  // Cena e postura a partir do que o servidor ja devolve (tipo, estado, linha_apoio) e do momento da pagina (fase).
+  // Precedencia: seguranca, apoio, falha, limite, recusa e, por fim, o estado. memoria.houveSeguranca vale para a
+  // visita inteira: depois dela, o fundo nao volta ao clima de chegada nem de despedida ate "Encerrar conversa".
+  function cenaDe(chat, memoria) {
+    var c = chat || {};
+    var m = memoria || {};
+    var escolha;
+    if (c.tipo === "seguranca") escolha = { cena: "seguranca", postura: "seguranca" };
+    else if (c.linha_apoio) escolha = { cena: "apoio", postura: "seguranca" };
+    else if (c.tipo === "falha") escolha = { cena: "manutencao", postura: "repouso" };
+    else if (c.tipo === "limite") escolha = { cena: "desembarque", postura: "acolhimento" };
+    else if (c.tipo === "recusa") escolha = { cena: "cinto", postura: "seguranca" };
+    else if (c.tipo && POR_ESTADO[c.estado]) escolha = POR_ESTADO[c.estado];
+    else if (POR_FASE[c.fase]) escolha = POR_FASE[c.fase];
+    else escolha = POR_FASE.carregando;
+    var cena = escolha.cena;
+    var dados = CENAS[cena];
+    var houve = Boolean(m.houveSeguranca);
+    var quieta = cena === "seguranca" || cena === "apoio" || houve;
+    return {
+      cena: cena,
+      postura: escolha.postura,
+      trecho: dados.trecho,
+      fundo: houve && (cena === "embarque" || cena === "desembarque") ? "cruzeiro" : dados.fundo,
+      fundoRespira: dados.movimento && !quieta,
+      borboletaParada: cena === "seguranca" || cena === "apoio",
+      petalas: !quieta && (cena === "amanhecer" || cena === "desembarque"),
+      houveSeguranca: houve || cena === "seguranca"
+    };
+  }
+
+  var puras = {
+    periodoDoDia: periodoDoDia, saudacao: saudacao,
+    luzEfetiva: luzEfetiva, cenaDe: cenaDe, CENAS: CENAS
+  };
+  var inerte = { ligada: false, avisar: function () {}, nome: function () {}, puras: puras };
+
+  if (typeof document === "undefined" || typeof window === "undefined" || !document.documentElement ||
+      document.documentElement.getAttribute("data-cara") !== "v1" || !document.body) {
+    return inerte;
+  }
+
+  // Sem o controle "Movimento" na pagina (as paginas publicas da jornada, sem o cantinho), a cena nao liga: movimento
+  // sem um botao para parar nao entra (WCAG 2.2.2; revisao de 28/11).
+  if (typeof document.querySelector !== "function" || !document.querySelector(".v1-icone--movimento")) return inerte;
+
+  /* -- Daqui para baixo, so com a cara nova ligada -- */
+
+  var raiz = document.documentElement;
+  // Rotulos que aparecem ao passar o ponteiro sobre os icones do cantinho (o leitor de tela le o aria-label e o
+  // aria-pressed, que ja estao no HTML).
+  var TEXTOS_V1 = {
+    luz_ligada: "Luz baixa: ligada",
+    luz_desligada: "Luz baixa: desligada",
+    movimento_ligado: "Movimento: ligado",
+    movimento_desligado: "Movimento: desligado",
+    movimento_do_aparelho: "Movimento: desligado pelo aparelho"
+  };
+  var COR_DA_BARRA_BAIXA = "#17152a";
+  var LIMITE_DE_PETALAS = 14;
+
+  function consulta(texto) {
+    try {
+      return window.matchMedia ? window.matchMedia(texto) : null;
+    } catch (erro) {
+      return null;
+    }
+  }
+  function confere(lista) {
+    return Boolean(lista && lista.matches);
+  }
+  function aoMudar(lista, funcao) {
+    if (!lista) return;
+    if (lista.addEventListener) lista.addEventListener("change", funcao);
+    else if (lista.addListener) lista.addListener(funcao);
+  }
+  function elemento(nome, classe, texto) {
+    var el = document.createElement(nome);
+    if (classe) el.className = classe;
+    if (texto) el.textContent = texto;
+    return el;
+  }
+  function horaAgora() {
+    return new Date().getHours();
+  }
+
+  var sistemaReduz = consulta("(prefers-reduced-motion: reduce)");
+  // houveSeguranca: a visita teve mensagem de seguranca. quieta: teve seguranca, linha de apoio ou risco marcado pela
+  // pagina; o fundo nao respira e nao caem petalas. As duas so se apagam em "Encerrar conversa".
+  var memoria = { houveSeguranca: false, quieta: false };
+  var escolhaDaLuz = null;
+  var movimentoEscolhido = !confere(sistemaReduz);
+  var cenaAtual = null;
+
+  // O ceu: a hora (tom de base), o brilho que respira so no embarque e dois veus de cena que se alternam.
+  var ceu = elemento("div", "v1-ceu");
+  ceu.setAttribute("aria-hidden", "true");
+  var camadaHora = elemento("div", "v1-ceu__hora");
+  var brilho = elemento("div", "v1-ceu__brilho");
+  var veus = [elemento("div", "v1-ceu__veu"), elemento("div", "v1-ceu__veu")];
+  var veuAtivo = 0;
+  ceu.appendChild(camadaHora);
+  ceu.appendChild(brilho);
+  ceu.appendChild(veus[0]);
+  ceu.appendChild(veus[1]);
+
+  // Chuva de petalas no fundo da chegada (decisao do Carlos de 26/11: "petalas caindo levemente no fundo do landing,
+  // deixando um rastro de leveza"). Fica no ceu, atras de tudo; o CSS so a mostra na tela de chegada (data-tela, que
+  // a pagina avisa), com o fundo respirando e o movimento ligado: some quando a conversa abre, na seguranca, depois
+  // de apoio ou risco na visita e com o movimento desligado ou reduzido.
+  // Seis caminhos, cada um com uma petala e o seu rastro (outra, menor e mais clara, logo atras): 12 elementos,
+  // criados uma vez, so com transform e opacity.
+  var chuva = elemento("div", "v1-chuva");
+  var CAMINHOS_DA_CHUVA = 6;
+  function caminhoDaChuva(indice) {
+    var esquerda = (6 + indice * (88 / (CAMINHOS_DA_CHUVA - 1)) + (Math.random() * 8 - 4)).toFixed(1) + "%";
+    var duracao = (11 + Math.random() * 6).toFixed(1) + "s";
+    var atraso = indice * 1.9 + Math.random() * 1.5;
+    var balanco = Math.round(18 + Math.random() * 30) + "px";
+    var giro = Math.round(140 + Math.random() * 200) + "deg";
+    ["v1-chuva__petala", "v1-chuva__petala v1-chuva__petala--rastro"].forEach(function (classe, rastro) {
+      var petala = elemento("span", classe);
+      petala.style.left = esquerda;
+      petala.style.animationDuration = duracao;
+      petala.style.animationDelay = (atraso + rastro * 0.45).toFixed(2) + "s";
+      petala.style.setProperty("--v1-balanco", balanco);
+      petala.style.setProperty("--v1-giro", giro);
+      chuva.appendChild(petala);
+    });
+  }
+  for (var caminho = 0; caminho < CAMINHOS_DA_CHUVA; caminho += 1) caminhoDaChuva(caminho);
+  ceu.appendChild(chuva);
+  document.body.insertBefore(ceu, document.body.firstChild);
+
+  var petalasCaixa = elemento("div", "v1-petalas");
+  petalasCaixa.setAttribute("aria-hidden", "true");
+  document.body.appendChild(petalasCaixa);
+
+  // O cantinho do topo (HTML gravado pelo gerador): a saudacao pela hora, sol ou lua (Luz baixa) e o movimento. Fica
+  // escondido ate aqui: sem script, nao aparece botao que nao faz nada. O acesso da equipe saiu daqui em 27/11
+  // (pedido do Carlos): ele aparece so em Minha conta, para as contas de admin.
+  function achar(seletor, nome) {
+    return document.querySelector(seletor) || elemento(nome);
+  }
+  var saudacaoNaTela = achar(".v1-cantinho__saudacao", "span");
+  var botaoLuz = achar(".v1-icone--luz", "button");
+  var botaoMovimento = achar(".v1-icone--movimento", "button");
+  raiz.setAttribute("data-v1", "ligada");
+
+  var bf = document.querySelector(".v1-bf");
+  var poleiro = document.querySelector(".v1-poleiro");
+  var meta = document.querySelector('meta[name="theme-color"]');
+  var corDaBarra = meta ? meta.getAttribute("content") : null;
+
+  // A borboleta e de tocar (28/11, pedido do Carlos: "a borboleta interativa"): com o script, o poleiro vira botao; sem
+  // ele, continua enfeite. O rotulo vem da pagina (data-rotulo, gravado pelo gerador com o nome falado da assistente).
+  // O toque, o Enter ou o espaco fazem um salto curto com as asas batendo; com o movimento desligado, nada se mexe.
+  function tocarNaBorboleta() {
+    gesto("v1-bf--salta", 720);
+    gesto("v1-bf--bate", 720);
+  }
+  if (poleiro && typeof poleiro.getAttribute === "function" && poleiro.getAttribute("data-rotulo") && typeof poleiro.addEventListener === "function") {
+    poleiro.setAttribute("role", "button");
+    poleiro.setAttribute("tabindex", "0");
+    poleiro.setAttribute("aria-label", poleiro.getAttribute("data-rotulo"));
+    poleiro.removeAttribute("aria-hidden");
+    poleiro.addEventListener("click", tocarNaBorboleta);
+    poleiro.addEventListener("keydown", function (evento) {
+      if (evento.key === "Enter" || evento.key === " " || evento.key === "Spacebar") {
+        evento.preventDefault();
+        tocarNaBorboleta();
+      }
+    });
+  }
+
+  // O nome da pessoa na saudacao (28/11, "o nome da usuaria deve aparecer na saudacao"): a pagina da conta o passa por
+  // EndoAfetosV1.nome(), com o que o servidor devolveu. Vai so como texto, nunca como HTML, e nada e guardado.
+  var nomeDaPessoa = "";
+  function definirNome(texto) {
+    nomeDaPessoa = typeof texto === "string" ? texto.replace(/\s+/g, " ").trim().slice(0, 40) : "";
+    aplicarHora();
+  }
+
+  /* -- Luz e hora -- */
+
+  function aplicarHora() {
+    var hora = horaAgora();
+    camadaHora.setAttribute("data-tom", periodoDoDia(hora));
+    var cumprimento = nomeDaPessoa ? saudacao(hora) + ", " + nomeDaPessoa : saudacao(hora);
+    saudacaoNaTela.textContent = cumprimento;
+    // O cartao da chegada (painel): a saudacao grande, com exclamacao.
+    var cartoes = typeof document.querySelectorAll === "function" ? document.querySelectorAll(".v1-saudacao") : [];
+    for (var i = 0; i < cartoes.length; i += 1) cartoes[i].textContent = cumprimento + "!";
+    var luz = luzEfetiva(escolhaDaLuz);
+    raiz.setAttribute("data-luz", luz);
+    botaoLuz.setAttribute("aria-pressed", luz === "baixa" ? "true" : "false");
+    botaoLuz.setAttribute("title", luz === "baixa" ? TEXTOS_V1.luz_ligada : TEXTOS_V1.luz_desligada);
+    if (meta && corDaBarra) meta.setAttribute("content", luz === "baixa" ? COR_DA_BARRA_BAIXA : corDaBarra);
+  }
+  botaoLuz.addEventListener("click", function () {
+    escolhaDaLuz = raiz.getAttribute("data-luz") === "baixa" ? "clara" : "baixa";
+    aplicarHora();
+  });
+  // A hora muda devagar: confere a cada 5 minutos (sem guardar nada).
+  setInterval(aplicarHora, 300000);
+
+  /* -- Movimento -- */
+
+  function podeMexer() {
+    return movimentoEscolhido && !confere(sistemaReduz) && !document.hidden &&
+      cenaAtual !== "seguranca" && cenaAtual !== "apoio";
+  }
+  function aplicarMovimento() {
+    var ligado = movimentoEscolhido && !confere(sistemaReduz);
+    raiz.setAttribute("data-movimento", ligado ? "ligado" : "desligado");
+    botaoMovimento.setAttribute("aria-pressed", ligado ? "true" : "false");
+    // Com o movimento reduzido do aparelho, o botao nao liga nada: diz isso, em vez de parecer quebrado.
+    if (confere(sistemaReduz)) {
+      botaoMovimento.setAttribute("aria-disabled", "true");
+      botaoMovimento.setAttribute("title", TEXTOS_V1.movimento_do_aparelho);
+    } else {
+      botaoMovimento.removeAttribute("aria-disabled");
+      botaoMovimento.setAttribute("title", ligado ? TEXTOS_V1.movimento_ligado : TEXTOS_V1.movimento_desligado);
+    }
+    if (!ligado) pararGestos();
+  }
+  botaoMovimento.addEventListener("click", function () {
+    movimentoEscolhido = !(raiz.getAttribute("data-movimento") === "ligado");
+    aplicarMovimento();
+  });
+  aoMudar(sistemaReduz, function () {
+    movimentoEscolhido = !confere(sistemaReduz);
+    aplicarMovimento();
+  });
+
+  /* -- Borboleta: postura e gestos curtos -- */
+
+  var GESTOS = ["v1-bf--respira", "v1-bf--pisca", "v1-bf--inclina", "v1-bf--chega", "v1-bf--parte", "v1-bf--bate", "v1-bf--salta"];
+  var relogios = {};
+  var relogioOcioso = null;
+  function gesto(classe, duracao) {
+    if (!bf || !podeMexer()) return;
+    clearTimeout(relogios[classe]);
+    bf.classList.add(classe);
+    relogios[classe] = setTimeout(function () { bf.classList.remove(classe); }, duracao);
+  }
+  function pararGestos() {
+    if (bf) GESTOS.forEach(function (classe) { clearTimeout(relogios[classe]); bf.classList.remove(classe); });
+    if (poleiro) poleiro.classList.remove("v1-poleiro--voo");
+    esvaziarPetalas();
+  }
+  function postura(nome) {
+    if (bf) bf.setAttribute("data-postura", nome);
+  }
+  // Em repouso, de 4 a 8 segundos, um piscar ou uma respiracao: um gesto por vez, nunca na seguranca.
+  function cicloOcioso() {
+    clearTimeout(relogioOcioso);
+    relogioOcioso = setTimeout(function () {
+      if (podeMexer()) {
+        if (Math.random() < 0.55) gesto("v1-bf--pisca", 200);
+        else gesto("v1-bf--respira", 3700);
+      }
+      cicloOcioso();
+    }, 4000 + Math.floor(Math.random() * 4000));
+  }
+  function chegar() {
+    if (!podeMexer() || !poleiro) return;
+    poleiro.classList.add("v1-poleiro--voo");
+    gesto("v1-bf--chega", 3000);
+    gesto("v1-bf--bate", 2600);
+    setTimeout(function () { poleiro.classList.remove("v1-poleiro--voo"); }, 3000);
+  }
+  function partir() {
+    if (!podeMexer() || !poleiro) return;
+    poleiro.classList.add("v1-poleiro--voo");
+    gesto("v1-bf--parte", 2400);
+    gesto("v1-bf--bate", 2400);
+    setTimeout(function () { poleiro.classList.remove("v1-poleiro--voo"); }, 2400);
+  }
+  // Inclina enquanto a pessoa digita: reage ao ato de digitar, nunca ao que foi escrito.
+  document.addEventListener("input", function (evento) {
+    var alvo = evento.target;
+    if (alvo && (alvo.nodeName === "TEXTAREA" || alvo.nodeName === "INPUT")) gesto("v1-bf--inclina", 1500);
+  }, true);
+
+  /* -- Petalas e vento: no maximo 14 elementos, menos de 5 segundos, nunca na seguranca nem sem movimento -- */
+
+  var relogioPetalas = null;
+  function esvaziarPetalas() {
+    clearTimeout(relogioPetalas);
+    while (petalasCaixa.firstChild) petalasCaixa.removeChild(petalasCaixa.firstChild);
+    raiz.removeAttribute("data-vento");
+  }
+  function petalas(quantas) {
+    esvaziarPetalas();
+    if (!podeMexer()) return;
+    // A caixa das petalas acompanha a rolagem: cai na parte da pagina que esta na tela.
+    petalasCaixa.style.top = Math.max(0, Math.round(window.pageYOffset || 0)) + "px";
+    var total = Math.min(LIMITE_DE_PETALAS, quantas);
+    for (var i = 0; i < total; i += 1) {
+      var folha = i >= total - 2;
+      var peca = elemento("span", folha ? "v1-folha" : "v1-petala");
+      peca.style.left = (4 + Math.random() * 90).toFixed(1) + "%";
+      peca.style.animationDelay = (Math.random() * 0.9).toFixed(2) + "s";
+      peca.style.animationDuration = (2.8 + Math.random() * 1.2).toFixed(2) + "s";
+      peca.style.setProperty("--v1-giro", Math.round(120 + Math.random() * 300) + "deg");
+      peca.style.setProperty("--v1-desvio", Math.round(-60 + Math.random() * 120) + "px");
+      petalasCaixa.appendChild(peca);
+    }
+    raiz.setAttribute("data-vento", "sim");
+    relogioPetalas = setTimeout(esvaziarPetalas, 4900);
+  }
+
+  /* -- Cena -- */
+
+  function trocarVeu(tom) {
+    if (veus[veuAtivo].getAttribute("data-tom") === tom) return;
+    var proximo = 1 - veuAtivo;
+    veus[proximo].setAttribute("data-tom", tom);
+    veus[proximo].classList.add("v1-ativa");
+    veus[veuAtivo].classList.remove("v1-ativa");
+    veuAtivo = proximo;
+  }
+  var relogioDaVolta = null;
+  function aplicarCena(resultado) {
+    clearTimeout(relogioDaVolta);
+    var mudou = resultado.cena !== cenaAtual;
+    cenaAtual = resultado.cena;
+    memoria.houveSeguranca = resultado.houveSeguranca;
+    // Uma linha de apoio deixa a visita quieta, como a pagina faz com o risco: o fundo nao volta a respirar e nao
+    // caem mais petalas ate "Encerrar conversa" (a regra pura cenaDe fica igual a do prototipo).
+    if (resultado.cena === "apoio") memoria.quieta = true;
+    // A visita teve seguranca, linha de apoio ou risco marcado pela pagina: o quadro de canais da conversa fica a
+    // vista ate "Encerrar conversa" (o CSS le data-risco; 26/11, rodape institucional).
+    raiz.setAttribute("data-risco", memoria.quieta || memoria.houveSeguranca ? "sim" : "nao");
+    raiz.setAttribute("data-cena", resultado.cena);
+    raiz.setAttribute("data-respira", resultado.fundoRespira && !memoria.quieta ? "sim" : "nao");
+    raiz.setAttribute("data-trecho", resultado.trecho);
+    if (resultado.fundo) trocarVeu(resultado.fundo);
+    postura(resultado.postura);
+    if (resultado.borboletaParada) pararGestos();
+    else if (mudou && resultado.petalas && !memoria.quieta) petalas(10);
+  }
+
+  // A pagina pode avisar varias vezes no mesmo instante (o estado e depois a resposta): vale uma troca por vez, a do
+  // aviso mais forte (encerrar, depois resposta, depois estado), aplicada so depois que a resposta esta na tela.
+  var FORCA = { estado: 1, chat: 2, apoio: 2, encerrar: 3 };
+  var pendente = null;
+  function avisar(evento, dados) {
+    // Qual tela esta na frente: a chuva de petalas do fundo so vale na chegada (o CSS le data-tela). Vale na hora.
+    if (evento === "tela") {
+      raiz.setAttribute("data-tela", dados === "conversa" ? "conversa" : "chegada");
+      return;
+    }
+    // A pagina marcou a visita como de risco: o fundo se aquieta na hora, sem trocar a postura nem a cena.
+    if (evento === "risco") {
+      memoria.quieta = true;
+      raiz.setAttribute("data-risco", "sim");
+      raiz.setAttribute("data-respira", "nao");
+      esvaziarPetalas();
+      return;
+    }
+    if (!FORCA[evento]) return;
+    if (pendente && FORCA[pendente.evento] > FORCA[evento]) return;
+    var vazio = pendente === null;
+    pendente = { evento: evento, dados: dados };
+    if (vazio) setTimeout(aplicarPendente, 0);
+  }
+  function aplicarPendente() {
+    var aviso = pendente;
+    pendente = null;
+    if (!aviso) return;
+    if (aviso.evento === "encerrar") {
+      memoria.houveSeguranca = false;
+      memoria.quieta = false;
+      aplicarCena(cenaDe({ fase: "encerrada" }, memoria));
+      petalas(12);
+      partir();
+      relogioDaVolta = setTimeout(function () {
+        aplicarCena(cenaDe({ fase: "aceite" }, memoria));
+        chegar();
+      }, 3200);
+      return;
+    }
+    if (aviso.evento === "estado") {
+      aplicarCena(cenaDe({ tipo: "estado", estado: aviso.dados }, memoria));
+      return;
+    }
+    if (aviso.evento === "apoio") {
+      aplicarCena(cenaDe({ tipo: "resposta", linha_apoio: aviso.dados || true }, memoria));
+      return;
+    }
+    var chat = aviso.dados || {};
+    aplicarCena(cenaDe({ tipo: chat.tipo, estado: chat.estado, linha_apoio: chat.linha_apoio }, memoria));
+  }
+
+  aplicarHora();
+  aplicarMovimento();
+  raiz.setAttribute("data-tela", "chegada");
+  aplicarCena(cenaDe({ fase: "aceite" }, memoria));
+  // Na chegada, a chuva leve do fundo faz o papel das petalas: sem a rajada por cima do conteudo.
+  chegar();
+  cicloOcioso();
+
+  return { ligada: true, avisar: avisar, nome: definirNome, puras: puras };
+})();
+/* ==== CENA:FIM ==== */
 /* Peças comuns das páginas de planos, inscrição, pagamento e conta (24/11/2026).
    Nada aqui é segredo: CONFIG.api é o endereço público do Worker e CONFIG.turnstile_sitekey é a chave pública do
    Turnstile. Os dois ficam preenchidos no repositório, com os valores publicados. Com CONFIG.api vazio, as páginas
@@ -75,7 +544,7 @@
     senha_fraca: "A senha precisa ter pelo menos 10 caracteres, sem espaço no começo nem no fim.",
     link_vencido: "O link venceu ou já foi usado. Peça um link novo: ele chega no seu e-mail em alguns minutos.",
     // Bitácora e relatórios do painel (27/11).
-    limite_de_relatorios: "Você já gerou os 2 relatórios deste mês. No mês que vem, entram mais 2.",
+    limite_de_relatorios: "Você já gerou os 4 relatórios deste mês. A contagem recomeça no dia 1º do mês que vem.",
     sem_registros: "Não há registros da bitácora neste período. Escolha outro período ou registre alguns dias antes.",
     bitacora_indisponivel: "A bitácora não está disponível nesta conta agora.",
     indisponivel: "O serviço está indisponível agora. Tente de novo daqui a pouco.",

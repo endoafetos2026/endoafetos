@@ -564,18 +564,15 @@ html[data-cara="v1"][data-luz="baixa"] {
   --bf-cabeca: #fff8fb;
   --bf-olho: #3d3566;
 }
-/* Cara nova (v1) da página da assistente. Tudo aqui só vale com data-cara="v1" no <html>; na cara de hoje as peças
-   da v1 ficam escondidas e nada muda. Movimento só em transform e opacity; mensagens sempre em cartão sólido; o céu
-   fica atrás de tudo (z-index -1) e nunca leva texto. */
+/* A cena da cara nova (v1), igual na entrada (estilo-assistente.css) e nas páginas da conta (estilo-conta.css), desde
+   28/11 (pedido do Carlos: "atualize o visual do app tudo, como mostra o print da demonstração... a borboleta
+   interativa, as pétalas caindo e as mudanças da luminosidade das cores do fundo"). Tudo só vale com data-cara="v1" no
+   <html>. Movimento só em transform e opacity; o céu fica atrás de tudo (z-index -1) e nunca leva texto. Há sempre o
+   controle "Movimento" à vista, e o movimento reduzido do aparelho desliga tudo. */
 html:not([data-cara="v1"]) .v1-so { display: none !important; }
-html[data-cara="v1"] { color-scheme: light; }
-html[data-cara="v1"][data-luz="baixa"] { color-scheme: dark; }
-html[data-cara="v1"] .avatar { display: none !important; }
 /* O céu e as pétalas ficam presos ao corpo da página, não à tela: nada de position fixed, que no celular briga com o
    teclado aberto. */
-html[data-cara="v1"] body { position: relative; background: var(--cream); }
-html[data-cara="v1"] .topo { background: var(--surface); }
-html[data-cara="v1"] .cartao { background: var(--surface); }
+html[data-cara="v1"] body { position: relative; }
 
 /* ---------- O céu: luz de cabine em camadas fixas ---------- */
 .v1-ceu { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; pointer-events: none; overflow: hidden; }
@@ -699,6 +696,11 @@ html[data-cara="v1"][data-v1="ligada"] .v1-cantinho { display: flex; align-items
 .v1-bf.v1-bf--bate .v1-asa { animation: v1-bater .26s ease-in-out infinite alternate; }
 .v1-bf.v1-bf--parte { animation: v1-partir 3.2s cubic-bezier(.4, .1, .7, .5) 1 both; }
 .v1-bf.v1-bf--chega { animation: v1-chegar 3s cubic-bezier(.25, .8, .3, 1) 1 both; }
+/* A borboleta é de tocar (28/11, "a borboleta interativa"): o script põe role="button" no poleiro, e o toque, o Enter
+   ou o espaço fazem um salto curto com as asas batendo. Com o movimento desligado, nada se mexe. */
+html[data-cara="v1"] .v1-poleiro[role="button"] { cursor: pointer; border-radius: 50%; }
+.v1-bf.v1-bf--salta { animation: v1-saltar .7s cubic-bezier(.3, .7, .3, 1) 1; }
+@keyframes v1-saltar { 0%, 100% { transform: translate3d(0, 0, 0); } 40% { transform: translate3d(0, -10px, 0) rotate(-6deg); } }
 @keyframes v1-bater { from { transform: scaleX(1.02); } to { transform: scaleX(.28); } }
 @keyframes v1-respirar-asa { 0%, 100% { transform: scaleX(var(--v1-abertura, .94)); } 50% { transform: scaleX(calc(var(--v1-abertura, .94) - .14)); } }
 @keyframes v1-piscar { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.1); } }
@@ -754,14 +756,7 @@ html[data-luz="baixa"] .v1-petala { background: #f3e9f1; border-color: #7a4d70; 
   100% { opacity: 0; transform: translate3d(var(--v1-desvio, 30px), 104vh, 0) rotate(var(--v1-giro, 220deg)); }
 }
 
-/* ---------- Luz baixa: o que a página de hoje tem com cor fixa ---------- */
-html[data-cara="v1"][data-luz="baixa"] .btn { color: var(--acao-texto); }
-html[data-cara="v1"][data-luz="baixa"] .btn--contorno { color: var(--rose-dark); }
-html[data-cara="v1"][data-luz="baixa"] .btn-mini[aria-pressed="true"] { color: var(--acao-texto); }
-/* Os ícones dos canais têm a cor gravada no desenho: na luz baixa ficam sobre um círculo claro */
-html[data-cara="v1"][data-luz="baixa"] .canal__icone { background-color: #e7e0f6; }
-
-/* ---------- Segurança: tudo para, fundo neutro e os canais 192, 188 e 180 em primeiro plano ---------- */
+/* ---------- Segurança: tudo para ---------- */
 html[data-cara="v1"][data-cena="seguranca"] .v1-ceu__brilho,
 html[data-cara="v1"][data-cena="seguranca"] .v1-chuva,
 html[data-cara="v1"][data-cena="seguranca"] .v1-petalas { display: none !important; }
@@ -771,14 +766,6 @@ html[data-cara="v1"][data-cena="seguranca"] .v1-bf *,
 html[data-cara="v1"][data-cena="seguranca"] .v1-broche,
 html[data-cara="v1"][data-cena="apoio"] .v1-bf,
 html[data-cara="v1"][data-cena="apoio"] .v1-bf * { animation: none !important; }
-html[data-cara="v1"][data-cena="seguranca"] .canais { padding: .9rem 1rem; background: var(--surface); border: 3px solid var(--ink); border-radius: var(--radius-sm); }
-html[data-cara="v1"][data-cena="seguranca"] .canal__rotulo { font-size: 1.18rem; }
-/* Os números ficam no rodapé institucional, discreto (26/11, pedido do Carlos: "padronizar os números de emergência
-   em um rodapé padrão"). O quadro de canais da conversa aparece em primeiro plano na segurança e no apoio, e continua
-   à vista pelo resto da visita depois de qualquer sinal de risco (data-risco, gravado pela cena: segurança, linha de
-   apoio ou risco marcado pela página, como a falha do servidor). Só some numa visita sem sinal nenhum, e nunca antes
-   de a cena da cara nova estar ligada (sem data-cena ele fica). */
-html[data-cara="v1"][data-cena]:not([data-cena="seguranca"]):not([data-cena="apoio"]):not([data-risco="sim"]) .canais { display: none; }
 
 /* ---------- Movimento desligado (pela pessoa ou pelo aparelho): posturas paradas ---------- */
 html[data-cara="v1"][data-movimento="desligado"] .v1-bf,
@@ -796,6 +783,39 @@ html[data-cara="v1"][data-movimento="desligado"] .v1-petalas { display: none !im
   html[data-cara="v1"] .v1-ceu, html[data-cara="v1"] .v1-petalas { display: none !important; }
   html[data-cara="v1"] .topo__nome em { background: none; -webkit-text-fill-color: currentColor; }
 }
+@media print {
+  html[data-cara="v1"] .v1-ceu, html[data-cara="v1"] .v1-petalas, html[data-cara="v1"] .v1-cantinho,
+  html[data-cara="v1"] .v1-poleiro { display: none !important; }
+  html[data-cara="v1"] *, html[data-cara="v1"] *::before, html[data-cara="v1"] *::after { animation: none !important; transition: none !important; }
+}
+/* Cara nova (v1) da página da assistente. Tudo aqui só vale com data-cara="v1" no <html>; na cara de hoje as peças
+   da v1 ficam escondidas e nada muda. Movimento só em transform e opacity; mensagens sempre em cartão sólido; o céu
+   fica atrás de tudo (z-index -1) e nunca leva texto. */
+html[data-cara="v1"] { color-scheme: light; }
+html[data-cara="v1"][data-luz="baixa"] { color-scheme: dark; }
+html[data-cara="v1"] .avatar { display: none !important; }
+html[data-cara="v1"] body { position: relative; background: var(--cream); }
+html[data-cara="v1"] .topo { background: var(--surface); }
+html[data-cara="v1"] .cartao { background: var(--surface); }
+
+/* ---------- Luz baixa: o que a página de hoje tem com cor fixa ---------- */
+html[data-cara="v1"][data-luz="baixa"] .btn { color: var(--acao-texto); }
+html[data-cara="v1"][data-luz="baixa"] .btn--contorno { color: var(--rose-dark); }
+html[data-cara="v1"][data-luz="baixa"] .btn-mini[aria-pressed="true"] { color: var(--acao-texto); }
+/* Os ícones dos canais têm a cor gravada no desenho: na luz baixa ficam sobre um círculo claro */
+html[data-cara="v1"][data-luz="baixa"] .canal__icone { background-color: #e7e0f6; }
+
+/* ---------- Segurança: os canais 192, 188 e 180 em primeiro plano (a cena parada está em estilo-cena.css) ---------- */
+html[data-cara="v1"][data-cena="seguranca"] .canais { padding: .9rem 1rem; background: var(--surface); border: 3px solid var(--ink); border-radius: var(--radius-sm); }
+html[data-cara="v1"][data-cena="seguranca"] .canal__rotulo { font-size: 1.18rem; }
+/* Os números ficam no rodapé institucional, discreto (26/11, pedido do Carlos: "padronizar os números de emergência
+   em um rodapé padrão"). O quadro de canais da conversa aparece em primeiro plano na segurança e no apoio, e continua
+   à vista pelo resto da visita depois de qualquer sinal de risco (data-risco, gravado pela cena: segurança, linha de
+   apoio ou risco marcado pela página, como a falha do servidor). Só some numa visita sem sinal nenhum, e nunca antes
+   de a cena da cara nova estar ligada (sem data-cena ele fica). */
+html[data-cara="v1"][data-cena]:not([data-cena="seguranca"]):not([data-cena="apoio"]):not([data-risco="sim"]) .canais { display: none; }
+
+/* ---------- Impressão ---------- */
 @media print {
   html[data-cara="v1"] .v1-ceu, html[data-cara="v1"] .v1-petalas, html[data-cara="v1"] .v1-cantinho,
   html[data-cara="v1"] .v1-poleiro { display: none !important; }
@@ -817,7 +837,7 @@ html[data-cara="v1"][data-movimento="desligado"] .v1-petalas { display: none !im
   <div class="topo__dentro">
     <!-- ==== MARCA:INICIO ==== -->
     <img class="avatar" id="avatar" src="../assets/logo.png" alt="Borboleta do logotipo EndoAfetos, avatar da Maria Flor" width="56" height="56" data-estado="acolhimento" onerror="this.hidden=true">
-    <span class="v1-poleiro v1-so" aria-hidden="true">
+    <span class="v1-poleiro v1-so" aria-hidden="true" data-rotulo="Borboleta da Maria Flor. Toque para ela bater as asas.">
       <svg class="v1-bf" viewBox="0 0 120 120" width="52" height="52" data-postura="acolhimento" focusable="false" aria-hidden="true">
       <g class="v1-asa v1-asa--esq"><g transform="matrix(-1 0 0 1 120 0)"><path class="v1-asa-inf" d="M63 60C80 59 99 64 102 79C105 94 91 104 79 98C69 93 64 79 63 60Z"/><path class="v1-asa-inf-luz" d="M69 66C82 66 94 70 96 80C97 88 89 93 82 90C75 87 71 78 69 66Z"/><circle class="v1-pinta" cx="88" cy="84" r="3.4"/><path class="v1-asa-sup" d="M63 54C63 36 72 15 91 11C107 8 115 22 109 38C103 52 86 58 63 56Z"/><path class="v1-asa-sup-luz" d="M70 49C72 35 80 21 93 18C103 16 107 26 103 35C99 44 87 49 70 49Z"/><path class="v1-veio" d="M82 21C92 17 99 26 92 32C85 37 88 44 99 42"/></g></g>
       <g class="v1-asa v1-asa--dir"><path class="v1-asa-inf" d="M63 60C80 59 99 64 102 79C105 94 91 104 79 98C69 93 64 79 63 60Z"/><path class="v1-asa-inf-luz" d="M69 66C82 66 94 70 96 80C97 88 89 93 82 90C75 87 71 78 69 66Z"/><circle class="v1-pinta" cx="88" cy="84" r="3.4"/><path class="v1-asa-sup" d="M63 54C63 36 72 15 91 11C107 8 115 22 109 38C103 52 86 58 63 56Z"/><path class="v1-asa-sup-luz" d="M70 49C72 35 80 21 93 18C103 16 107 26 103 35C99 44 87 49 70 49Z"/><path class="v1-veio" d="M82 21C92 17 99 26 92 32C85 37 88 44 99 42"/></g>
@@ -2129,12 +2149,16 @@ var EndoAfetosV1 = (function () {
     periodoDoDia: periodoDoDia, saudacao: saudacao,
     luzEfetiva: luzEfetiva, cenaDe: cenaDe, CENAS: CENAS
   };
-  var inerte = { ligada: false, avisar: function () {}, puras: puras };
+  var inerte = { ligada: false, avisar: function () {}, nome: function () {}, puras: puras };
 
   if (typeof document === "undefined" || typeof window === "undefined" || !document.documentElement ||
       document.documentElement.getAttribute("data-cara") !== "v1" || !document.body) {
     return inerte;
   }
+
+  // Sem o controle "Movimento" na pagina (as paginas publicas da jornada, sem o cantinho), a cena nao liga: movimento
+  // sem um botao para parar nao entra (WCAG 2.2.2; revisao de 28/11).
+  if (typeof document.querySelector !== "function" || !document.querySelector(".v1-icone--movimento")) return inerte;
 
   /* -- Daqui para baixo, so com a cara nova ligada -- */
 
@@ -2244,12 +2268,45 @@ var EndoAfetosV1 = (function () {
   var meta = document.querySelector('meta[name="theme-color"]');
   var corDaBarra = meta ? meta.getAttribute("content") : null;
 
+  // A borboleta e de tocar (28/11, pedido do Carlos: "a borboleta interativa"): com o script, o poleiro vira botao; sem
+  // ele, continua enfeite. O rotulo vem da pagina (data-rotulo, gravado pelo gerador com o nome falado da assistente).
+  // O toque, o Enter ou o espaco fazem um salto curto com as asas batendo; com o movimento desligado, nada se mexe.
+  function tocarNaBorboleta() {
+    gesto("v1-bf--salta", 720);
+    gesto("v1-bf--bate", 720);
+  }
+  if (poleiro && typeof poleiro.getAttribute === "function" && poleiro.getAttribute("data-rotulo") && typeof poleiro.addEventListener === "function") {
+    poleiro.setAttribute("role", "button");
+    poleiro.setAttribute("tabindex", "0");
+    poleiro.setAttribute("aria-label", poleiro.getAttribute("data-rotulo"));
+    poleiro.removeAttribute("aria-hidden");
+    poleiro.addEventListener("click", tocarNaBorboleta);
+    poleiro.addEventListener("keydown", function (evento) {
+      if (evento.key === "Enter" || evento.key === " " || evento.key === "Spacebar") {
+        evento.preventDefault();
+        tocarNaBorboleta();
+      }
+    });
+  }
+
+  // O nome da pessoa na saudacao (28/11, "o nome da usuaria deve aparecer na saudacao"): a pagina da conta o passa por
+  // EndoAfetosV1.nome(), com o que o servidor devolveu. Vai so como texto, nunca como HTML, e nada e guardado.
+  var nomeDaPessoa = "";
+  function definirNome(texto) {
+    nomeDaPessoa = typeof texto === "string" ? texto.replace(/\s+/g, " ").trim().slice(0, 40) : "";
+    aplicarHora();
+  }
+
   /* -- Luz e hora -- */
 
   function aplicarHora() {
     var hora = horaAgora();
     camadaHora.setAttribute("data-tom", periodoDoDia(hora));
-    saudacaoNaTela.textContent = saudacao(hora);
+    var cumprimento = nomeDaPessoa ? saudacao(hora) + ", " + nomeDaPessoa : saudacao(hora);
+    saudacaoNaTela.textContent = cumprimento;
+    // O cartao da chegada (painel): a saudacao grande, com exclamacao.
+    var cartoes = typeof document.querySelectorAll === "function" ? document.querySelectorAll(".v1-saudacao") : [];
+    for (var i = 0; i < cartoes.length; i += 1) cartoes[i].textContent = cumprimento + "!";
     var luz = luzEfetiva(escolhaDaLuz);
     raiz.setAttribute("data-luz", luz);
     botaoLuz.setAttribute("aria-pressed", luz === "baixa" ? "true" : "false");
@@ -2294,7 +2351,7 @@ var EndoAfetosV1 = (function () {
 
   /* -- Borboleta: postura e gestos curtos -- */
 
-  var GESTOS = ["v1-bf--respira", "v1-bf--pisca", "v1-bf--inclina", "v1-bf--chega", "v1-bf--parte", "v1-bf--bate"];
+  var GESTOS = ["v1-bf--respira", "v1-bf--pisca", "v1-bf--inclina", "v1-bf--chega", "v1-bf--parte", "v1-bf--bate", "v1-bf--salta"];
   var relogios = {};
   var relogioOcioso = null;
   function gesto(classe, duracao) {
@@ -2461,7 +2518,7 @@ var EndoAfetosV1 = (function () {
   chegar();
   cicloOcioso();
 
-  return { ligada: true, avisar: avisar, puras: puras };
+  return { ligada: true, avisar: avisar, nome: definirNome, puras: puras };
 })();
 /* ==== CENA:FIM ==== */
 /* ==== PAGINA:INICIO ==== */
