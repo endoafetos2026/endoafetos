@@ -1516,7 +1516,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
   // Como a bitácora: `lidaEm` é o dia do aparelho em que a lista foi lida (o contador é do mês e a vaga, da quinzena),
   // e cada leitura leva um número, para a resposta velha não sobrescrever a nova.
   function relatoriosNovos() {
-    return { carregada: false, carregando: false, lidaEm: null, consentido: true, porMes: 2, usados: 0, restantes: 2, quinzena: null, podeGerar: false, automatico: null, lista: [], gerando: false, emitindo: false };
+    return { carregada: false, carregando: false, lidaEm: null, consentido: true, porMes: 2, usados: 0, restantes: 2, quinzena: null, podeGerar: false, automatico: null, lista: [], gerando: false, emitindo: false, relendo: false, releitura: null };
   }
   var rel = relatoriosNovos();
   // Sobe a cada mudança nos dados da lista: só então a lista se refaz (o editor aberto não perde o que foi digitado).
@@ -1565,16 +1565,29 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     };
   }
 
+  // C.pedir promete nunca lançar, mas a leitura do corpo pode falhar no meio (revisão de 28/11): nos pedidos do
+  // relatório, essa falha vira "rede", para nada ficar preso em "carregando", "relendo" ou "gerando".
+  function pedirSemLancar(metodo, caminho, corpo) {
+    return C.pedir(metodo, caminho, corpo, token).then(null, function () { return { ok: false, status: 0, json: { erro: "rede" } }; });
+  }
+
   function carregarRelatorios() {
     if (rel.carregando) return;
     var alvo = rel;
     var numeroDaLeitura = ++leiturasDosRelatorios;
     alvo.carregando = true;
+    // Enquanto a lista não volta, o Gerar espera: um erro dele leria esta lista, que pode ter saído antes de gravar.
+    relGerar.disabled = true;
     document.getElementById("rel-carregando").hidden = false;
     relTentar.hidden = true;
-    C.pedir("GET", "/api/relatorios", undefined, token).then(function (resposta) {
+    pedirSemLancar("GET", "/api/relatorios").then(function (resposta) {
       alvo.carregando = false;
+      // A releitura de depois de um erro no gerar (relerDepoisDoGerar) acaba aqui, com a resposta que vier.
+      var releitura = alvo.releitura;
+      alvo.releitura = null;
+      alvo.relendo = false;
       if (numeroDaLeitura !== leiturasDosRelatorios || alvo !== rel) return;
+      relGerar.disabled = !rel.podeGerar || rel.gerando;
       document.getElementById("rel-carregando").hidden = true;
       if (!resposta.ok) {
         if (!recusaDaBitacora(resposta, relAviso)) relTentar.hidden = false;
@@ -1595,8 +1608,13 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
       rel.quinzena = quinzena ? { inicio: quinzena.inicio, fim: quinzena.fim, usada: quinzena.usada === true, proximaEm: typeof quinzena.proxima_em === "string" && DIA_ISO.test(quinzena.proxima_em) ? quinzena.proxima_em : null } : null;
       rel.podeGerar = typeof dados.pode_gerar === "boolean" ? dados.pode_gerar : rel.restantes > 0;
       rel.automatico = periodoValido(dados.periodo_automatico);
-      rel.lista = (Array.isArray(dados.lista) ? dados.lista : []).filter(function (item) { return item && typeof item.id === "string"; }).map(itemDaLista);
-      versaoDaLista += 1;
+      var lista = (Array.isArray(dados.lista) ? dados.lista : []).filter(function (item) { return item && typeof item.id === "string"; }).map(itemDaLista);
+      // Na releitura, a lista só se refaz se os dados mudaram: o editor aberto não perde o que foi digitado.
+      if (!releitura || JSON.stringify(lista) !== JSON.stringify(rel.lista)) versaoDaLista += 1;
+      rel.lista = lista;
+      if (releitura && rel.lista.some(function (item) { return !releitura.ids[item.id] && ehOPedido(item, releitura); })) {
+        C.anunciar(relStatus, "O relatório foi guardado e está na lista abaixo. Toque em Gerar PDF nele.", "");
+      }
       // A resposta traz a autorização da bitácora; sem ela (aceito: false), a lista vem vazia e os contadores, zerados.
       rel.consentido = !(dados.consentimento && typeof dados.consentimento === "object" && dados.consentimento.aceito === false);
       abrirRelatorio();
@@ -1606,6 +1624,25 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     C.anunciar(relAviso, "", "");
     carregarRelatorios();
   });
+
+  // Depois de um erro no gerar, o relatório pode ter sido guardado mesmo assim: a resposta se perdeu no caminho, ou uma
+  // tentativa anterior do mesmo pedido gastou a vaga (revisão de 28/11). A lista é relida, com o Gerar travado até a
+  // resposta; se entrou nela um relatório que é o deste pedido (a mesma origem e, no período escolhido, as mesmas datas),
+  // a frase diz que ele foi guardado, e ele aparece com o "Gerar PDF", que não gasta vaga. O de outro aparelho, ou o
+  // automático que a releitura cria, não é o deste pedido: a frase do erro fica.
+  function relerDepoisDoGerar(corpo) {
+    var ids = {};
+    rel.lista.forEach(function (item) { ids[item.id] = true; });
+    rel.releitura = { ids: ids, modo: corpo.modo, inicio: corpo.inicio, fim: corpo.fim };
+    rel.relendo = true;
+    relGerar.disabled = true;
+    carregarRelatorios();
+  }
+  function ehOPedido(item, pedido) {
+    if (pedido.modo === "personalizado") return item.origem === "personalizado" && item.inicio === pedido.inicio && item.fim === pedido.fim;
+    return item.origem === "pedido";
+  }
+  var ERROS_QUE_RELEEM = ["quinzena_usada", "rede", "indisponivel", "erro_interno"];
 
   function textoDaContagem() {
     var texto = "Relatórios novos deste mês: " + rel.usados + " de " + rel.porMes + ".";
@@ -1621,7 +1658,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
 
   function desenharRelatorios() {
     document.getElementById("rel-contagem").textContent = textoDaContagem();
-    relGerar.disabled = !rel.podeGerar || rel.gerando;
+    relGerar.disabled = !rel.podeGerar || rel.gerando || rel.relendo || rel.carregando;
     if (rel.automatico) {
       relAutomaticoTexto.textContent = "De " + comAno(rel.automatico.inicio) + " a " + comAno(rel.automatico.fim) + ": o tempo ainda não relatado.";
       relModoAutomatico.disabled = false;
@@ -1718,7 +1755,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
 
   relForm.addEventListener("submit", function (evento) {
     evento.preventDefault();
-    if (rel.gerando || rel.emitindo) return;
+    if (rel.gerando || rel.emitindo || rel.relendo || rel.carregando) return;
     var escolhas = escolhasDoPdf();
     var corpo = { perguntas: perguntasDe(PERGUNTAS), linguagem: escolhas.linguagem, anexo: escolhas.anexo };
     if (relModoPersonalizado.checked) {
@@ -1741,7 +1778,10 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     rel.gerando = true;
     relGerar.disabled = true;
     C.anunciar(relStatus, "Montando o relatório.", "");
-    C.pedir("POST", "/api/relatorios/gerar", corpo, token).then(function (resposta) {
+    // A releitura só compara com a lista que esta página tinha ao pedir (não com uma zerada no meio do caminho).
+    var alvoDoGerar = rel;
+    var podeReler = function () { return alvoDoGerar === rel && rel.carregada; };
+    pedirSemLancar("POST", "/api/relatorios/gerar", corpo).then(function (resposta) {
       if (!resposta.ok) {
         rel.gerando = false;
         var erro = resposta.json.erro;
@@ -1758,7 +1798,9 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
           }
           rel.podeGerar = false;
           desenharRelatorios();
-          return C.anunciar(relStatus, fraseDaQuinzenaUsada(), "");
+          C.anunciar(relStatus, fraseDaQuinzenaUsada(), "");
+          if (podeReler()) relerDepoisDoGerar(corpo);
+          return;
         }
         if (erro === "nada_a_relatar") {
           rel.automatico = null;
@@ -1767,7 +1809,9 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
           return C.anunciar(relStatus, "Não há registro novo desde o último relatório. Escolha o período para gerar.", "");
         }
         relGerar.disabled = !rel.podeGerar;
-        return recusaDaBitacora(resposta, relStatus);
+        recusaDaBitacora(resposta, relStatus);
+        if (ERROS_QUE_RELEEM.indexOf(erro) !== -1 && podeReler()) relerDepoisDoGerar(corpo);
+        return;
       }
       var dados = resposta.json;
       rel.restantes = numero(dados.restantes_no_mes) !== null ? dados.restantes_no_mes : Math.max(0, rel.restantes - 1);
@@ -1817,14 +1861,15 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
 
   // Nova emissão de um relatório guardado: o servidor monta com os registros de agora; não conta no mês.
   function emitir(id, botao) {
-    if (rel.emitindo || rel.gerando) return;
+    // Durante a releitura de depois do gerar (um pedido curto), a lista pode mudar: espera ela voltar.
+    if (rel.emitindo || rel.gerando || rel.relendo || rel.carregando) return;
     var escolhas = escolhasDoPdf();
     var corpo = { id: id, linguagem: escolhas.linguagem, anexo: escolhas.anexo };
     var editor = editorDe(botao);
     if (editor && !editor.hidden) corpo.perguntas = perguntasDe([].slice.call(editor.querySelectorAll("input")));
     rel.emitindo = true;
     C.anunciar(relAviso, "Montando o relatório com os registros de agora.", "");
-    C.pedir("POST", "/api/relatorios/abrir", corpo, token).then(function (resposta) {
+    pedirSemLancar("POST", "/api/relatorios/abrir", corpo).then(function (resposta) {
       if (!resposta.ok) {
         rel.emitindo = false;
         return recusaDaBitacora(resposta, relAviso);
