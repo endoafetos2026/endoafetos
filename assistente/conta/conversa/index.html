@@ -9,7 +9,7 @@
 <!-- ==== TITULO:FIM ==== -->
 <link rel="stylesheet" href="../../comum/estilo.css?v=9fe003ef59">
 <style>
-/* Painel pessoal (27/11/2026): conversa, bitácora, relatório e plano. Os tokens e as classes comuns são os de
+/* Painel pessoal (27/11/2026): conversa, diário, relatório e plano. Os tokens e as classes comuns são os de
    comum/estilo.css (a cara v1, na luz baixa por padrão; a clara pelo botão de luz, desde 28/11). Regras das páginas
    da conta: espaço por margem (sem gap), nunca position fixed, nada de linha que não quebra, alvos de 44 px; movimento
    só na cena da cara nova (comum/estilo.css), nunca aqui. */
@@ -44,7 +44,7 @@ html[data-cara="v1"][data-luz="clara"] { --dor-leve: #e7e0f6; --dor-media: #d9a9
 .btn--pequeno { min-height: 44px; padding: .4rem 1rem; font-size: .95rem; }
 .btn--icone { min-width: 48px; margin: 0; padding: .5rem .9rem; font-size: 1.3rem; line-height: 1; }
 
-/* Bitácora: o formulário do dia. */
+/* Diário: o formulário do dia. */
 .linha { margin: 0 0 1rem; }
 .dor-escala { display: flex; align-items: center; }
 .dor-escala input { flex: 1 1 auto; min-width: 0; min-height: 44px; margin: 0 .75rem 0 0; accent-color: var(--rose); }
@@ -54,7 +54,7 @@ html[data-cara="v1"][data-luz="clara"] { --dor-leve: #e7e0f6; --dor-media: #d9a9
 .pilula input { flex: none; width: 20px; height: 20px; margin: 0 .5rem 0 0; accent-color: var(--rose); }
 .campo textarea { min-height: 96px; }
 
-/* Bitácora: o mês num olhar. A faixa da dor: leve até 3, média até 6, forte de 7. */
+/* Diário: o mês num olhar. A faixa da dor: leve até 3, média até 6, forte de 7. */
 .mes { display: flex; align-items: center; justify-content: space-between; }
 .mes h2 { flex: 1 1 auto; margin: 0 .5rem; font-size: 1.2rem; text-align: center; }
 .calendario { width: 100%; border-collapse: collapse; table-layout: fixed; margin: .5rem 0 .75rem; }
@@ -76,7 +76,7 @@ button.dia { cursor: pointer; }
 .legenda-cal li { display: inline-flex; align-items: center; margin: 0 .5rem .35rem; }
 .legenda-cal .dia__dor, .legenda-cal .dia__ciclo { margin: 0 .35rem 0 0; }
 
-/* Bitácora e relatório: as listas. */
+/* Diário e relatório: as listas. */
 .registros { margin: 0; padding: 0; list-style: none; }
 .registro-dia { padding: .75rem 0; border-top: 1px solid var(--line); }
 .registro-dia:first-child { border-top: 0; }
@@ -90,6 +90,12 @@ button.dia { cursor: pointer; }
 .rel-pronto h2 { margin-top: 0; }
 .acoes > .btn { margin: 0 .5rem .5rem 0; }
 .rel-editor { margin: .5rem 0 0; padding: .75rem 0 0; border-top: 1px dashed var(--line); }
+/* 01/12: as duas versões do PDF, uma embaixo da outra, e as perguntas sugeridas. */
+.rel-versao, .rel-sugestoes { padding: .75rem 0 0; border-top: 1px solid var(--line); }
+.rel-versao h3, .rel-sugestoes h3 { margin: 0 0 .25rem; font-size: 1.05rem; }
+.rel-versao p, .rel-sugestoes p { margin: 0 0 .25rem; }
+.rel-sugestoes ol { margin: .25rem 0 .75rem; padding-left: 1.4rem; }
+.rel-sugestoes li { margin: 0 0 .4rem; }
 /* O fluxo do relatório em esquema, para quem não tem o plano (28/11): só os passos, nada do relatório em si. */
 .fluxo { list-style: none; margin: 0 0 1rem; padding: 0; }
 .fluxo__passo { display: flex; align-items: flex-start; margin: 0 0 .75rem; }
@@ -114,7 +120,7 @@ button.dia { cursor: pointer; }
     </div>
     <nav class="abas" aria-label="Painel">
       <a class="aba" id="aba-conversa" href="#conversa" aria-current="page"><svg class="aba__icone" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="aba__nome">Conversa</span></a>
-      <a class="aba" id="aba-bitacora" href="#bitacora"><svg class="aba__icone" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6.5 3.5h10A1.5 1.5 0 0 1 18 5v14a1.5 1.5 0 0 1-1.5 1.5h-10zM6.5 3.5v17M9.5 8h5.5M9.5 12h5.5M4.5 7.5h2M4.5 12h2M4.5 16.5h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="aba__nome">Bitácora</span></a>
+      <a class="aba" id="aba-bitacora" href="#diario"><svg class="aba__icone" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6.5 3.5h10A1.5 1.5 0 0 1 18 5v14a1.5 1.5 0 0 1-1.5 1.5h-10zM6.5 3.5v17M9.5 8h5.5M9.5 12h5.5M4.5 7.5h2M4.5 12h2M4.5 16.5h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="aba__nome">Diário</span></a>
       <a class="aba" id="aba-relatorio" href="#relatorio"><svg class="aba__icone" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5zM14 3.5v4h4M8.5 16.5v-3M12 16.5v-6M15.5 16.5v-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="aba__nome">Relatório</span></a>
       <a class="aba" id="aba-teste" href="../teste/"><svg class="aba__icone" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M9 3.5h6v3H9zM9 5H7a1.5 1.5 0 0 0-1.5 1.5v13A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 17 5h-2M8.75 14l2.25 2.25 4.25-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="aba__nome">Teste</span></a>
       <a class="aba" id="aba-plano" href="#plano"><svg class="aba__icone" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 4 3.5 8.5 12 13l8.5-4.5zM3.5 12.5 12 17l8.5-4.5M3.5 16.5 12 21l8.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="aba__nome">Plano</span></a>
@@ -156,42 +162,42 @@ button.dia { cursor: pointer; }
       <button id="encerrar" class="btn btn--contorno" type="button">Encerrar conversa</button>
     </form>
     <div id="oferta-bitacora" class="cartao" hidden>
-      <p>Quer registrar como você está hoje na bitácora?</p>
-      <a class="btn btn--contorno" href="#bitacora">Registrar na bitácora</a>
+      <p>Quer registrar como você está hoje no diário?</p>
+      <a class="btn btn--contorno" href="#diario">Registrar no diário</a>
     </div>
   </section>
 
-  <!-- Bitácora: só no plano Completo, com a autorização própria. Nada dela vai à inteligência artificial. -->
+  <!-- Diário ("bitácora" até 01/12; os ids ficaram com o nome de antes): só no plano Completo, com a autorização própria. Nada dele vai à inteligência artificial. -->
   <section id="tela-bitacora" class="tela" aria-labelledby="titulo-bitacora" hidden>
-    <h1 id="titulo-bitacora" tabindex="-1">Bitácora</h1>
-    <p id="bit-carregando" class="dica" role="status" hidden>Carregando a sua bitácora.</p>
+    <h1 id="titulo-bitacora" tabindex="-1">Diário</h1>
+    <p id="bit-carregando" class="dica" role="status" hidden>Carregando o seu diário.</p>
     <p id="bit-aviso" class="status" role="status" aria-live="polite"></p>
     <button id="bit-tentar" class="btn btn--contorno" type="button" hidden>Tentar de novo</button>
 
     <div id="bit-fora" class="cartao" hidden>
-      <h2>Um diário guiado do seu dia a dia</h2>
+      <h2>Um registro guiado do seu dia a dia</h2>
       <p>Em menos de um minuto, você registra a dor do dia, de 0 a 10, onde doeu, se estava menstruada, o que isso afetou e o remédio que tomou, com as suas palavras. Com os registros, você monta relatórios para levar à consulta.</p>
-      <p>A bitácora faz parte do plano Completo.</p>
+      <p>O diário faz parte do plano Completo.</p>
       <a class="btn" href="#plano">Conhecer o plano Completo</a>
       <a class="btn btn--contorno" href="../../demonstracao/" target="_blank" rel="noopener">Ver um exemplo (abre em outra aba)</a>
     </div>
 
     <div id="bit-em-breve" class="cartao" hidden>
-      <h2>A bitácora <span class="em-breve">em breve</span></h2>
-      <p>A bitácora é um diário guiado para registrar como você está no dia a dia e montar relatórios para a consulta. Ela chega em breve no plano Completo.</p>
+      <h2>O diário <span class="em-breve">em breve</span></h2>
+      <p>O diário é um registro guiado de como você está no dia a dia, para montar relatórios para a consulta. Ele chega em breve no plano Completo.</p>
       <a class="btn btn--contorno" href="../../demonstracao/" target="_blank" rel="noopener">Ver um exemplo (abre em outra aba)</a>
     </div>
 
     <form id="bit-consentimento" class="cartao" novalidate hidden>
       <h2>Antes de começar</h2>
       <div id="bit-consentimento-texto">
-        <p>O que você registra na bitácora é dado de saúde. Ele fica guardado cifrado, ligado à sua conta, e serve só para a bitácora e para os seus relatórios.</p>
+        <p>O que você registra no diário é dado de saúde. Ele fica guardado cifrado, ligado à sua conta, e serve só para o diário e para os seus relatórios.</p>
         <p>Os registros não vão para a inteligência artificial e não aparecem no painel da equipe.</p>
-        <p>Você pode apagar um dia ou a bitácora inteira, a qualquer hora.</p>
+        <p>Você pode apagar um dia ou o diário inteiro, a qualquer hora.</p>
       </div>
-      <label class="caixa"><input id="bit-consentimento-caixa" type="checkbox" aria-describedby="bit-consentimento-texto"> <span>Autorizo guardar os dados de saúde que eu registrar na bitácora para montar os meus relatórios</span></label>
+      <label class="caixa"><input id="bit-consentimento-caixa" type="checkbox" aria-describedby="bit-consentimento-texto"> <span>Autorizo guardar os dados de saúde que eu registrar no diário para montar os meus relatórios</span></label>
       <p id="bit-consentimento-status" class="status" role="status" aria-live="polite"></p>
-      <button class="btn" type="submit">Começar a bitácora</button>
+      <button class="btn" type="submit">Começar o diário</button>
     </form>
 
     <div id="bit-aberta" hidden>
@@ -273,12 +279,12 @@ button.dia { cursor: pointer; }
     </div>
   </section>
 
-  <!-- Apagar toda a bitácora: na bitácora aberta, na tela da autorização e também com o aceite dos documentos
+  <!-- Apagar todo o diário: no diário aberto, na tela da autorização e também com o aceite dos documentos
        pendente (o servidor aceita o apagar só com a entrada da conta). Fica fora das telas para aparecer nos três. -->
   <section id="apagar-bitacora" class="cartao" aria-labelledby="apagar-bitacora-titulo" hidden>
-    <h2 id="apagar-bitacora-titulo" tabindex="-1">Apagar a bitácora</h2>
+    <h2 id="apagar-bitacora-titulo" tabindex="-1">Apagar o diário</h2>
     <p id="apagar-bitacora-texto">Apaga todos os registros, os relatórios e a sua autorização. Não dá para desfazer.</p>
-    <button id="bit-apagar-tudo" class="btn btn--contorno" type="button">Apagar toda a bitácora</button>
+    <button id="bit-apagar-tudo" class="btn btn--contorno" type="button">Apagar todo o diário</button>
     <div id="bit-confirmar-tudo" class="aviso" hidden tabindex="-1">
       <p>Tem certeza? Tudo o que você registrou e os relatórios somem agora, de vez.</p>
       <button id="bit-sim-apagar-tudo" class="btn" type="button">Sim, apagar tudo</button>
@@ -287,7 +293,7 @@ button.dia { cursor: pointer; }
     <p id="bit-tudo-status" class="status" role="status" aria-live="polite"></p>
   </section>
 
-  <!-- Relatório pessoal para consulta (28/11/2026): até 4 novos por mês, um por semana (segunda a domingo), com a contagem renovada no dia 1; o PDF é desenhado no aparelho. O nome no PDF nunca sai da página. -->
+  <!-- Relatório pessoal para consulta (28/11/2026): até 4 novos por mês, um por semana (segunda a domingo), com a contagem renovada no dia 1; o PDF é desenhado no aparelho. O nome no PDF nunca sai da página. Desde 01/12 (pedido do Carlos), cada emissão desenha os dois PDFs, o do profissional e o de linguagem simples, com as sugestões de perguntas do modelo; e o cartão do contato e do agendamento com os profissionais cadastrados pela equipe fica "em breve". -->
   <section id="tela-relatorio" class="tela" aria-labelledby="titulo-relatorio" hidden>
     <h1 id="titulo-relatorio" tabindex="-1">Relatório pessoal para consulta</h1>
     <p id="rel-carregando" class="dica" role="status" hidden>Carregando os seus relatórios.</p>
@@ -297,11 +303,11 @@ button.dia { cursor: pointer; }
     <!-- Para quem não tem o plano (pedido do Carlos de 28/11, à noite): só o fluxo, em esquema, como ajuda para a consulta; nada do relatório em si. Sem o "Ver um exemplo" (a demonstração mostra um relatório fictício): o Carlos pediu para tirar em 29/11 ("Sim, tire"). -->
     <div id="rel-fora" class="cartao" hidden>
       <h2>Um relatório para levar à consulta</h2>
-      <p>O relatório ajuda você e o profissional de saúde a conversar sobre o que aconteceu entre uma consulta e outra, com base no que você registra na bitácora.</p>
+      <p>O relatório ajuda você e o profissional de saúde a conversar sobre o que aconteceu entre uma consulta e outra, com base no que você registra no diário.</p>
       <ol class="fluxo" aria-label="Como funciona o relatório">
-        <li class="fluxo__passo"><span class="fluxo__numero" aria-hidden="true">1</span><span class="fluxo__texto"><strong>Você registra o dia na bitácora.</strong> Em menos de um minuto, com as suas palavras.</span></li>
+        <li class="fluxo__passo"><span class="fluxo__numero" aria-hidden="true">1</span><span class="fluxo__texto"><strong>Você registra o dia no diário.</strong> Em menos de um minuto, com as suas palavras.</span></li>
         <li class="fluxo__passo"><span class="fluxo__numero" aria-hidden="true">2</span><span class="fluxo__texto"><strong>Antes da consulta, pede o relatório.</strong> Pode ser até um por semana, com as perguntas que você quer fazer.</span></li>
-        <li class="fluxo__passo"><span class="fluxo__numero" aria-hidden="true">3</span><span class="fluxo__texto"><strong>O PDF é montado no seu aparelho.</strong> Na linguagem do profissional de saúde ou na simples.</span></li>
+        <li class="fluxo__passo"><span class="fluxo__numero" aria-hidden="true">3</span><span class="fluxo__texto"><strong>Saem dois PDFs, montados no seu aparelho.</strong> Um para o profissional de saúde e outro em linguagem simples, com sugestões de perguntas.</span></li>
         <li class="fluxo__passo"><span class="fluxo__numero" aria-hidden="true">4</span><span class="fluxo__texto"><strong>Você leva para a consulta.</strong> Mostra na tela, imprime ou compartilha, só quando quiser.</span></li>
       </ol>
       <p>Os relatórios fazem parte do plano Completo: até 4 novos por mês, um por semana.</p>
@@ -310,48 +316,62 @@ button.dia { cursor: pointer; }
 
     <div id="rel-em-breve" class="cartao" hidden>
       <h2>O relatório <span class="em-breve">em breve</span></h2>
-      <p>O relatório para a consulta, montado com a bitácora, chega em breve no plano Completo: até 4 novos por mês, um por semana.</p>
+      <p>O relatório para a consulta, montado com o diário, chega em breve no plano Completo: até 4 novos por mês, um por semana.</p>
       <ol class="fluxo" aria-label="Como funciona o relatório">
-        <li class="fluxo__passo"><span class="fluxo__numero" aria-hidden="true">1</span><span class="fluxo__texto"><strong>Você registra o dia na bitácora.</strong> Em menos de um minuto, com as suas palavras.</span></li>
+        <li class="fluxo__passo"><span class="fluxo__numero" aria-hidden="true">1</span><span class="fluxo__texto"><strong>Você registra o dia no diário.</strong> Em menos de um minuto, com as suas palavras.</span></li>
         <li class="fluxo__passo"><span class="fluxo__numero" aria-hidden="true">2</span><span class="fluxo__texto"><strong>Antes da consulta, pede o relatório.</strong> Pode ser até um por semana, com as perguntas que você quer fazer.</span></li>
-        <li class="fluxo__passo"><span class="fluxo__numero" aria-hidden="true">3</span><span class="fluxo__texto"><strong>O PDF é montado no seu aparelho.</strong> Na linguagem do profissional de saúde ou na simples.</span></li>
+        <li class="fluxo__passo"><span class="fluxo__numero" aria-hidden="true">3</span><span class="fluxo__texto"><strong>Saem dois PDFs, montados no seu aparelho.</strong> Um para o profissional de saúde e outro em linguagem simples, com sugestões de perguntas.</span></li>
         <li class="fluxo__passo"><span class="fluxo__numero" aria-hidden="true">4</span><span class="fluxo__texto"><strong>Você leva para a consulta.</strong> Mostra na tela, imprime ou compartilha, só quando quiser.</span></li>
       </ol>
     </div>
 
     <div id="rel-sem-autorizacao" class="cartao" hidden>
-      <h2>Antes, a bitácora</h2>
-      <p>O relatório é montado com o que você registra na bitácora. Para gerar relatórios, comece a bitácora e autorize o registro dos seus dados de saúde.</p>
-      <a class="btn" href="#bitacora">Começar a bitácora</a>
+      <h2>Antes, o diário</h2>
+      <p>O relatório é montado com o que você registra no diário. Para gerar relatórios, comece o diário e autorize o registro dos seus dados de saúde.</p>
+      <a class="btn" href="#diario">Começar o diário</a>
     </div>
 
     <div id="rel-aberto" hidden>
       <section id="rel-pronto" class="cartao rel-pronto" hidden aria-labelledby="rel-pronto-titulo">
-        <h2 id="rel-pronto-titulo" tabindex="-1">Seu PDF está pronto</h2>
+        <h2 id="rel-pronto-titulo" tabindex="-1">Seus dois PDFs estão prontos</h2>
         <p id="rel-pronto-gerado"></p>
-        <p id="rel-pronto-arquivo" class="dica"></p>
+        <div class="rel-versao">
+          <h3>Para o profissional de saúde</h3>
+          <p id="rel-arquivo-profissional" class="dica"></p>
+          <p class="acoes">
+            <a id="rel-baixar-profissional" class="btn" href="#rel-pronto">Baixar</a>
+            <a id="rel-abrir-profissional" class="btn btn--contorno" href="#rel-pronto" target="_blank" rel="noopener">Abrir</a>
+          </p>
+        </div>
+        <div class="rel-versao">
+          <h3>Em linguagem simples, para você</h3>
+          <p id="rel-arquivo-simples" class="dica"></p>
+          <p class="acoes">
+            <a id="rel-baixar-simples" class="btn" href="#rel-pronto">Baixar</a>
+            <a id="rel-abrir-simples" class="btn btn--contorno" href="#rel-pronto" target="_blank" rel="noopener">Abrir</a>
+          </p>
+        </div>
+        <div id="rel-sugestoes-bloco" class="rel-sugestoes" hidden>
+          <h3 id="rel-sugestoes-titulo">Perguntas para levar à consulta</h3>
+          <p class="dica">Sugeridas pelos números dos seus registros, por regras fixas, sem inteligência artificial. Elas também estão nos dois PDFs.</p>
+          <ol id="rel-sugestoes" aria-labelledby="rel-sugestoes-titulo"></ol>
+        </div>
         <p class="acoes">
-          <a id="rel-baixar" class="btn" href="#rel-pronto">Baixar PDF</a>
-          <a id="rel-abrir-pdf" class="btn btn--contorno" href="#rel-pronto" target="_blank" rel="noopener">Abrir</a>
-          <button id="rel-compartilhar" class="btn btn--contorno" type="button" hidden>Compartilhar</button>
+          <button id="rel-compartilhar" class="btn btn--contorno" type="button" hidden>Compartilhar os dois</button>
           <button id="rel-descartar" class="btn btn--contorno" type="button">Descartar</button>
         </p>
-        <p class="dica">O PDF existe só neste aparelho. Ele sai daqui só quando você baixar ou compartilhar.</p>
+        <p class="dica">Os PDFs existem só neste aparelho. Eles saem daqui só quando você baixar ou compartilhar.</p>
         <p id="rel-pronto-status" class="status" role="status" aria-live="polite"></p>
       </section>
 
       <div class="cartao">
-        <h2>Como o PDF sai</h2>
-        <fieldset>
-          <legend class="legenda">Linguagem</legend>
-          <label class="caixa"><input id="rel-linguagem-profissional" type="radio" name="rel-linguagem" value="profissional" checked> <span>Para o profissional de saúde</span></label>
-          <label class="caixa"><input id="rel-linguagem-simples" type="radio" name="rel-linguagem" value="simples"> <span>Linguagem simples</span></label>
-        </fieldset>
+        <h2>Como os PDFs saem</h2>
+        <p>Cada relatório sai em duas versões, juntas: uma para o profissional de saúde, com os termos clínicos, e outra em linguagem simples, para você. As duas trazem sugestões de perguntas para a consulta.</p>
         <label class="caixa"><input id="rel-anexo" type="checkbox" checked> <span>Incluir os meus registros, dia a dia, no fim</span></label>
         <div class="campo">
-          <label for="rel-nome">Nome no PDF (opcional)</label>
+          <label for="rel-nome">Nome nos PDFs (opcional)</label>
           <input id="rel-nome" type="text" maxlength="120" autocomplete="off" aria-describedby="rel-nome-dica">
-          <p id="rel-nome-dica" class="dica">Aparece só no PDF, que é feito neste aparelho. Não é enviado nem guardado.</p>
+          <p id="rel-nome-dica" class="dica">Aparece só nos PDFs, que são feitos neste aparelho. Não é enviado nem guardado.</p>
         </div>
       </div>
 
@@ -384,8 +404,8 @@ button.dia { cursor: pointer; }
           <div class="campo"><label for="rel-pergunta-5">Pergunta 5</label><input id="rel-pergunta-5" type="text" maxlength="200" autocomplete="off"></div>
         </fieldset>
         <p id="rel-status" class="status" role="status" aria-live="polite"></p>
-        <button id="rel-gerar" class="btn" type="submit" aria-describedby="rel-gerar-dica">Gerar relatório e PDF</button>
-        <p id="rel-gerar-dica" class="dica">Cada relatório novo conta 1 dos 4 do mês, um por semana (de segunda a domingo); a contagem do mês recomeça no dia 1º. Se a semana fechar sem pedido, o relatório automático do tempo não relatado aparece na lista. Gerar o PDF de novo de um relatório da lista não conta.</p>
+        <button id="rel-gerar" class="btn" type="submit" aria-describedby="rel-gerar-dica">Gerar o relatório e os dois PDFs</button>
+        <p id="rel-gerar-dica" class="dica">Cada relatório novo conta 1 dos 4 do mês, um por semana (de segunda a domingo); a contagem do mês recomeça no dia 1º. Se a semana fechar sem pedido, o relatório automático do tempo não relatado aparece na lista. Gerar os PDFs de novo de um relatório da lista não conta.</p>
       </form>
 
       <div class="cartao">
@@ -393,6 +413,16 @@ button.dia { cursor: pointer; }
         <p id="rel-sem-lista" class="dica" hidden>Você ainda não tem relatório.</p>
         <ul id="rel-lista" class="registros"></ul>
       </div>
+    </div>
+
+    <!-- Contato e agendamento com os profissionais cadastrados pela equipe no painel (01/12, pedido do Carlos: "deixar com em breve"). Só o aviso: nenhum botão leva a lugar nenhum, e nada é enviado. Aparece em todo plano, ao lado do relatório. -->
+    <div id="rel-consulta" class="cartao">
+      <h2>Falar com um profissional <span class="em-breve">em breve</span></h2>
+      <p>Em breve, você vai poder mandar uma mensagem ou marcar uma consulta com os profissionais de saúde cadastrados pela equipe da EndoAfetos, direto por aqui, e levar o seu relatório junto.</p>
+      <p class="acoes">
+        <button class="btn btn--contorno" type="button" disabled>Mandar mensagem</button>
+        <button class="btn btn--contorno" type="button" disabled>Marcar consulta</button>
+      </p>
     </div>
   </section>
 
@@ -418,8 +448,8 @@ button.dia { cursor: pointer; }
         <h2 id="plano-nome-essencial">Essencial</h2>
         <p class="preco"><span id="preco-essencial">R$ 14,90</span> <span class="preco__periodo">por mês</span></p>
         <ul class="itens">
-          <li>10 perguntas escritas por dia</li>
-          <li>Acumulam na semana: o que sobra de um dia passa para o seguinte</li>
+          <li>70 perguntas escritas por semana</li>
+          <li>Todas liberadas desde o começo da semana</li>
           <li>Renovam toda sexta-feira, às 00h01</li>
         </ul>
         <p id="selo-essencial" class="selo" hidden></p>
@@ -429,8 +459,8 @@ button.dia { cursor: pointer; }
         <h2 id="plano-nome-completo">Completo</h2>
         <p class="preco"><span id="preco-completo">R$ 24,90</span> <span class="preco__periodo">por mês</span></p>
         <ul class="itens">
-          <li>15 perguntas escritas por dia, na mesma regra do Essencial</li>
-          <li>Bitácora diária</li>
+          <li>105 perguntas escritas por semana, na mesma regra do Essencial</li>
+          <li>Diário para registrar o dia a dia</li>
           <li>Até 4 relatórios por mês, um por semana, para levar à consulta</li>
         </ul>
         <p id="selo-completo" class="selo" hidden></p>
@@ -457,15 +487,16 @@ button.dia { cursor: pointer; }
   </nav>
   <!-- ==== CANAIS:FIM ==== -->
 </main>
-<script src="../../comum/conta.js?v=bbd99bd693"></script>
+<script src="../../comum/conta.js?v=597c3da87b"></script>
 <script>
 /* ==== AUTOR:INICIO ==== */
 // Autor das falas da assistente. Gerado a partir da identidade: nao edite o que esta entre os marcadores.
 var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
 /* ==== AUTOR:FIM ==== */
-// Painel pessoal da assistente (27/11/2026, pedido do Carlos): a conversa de antes e, nas abas, a bitácora, o
-// relatório para a consulta e o plano. As abas são âncoras da própria página (#conversa, #bitacora, #relatorio,
-// #plano): o Voltar do navegador volta à aba anterior. No primeiro acesso, a página abre na escolha do plano.
+// Painel pessoal da assistente (27/11/2026, pedido do Carlos): a conversa de antes e, nas abas, o diário (a "bitácora"
+// até 01/12, que segue com esse nome por dentro: tela, ids e rotas), o relatório para a consulta e o plano. As abas são
+// âncoras da própria página (#conversa, #diario, #relatorio, #plano; #bitacora, de antes, ainda abre o diário): o
+// Voltar do navegador volta à aba anterior. No primeiro acesso, a página abre na escolha do plano.
 // Todo texto vindo do servidor entra por textContent. Nada fica guardado no navegador além da entrada da conta, que é
 // do script comum e só vale nesta aba. Escrito para navegador antigo: var, function, sem "?." nem "??".
 (function () {
@@ -475,6 +506,8 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
   var MAX_CARACTERES_DO_HISTORICO = 4000;
   var FALHA = "Tive um problema para responder agora, e esta pergunta não contou no seu limite. Você pode tentar de novo daqui a pouco.";
   var TELAS = ["conversa", "bitacora", "relatorio", "plano"];
+  // A âncora do diário no endereço (01/12): a tela é "bitacora" por dentro.
+  var ANCORA_DO_DIARIO = "diario";
   var PLANOS = ["gratuito", "essencial", "completo"];
   var NOMES_DOS_PLANOS = { gratuito: "Gratuito", essencial: "Essencial", completo: "Completo" };
   var ESTADOS = ["disponivel", "em_breve", "fora_do_plano"];
@@ -578,6 +611,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
   function telaDoEndereco() {
     var pedido = String(window.location.hash || "").replace(/^#/, "");
     if (pedido === "campo") return "conversa";
+    if (pedido === ANCORA_DO_DIARIO) return "bitacora";
     return TELAS.indexOf(pedido) !== -1 ? pedido : null;
   }
   function marcarAba(nome) {
@@ -589,8 +623,13 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
   // Troca o endereço sem criar um passo a mais no Voltar (o primeiro acesso abre direto na escolha do plano).
   function trocarEndereco(nome) {
     try {
-      if (window.history && typeof window.history.replaceState === "function") window.history.replaceState(null, "", "#" + nome);
+      if (window.history && typeof window.history.replaceState === "function") window.history.replaceState(null, "", "#" + (nome === "bitacora" ? ANCORA_DO_DIARIO : nome));
     } catch (e) { /* fica o endereço de antes */ }
+  }
+  // O endereço de antes de 01/12 (#bitacora, num favorito ou no histórico) vira #diario sem passo a mais no Voltar: com
+  // ele na barra, tocar na aba Diário (#diario) mudaria a âncora e redesenharia a mesma tela (revisão de 01/12).
+  function ancoraDoDiarioEmDia() {
+    if (String(window.location.hash || "") === "#bitacora") trocarEndereco("bitacora");
   }
   // A cena da cara nova (comum/conta.js, peça CENA; 28/11, pedido do Carlos: a borboleta, as pétalas e a luz do fundo
   // que muda com o tempo de uso): a página avisa as trocas e a luz e a borboleta acompanham a fase. A chegada (a
@@ -640,6 +679,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
   window.addEventListener("hashchange", function () {
     var nome = telaDoEndereco();
     if (nome === null) return;
+    ancoraDoDiarioEmDia();
     mostrarTela(nome, window.location.hash === "#campo" ? "campo" : true);
   });
 
@@ -697,6 +737,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
         trocarEndereco("plano");
         return mostrarTela("plano", false);
       }
+      ancoraDoDiarioEmDia();
       mostrarTela(telaDoEndereco() || "conversa", false);
     });
   }
@@ -1048,7 +1089,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
       if (telaAtual === "bitacora") mostrarBitacora();
       if (telaAtual === "relatorio") abrirRelatorio();
       // O formulário que pediu some: o aviso vai para o alto da tela.
-      C.anunciar(telaAtual === "bitacora" ? bitAviso : telaAtual === "relatorio" ? relAviso : saida, "Antes, é preciso autorizar a bitácora a guardar os seus registros.", "");
+      C.anunciar(telaAtual === "bitacora" ? bitAviso : telaAtual === "relatorio" ? relAviso : saida, "Antes, é preciso autorizar o diário a guardar os seus registros.", "");
       return true;
     }
     if (erro === "nao_encontrado") { C.anunciar(saida, "Não encontramos este relatório nesta conta.", ""); return true; }
@@ -1153,7 +1194,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
       prepararFormulario(bit.diaDoRascunho || bit.hoje);
       if (bit.rascunho) {
         aplicarRascunho(bit.rascunho);
-        C.anunciar(bitStatus, "O dia mudou desde que a bitácora abriu. Confira o registro e guarde de novo.", "");
+        C.anunciar(bitStatus, "O dia mudou desde que o diário abriu. Confira o registro e guarde de novo.", "");
       }
       bit.rascunho = null;
       bit.diaDoRascunho = null;
@@ -1183,7 +1224,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
       rel.carregada = false;
       C.anunciar(bitConsentimentoStatus, "", "");
       mostrarBitacora();
-      C.anunciar(bitAviso, "Pronto: a bitácora está aberta.", "ok");
+      C.anunciar(bitAviso, "Pronto: o diário está aberto.", "ok");
       bitFormTitulo.focus();
     });
   });
@@ -1488,8 +1529,8 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
   // (o servidor aceita o apagar só com a entrada da conta). A resposta do apagar vale em qualquer uma delas.
   var TEXTOS_DO_APAGAR = {
     aberta: "Apaga todos os registros, os relatórios e a sua autorização. Não dá para desfazer.",
-    semAutorizacao: "Já usou a bitácora antes e não quer autorizar de novo? Você pode apagar tudo o que registrou e os relatórios, sem autorizar. Não dá para desfazer.",
-    semAceite: "Mesmo sem aceitar os documentos em vigor, você pode apagar tudo o que registrou na bitácora e os relatórios. Não dá para desfazer."
+    semAutorizacao: "Já usou o diário antes e não quer autorizar de novo? Você pode apagar tudo o que registrou e os relatórios, sem autorizar. Não dá para desfazer.",
+    semAceite: "Mesmo sem aceitar os documentos em vigor, você pode apagar tudo o que registrou no diário e os relatórios. Não dá para desfazer."
   };
   var apagouSemAceite = false;
   function atualizarApagarTudo() {
@@ -1525,7 +1566,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
   });
   bitSimApagarTudo.addEventListener("click", function () {
     bitSimApagarTudo.disabled = true;
-    C.anunciar(bitTudoStatus, "Apagando a bitácora.", "");
+    C.anunciar(bitTudoStatus, "Apagando o diário.", "");
     C.pedir("POST", "/api/bitacora/apagar", { tudo: true }, token).then(function (resposta) {
       bitSimApagarTudo.disabled = false;
       bitConfirmarTudo.hidden = true;
@@ -1537,7 +1578,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
       }
       var registros = numero(resposta.json.registros);
       var relatorios = numero(resposta.json.relatorios);
-      var frase = "A bitácora foi apagada" + (registros !== null && relatorios !== null ? ": " + plural(registros, "registro", "registros") + " e " + plural(relatorios, "relatório", "relatórios") : "") + ".";
+      var frase = "O diário foi apagado" + (registros !== null && relatorios !== null ? ": " + plural(registros, "registro", "registros") + " e " + plural(relatorios, "relatório", "relatórios") : "") + ".";
       bit = bitacoraNova();
       rel = relatoriosNovos();
       fecharVista();
@@ -1560,7 +1601,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
   // inteligência artificial, com a data e a hora de cada emissão); o PDF é desenhado aqui, com os arquivos de
   // relatorio/ (carregados só na hora), e só sai do aparelho quando a pessoa baixa ou compartilha.
 
-  var ARQUIVOS_DO_PDF = ["relatorio/pdf-lib.min.js?v=0f9a5cad07", "relatorio/fontkit.min.js?v=d8df561b9f", "relatorio/relatorio-pdf.js?v=e43096bf93"];
+  var ARQUIVOS_DO_PDF = ["relatorio/pdf-lib.min.js?v=0f9a5cad07", "relatorio/fontkit.min.js?v=d8df561b9f", "relatorio/relatorio-pdf.js?v=db22206cbb"];
   var relAberto = document.getElementById("rel-aberto");
   var relAviso = document.getElementById("rel-aviso");
   var relForm = document.getElementById("rel-form");
@@ -1572,13 +1613,18 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
   var relAutomaticoTexto = document.getElementById("rel-automatico-texto");
   var relNome = document.getElementById("rel-nome");
   var relAnexo = document.getElementById("rel-anexo");
-  var relSimples = document.getElementById("rel-linguagem-simples");
   var relGerar = document.getElementById("rel-gerar");
   var relStatus = document.getElementById("rel-status");
   var relLista = document.getElementById("rel-lista");
   var relPronto = document.getElementById("rel-pronto");
-  var relBaixar = document.getElementById("rel-baixar");
-  var relAbrirPdf = document.getElementById("rel-abrir-pdf");
+  // 01/12 (pedido do Carlos: "O relatório deve gerar duas versões (clínico e linguagem simples)"): cada emissão desenha
+  // os dois PDFs, um depois do outro, e o cartão do PDF pronto tem o Baixar e o Abrir de cada um.
+  var VERSOES_DO_PDF = [
+    { linguagem: "profissional", baixar: document.getElementById("rel-baixar-profissional"), abrir: document.getElementById("rel-abrir-profissional"), arquivo: document.getElementById("rel-arquivo-profissional") },
+    { linguagem: "simples", baixar: document.getElementById("rel-baixar-simples"), abrir: document.getElementById("rel-abrir-simples"), arquivo: document.getElementById("rel-arquivo-simples") }
+  ];
+  var relSugestoesBloco = document.getElementById("rel-sugestoes-bloco");
+  var relSugestoes = document.getElementById("rel-sugestoes");
   var relCompartilhar = document.getElementById("rel-compartilhar");
   var relProntoStatus = document.getElementById("rel-pronto-status");
   var PERGUNTAS = [
@@ -1695,7 +1741,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
       if (!releitura || JSON.stringify(lista) !== JSON.stringify(rel.lista)) versaoDaLista += 1;
       rel.lista = lista;
       if (releitura && rel.lista.some(function (item) { return !releitura.ids[item.id] && ehOPedido(item, releitura); })) {
-        C.anunciar(relStatus, "O relatório foi guardado e está na lista abaixo. Toque em Gerar PDF nele.", "");
+        C.anunciar(relStatus, "O relatório foi guardado e está na lista abaixo. Toque em Gerar os PDFs nele.", "");
       }
       // A resposta traz a autorização da bitácora; sem ela (aceito: false), a lista vem vazia e os contadores, zerados.
       rel.consentido = !(dados.consentimento && typeof dados.consentimento === "object" && dados.consentimento.aceito === false);
@@ -1710,7 +1756,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
   // Depois de um erro no gerar, o relatório pode ter sido guardado mesmo assim: a resposta se perdeu no caminho, ou uma
   // tentativa anterior do mesmo pedido gastou a vaga (revisão de 28/11). A lista é relida, com o Gerar travado até a
   // resposta; se entrou nela um relatório que é o deste pedido (a mesma origem e, no período escolhido, as mesmas datas),
-  // a frase diz que ele foi guardado, e ele aparece com o "Gerar PDF", que não gasta vaga. O de outro aparelho, ou o
+  // a frase diz que ele foi guardado, e ele aparece com o "Gerar os PDFs", que não gasta vaga. O de outro aparelho, ou o
   // automático que a releitura cria, não é o deste pedido: a frase do erro fica.
   function relerDepoisDoGerar(corpo) {
     var ids = {};
@@ -1766,7 +1812,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     }
   }
 
-  // Um relatório guardado: o período, de onde veio, as perguntas guardadas e "Gerar PDF" (nova emissão: não conta).
+  // Um relatório guardado: o período, de onde veio, as perguntas guardadas e "Gerar os PDFs" (nova emissão: não conta).
   function linhaDoRelatorio(item, posicao) {
     var linha = C.no("li", "registro-dia");
     var periodo = typeof item.inicio === "string" && DIA_ISO.test(item.inicio) && typeof item.fim === "string" && DIA_ISO.test(item.fim)
@@ -1778,10 +1824,10 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     // Os nomes acessíveis começam pelo texto visível do botão e dizem de qual relatório é.
     var doRelatorio = " do relatório " + periodo.charAt(0).toLowerCase() + periodo.slice(1);
     var idDoEditor = "rel-item-" + posicao + "-editor";
-    var gerar = C.no("button", "btn btn--pequeno", "Gerar PDF");
+    var gerar = C.no("button", "btn btn--pequeno", "Gerar os PDFs");
     gerar.setAttribute("type", "button");
     gerar.setAttribute("data-emitir", item.id);
-    gerar.setAttribute("aria-label", "Gerar PDF" + doRelatorio);
+    gerar.setAttribute("aria-label", "Gerar os PDFs" + doRelatorio);
     var mudar = C.no("button", "btn btn--pequeno btn--contorno", "Mudar as perguntas");
     mudar.setAttribute("type", "button");
     mudar.setAttribute("data-perguntas", item.id);
@@ -1811,10 +1857,10 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
       caixa.appendChild(entrada);
       editor.appendChild(caixa);
     }
-    var gerarComPerguntas = C.no("button", "btn", "Gerar PDF com estas perguntas");
+    var gerarComPerguntas = C.no("button", "btn", "Gerar os PDFs com estas perguntas");
     gerarComPerguntas.setAttribute("type", "button");
     gerarComPerguntas.setAttribute("data-emitir", item.id);
-    gerarComPerguntas.setAttribute("aria-label", "Gerar PDF com estas perguntas" + doRelatorio);
+    gerarComPerguntas.setAttribute("aria-label", "Gerar os PDFs com estas perguntas" + doRelatorio);
     editor.appendChild(gerarComPerguntas);
     linha.appendChild(editor);
     return linha;
@@ -1828,8 +1874,9 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     });
     return perguntas;
   }
+  // Desde 01/12 a emissão pede "ambas": o servidor guarda uma linha de metadados para cada PDF desenhado.
   function escolhasDoPdf() {
-    return { linguagem: relSimples.checked ? "simples" : "profissional", anexo: relAnexo.checked === true };
+    return { linguagem: "ambas", anexo: relAnexo.checked === true };
   }
 
   relModoAutomatico.addEventListener("change", function () { relDatas.hidden = !relModoPersonalizado.checked; });
@@ -1911,7 +1958,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
       desenharRelatorios();
       // Enquanto o PDF é desenhado (na primeira vez, os arquivos do desenho ainda carregam), nada mais sai daqui.
       cena("estado", "orientacao");
-      desenharPdf(dados.modelo, relStatus, "Relatório criado e PDF pronto. O relatório fica na lista abaixo.").then(function () {
+      desenharPdf(dados.modelo, relStatus, "Relatório criado e os dois PDFs prontos. O relatório fica na lista abaixo.").then(function () {
         rel.gerando = false;
         relGerar.disabled = !rel.podeGerar;
       });
@@ -1920,7 +1967,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
 
   function fraseDaSemanaUsada() {
     var proxima = rel.semana && rel.semana.proximaEm ? " O próximo fica disponível em " + comAno(rel.semana.proximaEm) + "." : "";
-    return "O relatório novo desta semana já foi feito." + proxima + " Você pode gerar o PDF de novo dos relatórios da lista.";
+    return "O relatório novo desta semana já foi feito." + proxima + " Você pode gerar de novo os dois PDFs dos relatórios da lista, sem gastar a vaga.";
   }
 
   relLista.addEventListener("click", function (evento) {
@@ -1967,7 +2014,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
         versaoDaLista += 1;
         desenharRelatorios();
       }
-      desenharPdf(resposta.json.modelo, relAviso, "PDF pronto.").then(function () { rel.emitindo = false; });
+      desenharPdf(resposta.json.modelo, relAviso, "Os dois PDFs estão prontos.").then(function () { rel.emitindo = false; });
     });
   }
 
@@ -1995,75 +2042,104 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     return desenho;
   }
 
-  // Desenha o PDF; o aviso fica em `saida` (perto do botão tocado). Sempre devolve uma promessa que não falha.
+  // Desenha os dois PDFs (01/12: o do profissional e o de linguagem simples), um depois do outro; o aviso fica em
+  // `saida` (perto do botão tocado). Se um falhar, nenhum aparece. Sempre devolve uma promessa que não falha.
   function desenharPdf(modelo, saida, textoPronto) {
     if (!modelo || typeof modelo !== "object") {
       C.anunciar(saida, C.frase("indisponivel"), "");
       return Promise.resolve();
     }
     var escolhas = escolhasDoPdf();
+    var nome = relNome.value.trim().slice(0, 120);
+    var feitos = [];
     C.anunciar(relProntoStatus, "", "");
-    C.anunciar(saida, "Desenhando o PDF neste aparelho.", "");
-    return carregarDesenho().then(function () {
-      return window.RelatorioPDF.gerar(modelo, { linguagem: escolhas.linguagem, anexo: escolhas.anexo, nome: relNome.value.trim().slice(0, 120), assistente: AUTOR_DA_ASSISTENTE });
-    }).then(function (feito) {
+    C.anunciar(saida, "Desenhando os dois PDFs neste aparelho.", "");
+    var uma = function (versao) {
+      return function () {
+        return window.RelatorioPDF.gerar(modelo, { linguagem: versao.linguagem, anexo: escolhas.anexo, nome: nome, assistente: AUTOR_DA_ASSISTENTE })
+          .then(function (feito) { feitos.push(feito); });
+      };
+    };
+    return carregarDesenho().then(uma(VERSOES_DO_PDF[0])).then(uma(VERSOES_DO_PDF[1])).then(function () {
       C.anunciar(saida, textoPronto, "ok");
-      mostrarPdf(feito, modelo);
+      mostrarPdf(feitos, modelo);
     }, function () {
-      C.anunciar(saida, "Não deu para desenhar o PDF neste aparelho, e nada foi enviado. O relatório está na lista: toque em Gerar PDF para tentar de novo.", "");
+      C.anunciar(saida, "Não deu para desenhar os PDFs neste aparelho, e nada foi enviado. O relatório está na lista: toque em Gerar os PDFs para tentar de novo.", "");
     });
   }
 
+  // Os PDFs desta vista: [{endereco, arquivo}], na ordem de VERSOES_DO_PDF.
   var pdfAtual = null;
-  function mostrarPdf(feito, modelo) {
+  function mostrarPdf(feitos, modelo) {
     descartarPdf();
-    var blob = new Blob([feito.bytes], { type: "application/pdf" });
-    var endereco = URL.createObjectURL(blob);
-    var arquivo = null;
-    try {
-      arquivo = new File([blob], feito.arquivo, { type: "application/pdf" });
-    } catch (e) {
-      arquivo = null;
-    }
-    pdfAtual = { endereco: endereco, arquivo: arquivo };
-    relBaixar.setAttribute("href", endereco);
-    relBaixar.setAttribute("download", feito.arquivo);
-    relAbrirPdf.setAttribute("href", endereco);
+    pdfAtual = feitos.map(function (feito, i) {
+      var blob = new Blob([feito.bytes], { type: "application/pdf" });
+      var endereco = URL.createObjectURL(blob);
+      var arquivo = null;
+      try {
+        arquivo = new File([blob], feito.arquivo, { type: "application/pdf" });
+      } catch (e) {
+        arquivo = null;
+      }
+      var versao = VERSOES_DO_PDF[i];
+      versao.baixar.setAttribute("href", endereco);
+      versao.baixar.setAttribute("download", feito.arquivo);
+      versao.abrir.setAttribute("href", endereco);
+      versao.arquivo.textContent = feito.arquivo + " · " + plural(feito.paginas, "página", "páginas") + " · " + Math.max(1, Math.round(feito.bytes.length / 1024)) + " KB";
+      return { endereco: endereco, arquivo: arquivo };
+    });
     var emissao = modelo.emissao && typeof modelo.emissao.texto === "string" ? modelo.emissao.texto : "";
-    document.getElementById("rel-pronto-gerado").textContent = emissao ? "PDF gerado em " + emissao + " (horário de Brasília)." : "PDF gerado agora.";
-    document.getElementById("rel-pronto-arquivo").textContent = feito.arquivo + " · " + plural(feito.paginas, "página", "páginas") + " · " + Math.max(1, Math.round(feito.bytes.length / 1024)) + " KB";
-    relCompartilhar.hidden = !(arquivo && navigator.canShare && navigator.share && navigator.canShare({ files: [arquivo] }));
+    document.getElementById("rel-pronto-gerado").textContent = emissao ? "PDFs gerados em " + emissao + " (horário de Brasília)." : "PDFs gerados agora.";
+    mostrarSugestoes(modelo);
+    var arquivos = pdfAtual.map(function (pdf) { return pdf.arquivo; }).filter(Boolean);
+    relCompartilhar.hidden = !(arquivos.length === pdfAtual.length && navigator.canShare && navigator.share && navigator.canShare({ files: arquivos }));
     relPronto.hidden = false;
     document.getElementById("rel-pronto-titulo").focus();
   }
+  // As sugestões de perguntas que vieram no modelo (01/12), só como texto. O servidor de antes não as manda: o bloco
+  // fica escondido.
+  function mostrarSugestoes(modelo) {
+    limpar(relSugestoes);
+    var lista = (Array.isArray(modelo.sugestoes) ? modelo.sugestoes : []).filter(function (s) { return typeof s === "string" && s !== ""; }).slice(0, 3);
+    lista.forEach(function (sugestao) { relSugestoes.appendChild(C.no("li", null, sugestao)); });
+    relSugestoesBloco.hidden = lista.length === 0;
+  }
   function descartarPdf() {
-    if (pdfAtual && window.URL && typeof URL.revokeObjectURL === "function") URL.revokeObjectURL(pdfAtual.endereco);
+    (pdfAtual || []).forEach(function (pdf) {
+      if (window.URL && typeof URL.revokeObjectURL === "function") URL.revokeObjectURL(pdf.endereco);
+    });
     pdfAtual = null;
     relPronto.hidden = true;
-    relBaixar.setAttribute("href", "#rel-pronto");
-    relBaixar.removeAttribute("download");
-    relAbrirPdf.setAttribute("href", "#rel-pronto");
+    VERSOES_DO_PDF.forEach(function (versao) {
+      versao.baixar.setAttribute("href", "#rel-pronto");
+      versao.baixar.removeAttribute("download");
+      versao.abrir.setAttribute("href", "#rel-pronto");
+      versao.arquivo.textContent = "";
+    });
+    limpar(relSugestoes);
+    relSugestoesBloco.hidden = true;
     C.anunciar(relProntoStatus, "", "");
   }
-  // A aba muda ou a bitácora é apagada: o PDF sai da memória da página.
+  // A aba muda ou o diário é apagado: os PDFs saem da memória da página.
   function fecharVista() {
     descartarPdf();
   }
 
   relCompartilhar.addEventListener("click", function () {
-    if (!pdfAtual || !pdfAtual.arquivo) return;
-    // Só o arquivo e um título neutro: nada de dado de saúde no texto do compartilhamento.
-    navigator.share({ files: [pdfAtual.arquivo], title: "Relatório pessoal" }).then(function () {
+    var arquivos = (pdfAtual || []).map(function (pdf) { return pdf.arquivo; }).filter(Boolean);
+    if (!arquivos.length) return;
+    // Só os arquivos e um título neutro: nada de dado de saúde no texto do compartilhamento.
+    navigator.share({ files: arquivos, title: "Relatório pessoal" }).then(function () {
       C.anunciar(relProntoStatus, "Compartilhamento feito pelo aparelho.", "ok");
     }, function (erro) {
       if (erro && erro.name === "AbortError") return;
-      C.anunciar(relProntoStatus, "O aparelho não conseguiu compartilhar. Use Baixar PDF.", "");
+      C.anunciar(relProntoStatus, "O aparelho não conseguiu compartilhar. Use o Baixar de cada PDF.", "");
     });
   });
   document.getElementById("rel-descartar").addEventListener("click", function () {
     descartarPdf();
-    C.anunciar(relStatus, "PDF descartado deste aparelho. O relatório continua na lista.", "");
-    // O cartão do PDF some com o botão que tinha o foco: o foco volta ao título da aba.
+    C.anunciar(relStatus, "PDFs descartados deste aparelho. O relatório continua na lista.", "");
+    // O cartão dos PDFs some com o botão que tinha o foco: o foco volta ao título da aba.
     titulos.relatorio.focus();
   });
 

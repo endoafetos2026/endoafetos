@@ -603,7 +603,7 @@ main > .rodape-documentos { max-width: none; margin-left: 0; margin-right: 0; }
 .pilula[aria-pressed="true"]::before { content: "\2713"; margin-right: .35rem; font-weight: 800; }
 .demo__nota { margin-top: .9rem; padding: .6rem .75rem; border-radius: var(--raio-p); border: 1px dashed var(--lavanda); font-size: .84rem; color: var(--tinta-suave); }
 
-/* ---------- Bitácora ---------- */
+/* ---------- Diário ---------- */
 .cabecalho-tela { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: .8rem; margin-bottom: 1rem; }
 .cabecalho-tela .apoio-texto { margin-top: .25rem; max-width: 36em; }
 .numeros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
@@ -965,7 +965,7 @@ textarea.campo { min-height: 5rem; resize: vertical; }
 
     <nav class="abas" aria-label="Partes da assistente">
       <button class="aba" type="button" data-tela="conversa" aria-current="page"><svg aria-hidden="true"><use href="#i-conversa"/></svg>Conversa</button>
-      <button class="aba" type="button" data-tela="bitacora"><svg aria-hidden="true"><use href="#i-bitacora"/></svg>Bitácora</button>
+      <button class="aba" type="button" data-tela="bitacora"><svg aria-hidden="true"><use href="#i-bitacora"/></svg>Diário</button>
       <button class="aba" type="button" data-tela="relatorio"><svg aria-hidden="true"><use href="#i-relatorio"/></svg>Relatório</button>
     </nav>
 
@@ -1010,12 +1010,12 @@ textarea.campo { min-height: 5rem; resize: vertical; }
       <ol class="mensagens" id="mensagens" aria-live="polite" aria-relevant="additions"></ol>
     </section>
 
-    <!-- ==================== BITÁCORA ==================== -->
+    <!-- ==================== DIÁRIO ==================== -->
     <section class="tela" id="tela-bitacora" tabindex="-1" aria-labelledby="bitacora-titulo" hidden>
       <div class="cabecalho-tela">
         <div>
-          <h1 class="titulo" id="bitacora-titulo">Minha bitácora</h1>
-          <p class="apoio-texto">Seu diário de bordo: o que você sentiu e o que aconteceu, com as suas palavras. Na versão com conta, ele vai ficar na sua conta: você vai escolher o que a assistente usa e poderá corrigir ou apagar quando quiser.</p>
+          <h1 class="titulo" id="bitacora-titulo">Meu diário</h1>
+          <p class="apoio-texto">Seu registro do dia a dia: o que você sentiu e o que aconteceu, com as suas palavras. Na versão com conta, ele vai ficar na sua conta: você vai escolher o que a assistente usa e poderá corrigir ou apagar quando quiser.</p>
         </div>
         <span class="etiqueta etiqueta--ouro">Exemplo fictício · novembro de 2026</span>
       </div>
@@ -1099,7 +1099,7 @@ textarea.campo { min-height: 5rem; resize: vertical; }
         <div class="lembra__item" style="border-top:0;padding-top:0">
           <div>
             <h2 class="subtitulo" id="rot-bitacora">O que a Maria FlorIA lembra de você</h2>
-            <p class="apoio-texto">Com isso ligado, ela não pergunta de novo o que você já contou e lembra você do que anotou. Desligado, ela conversa sem usar nada da sua bitácora.</p>
+            <p class="apoio-texto">Com isso ligado, ela não pergunta de novo o que você já contou e lembra você do que anotou. Desligado, ela conversa sem usar nada do seu diário.</p>
           </div>
           <span class="chave-area"><button class="chave" type="button" role="switch" aria-checked="true" aria-labelledby="rot-bitacora" id="chave-bitacora"></button></span>
         </div>
@@ -1179,7 +1179,7 @@ textarea.campo { min-height: 5rem; resize: vertical; }
 
       <div class="cartao nao-imprime">
         <p id="rel-contagem" role="status" class="apoio-texto"></p>
-        <p class="apoio-texto" style="margin-top:.4rem">Para tirar um dia inteiro do gráfico e das tabelas, apague o registro desse dia na bitácora.</p>
+        <p class="apoio-texto" style="margin-top:.4rem">Para tirar um dia inteiro do gráfico e das tabelas, apague o registro desse dia no diário.</p>
         <label class="rel-confirma" style="margin-top:.8rem"><input type="checkbox" id="rel-confirma"> <span>Revisei o relatório e ele diz o que eu quero levar.</span></label>
         <div class="fila-botoes" style="margin-top:.7rem">
           <button class="botao" type="button" id="rel-imprimir" disabled><svg aria-hidden="true"><use href="#i-imprimir"/></svg>Imprimir ou salvar em PDF</button>
@@ -1444,7 +1444,7 @@ function faixaDaDor(valor) {
 }
 
 // Mês fictício da demonstração (novembro de 2026, "Ana"). Nenhum dado real: tudo foi escrito
-// à mão para mostrar a bitácora e o relatório.
+// à mão para mostrar o diário e o relatório.
 // Regras do relatório:
 // só fatos e o que a própria pessoa escreveu; nada de curva de humor, rótulo emocional,
 // marca de risco ou interpretação clínica.
@@ -1488,9 +1488,9 @@ const EXPLICADO = [
 const LEMBRANCAS = [
   { id: 'nome',      texto: 'Prefere ser chamada de Ana',                          origem: 'Você contou em 03/11' },
   { id: 'momento',   texto: 'Está investigando; ainda sem diagnóstico confirmado', origem: 'Você contou em 03/11' },
-  { id: 'consulta',  texto: 'Consulta em 18/11 e ultrassom marcado para 28/11',    origem: 'Da sua bitácora, 18/11' },
-  { id: 'remedio',   texto: 'Anticoncepcional contínuo desde 22/11',               origem: 'Da sua bitácora, 22/11' },
-  { id: 'perguntas', texto: 'Suas 3 perguntas para a próxima consulta',            origem: 'Da sua bitácora' },
+  { id: 'consulta',  texto: 'Consulta em 18/11 e ultrassom marcado para 28/11',    origem: 'Do seu diário, 18/11' },
+  { id: 'remedio',   texto: 'Anticoncepcional contínuo desde 22/11',               origem: 'Do seu diário, 22/11' },
+  { id: 'perguntas', texto: 'Suas 3 perguntas para a próxima consulta',            origem: 'Do seu diário' },
 ];
 
 function registroDoDia(registros, dia) {
@@ -1728,10 +1728,10 @@ function diaDaSemanaCurto(mes, dia) {
     var cumprimento = saudacao(hora());
     if (comLembrancas()) {
       $('#saudacao').textContent = cumprimento + ', Ana.';
-      $('#saudacao-texto').textContent = 'Sou a Maria FlorIA, a assistente virtual da EndoAfetos. Sua bitácora de novembro tem ' + estado.registros.length + ' registros, e eu me lembro do que você anotou.';
+      $('#saudacao-texto').textContent = 'Sou a Maria FlorIA, a assistente virtual da EndoAfetos. Seu diário de novembro tem ' + estado.registros.length + ' registros, e eu me lembro do que você anotou.';
     } else if (estado.modo === 'bitacora') {
       $('#saudacao').textContent = cumprimento + '!';
-      $('#saudacao-texto').textContent = 'Sou a Maria FlorIA, a assistente virtual da EndoAfetos. Você desligou as lembranças: estou conversando sem usar nada da sua bitácora.';
+      $('#saudacao-texto').textContent = 'Sou a Maria FlorIA, a assistente virtual da EndoAfetos. Você desligou as lembranças: estou conversando sem usar nada do seu diário.';
     } else {
       $('#saudacao').textContent = cumprimento + '!';
       $('#saudacao-texto').textContent = 'Eu sou a Maria FlorIA, a assistente virtual da EndoAfetos. Converso sobre endometriose sem julgamento. Não substituo uma consulta.';
@@ -2148,9 +2148,9 @@ function diaDaSemanaCurto(mes, dia) {
             'Um bom começo é levar anotado o que você sentiu nas últimas semanas: os dias de dor, a intensidade de 0 a 10 e o que a dor atrapalhou.',
             'Leve também as suas perguntas por escrito. Assim nada fica para trás na hora da consulta.',
           ],
-          // Quem visita sem conta não tem bitácora: o botão só mostra um exemplo, sem cor de ação.
+          // Quem visita sem conta não tem diário: o botão só mostra um exemplo, sem cor de ação.
           acoes: estado.modo === 'bitacora'
-            ? [{ rotulo: 'Abrir minha bitácora', tela: 'bitacora', principal: true }, { rotulo: 'Ver o relatório do mês', tela: 'relatorio' }]
+            ? [{ rotulo: 'Abrir meu diário', tela: 'bitacora', principal: true }, { rotulo: 'Ver o relatório do mês', tela: 'relatorio' }]
             : [{ rotulo: 'Ver um exemplo de anotações', tela: 'bitacora' }],
         };
       },
@@ -2175,7 +2175,7 @@ function diaDaSemanaCurto(mes, dia) {
       assistente: function () {
         return {
           p: estado.modo === 'bitacora'
-            ? ['Por esta semana, chegamos ao limite de perguntas escritas. Elas voltam na sexta-feira.', 'Sua bitácora e o relatório continuam abertos. Foi bom conversar com você.']
+            ? ['Por esta semana, chegamos ao limite de perguntas escritas. Elas voltam na sexta-feira.', 'Seu diário e o relatório continuam abertos. Foi bom conversar com você.']
             : ['Por esta semana, chegamos ao limite de perguntas escritas. Elas voltam na sexta-feira.', 'Foi bom conversar com você.'],
           acoes: [{ rotulo: 'Encerrar conversa', encerrar: true }],
         };
@@ -2242,7 +2242,7 @@ function diaDaSemanaCurto(mes, dia) {
       if (comLembrancas()) {
         dizer({
           p: ['Seu ultrassom está marcado para o dia 28. Quer rever as perguntas que você anotou para a consulta?'],
-          lembranca: 'Lembrei disso pela sua bitácora (registro de 18/11).',
+          lembranca: 'Lembrei disso pelo seu diário (registro de 18/11).',
           acoes: [{ rotulo: 'Rever minhas perguntas', tela: 'relatorio', principal: true }],
         });
       } else {
@@ -2405,7 +2405,7 @@ function diaDaSemanaCurto(mes, dia) {
     { rotulo: 'Entardecer · 17h', hora: 17 }, { rotulo: 'Noite · 21h', hora: 21 }, { rotulo: 'Madrugada · 3h', hora: 3 },
   ];
   var FLORES = [['margarida', 'Margarida'], ['tulipa', 'Tulipa'], ['lirio', 'Lírio']];
-  var MODOS = [['visitante', 'Plano gratuito'], ['bitacora', 'Com conta e bitácora']];
+  var MODOS = [['visitante', 'Plano gratuito'], ['bitacora', 'Com conta e diário']];
 
   function pilula(caixa, rotulo, grupo, valor, aoClicar) {
     var b = criar('button', 'pilula', rotulo);
@@ -2478,7 +2478,7 @@ function diaDaSemanaCurto(mes, dia) {
     $('#demo-vento').addEventListener('click', function () { rajada(10); });
   }
 
-  // ---------- Bitácora ----------
+  // ---------- Diário ----------
   var AREA = { trabalho: 'Trabalho ou estudo', sono: 'Sono', intimidade: 'Intimidade' };
   function maiuscula(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
 

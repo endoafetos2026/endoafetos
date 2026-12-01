@@ -519,11 +519,12 @@ var EndoAfetosV1 = (function () {
     // Passado este tempo sem a ficha, a página diz que a verificação está demorando, para não parecer parada.
     aviso_turnstile_ms: 8000,
     // Planos e preços para mostrar (os que valem são os do servidor, src/planos.mjs). O anual vale 10 mensalidades.
-    // 27/11 (painel da usuária): nos pagos, as perguntas do dia acumulam na semana, que renova na sexta às 00h01; a
-    // bitácora e os relatórios são só do Completo. O gratuito tem 3 perguntas por semana, na mesma renovação.
+    // 01/12 (Carlos): nos pagos, as perguntas da semana ficam todas liberadas desde a sexta às 00h01, quando renovam
+    // (70 no Essencial, 105 no Completo); o diário e os relatórios (4 por mês, um por semana) são só do Completo. O
+    // gratuito tem 3 perguntas por semana, na mesma renovação.
     planos: {
-      essencial: { nome: "Essencial", mensal: 1490, anual: 14900, limite_diario: 10, acumula: true, bitacora: false, relatorios: 0 },
-      completo: { nome: "Completo", mensal: 2490, anual: 24900, limite_diario: 15, acumula: true, bitacora: true, relatorios: 2 }
+      essencial: { nome: "Essencial", mensal: 1490, anual: 14900, limite_semanal: 70, diario: false, relatorios: 0 },
+      completo: { nome: "Completo", mensal: 2490, anual: 24900, limite_semanal: 105, diario: true, relatorios: 4 }
     },
     gratuito: { nome: "Gratuito", limite_semanal: 3 }
   };
@@ -543,10 +544,10 @@ var EndoAfetosV1 = (function () {
     token_invalido: "Seu acesso terminou. Entre de novo para continuar.",
     senha_fraca: "A senha precisa ter pelo menos 10 caracteres, sem espaço no começo nem no fim.",
     link_vencido: "O link venceu ou já foi usado. Peça um link novo: ele chega no seu e-mail em alguns minutos.",
-    // Bitácora e relatórios do painel (27/11).
+    // Diário e relatórios do painel (27/11; "bitácora" até 01/12). Os códigos de erro ficaram com o nome de antes.
     limite_de_relatorios: "Você já gerou os 4 relatórios deste mês. A contagem recomeça no dia 1º do mês que vem.",
-    sem_registros: "Não há registros da bitácora neste período. Escolha outro período ou registre alguns dias antes.",
-    bitacora_indisponivel: "A bitácora não está disponível nesta conta agora.",
+    sem_registros: "Não há registros do diário neste período. Escolha outro período ou registre alguns dias antes.",
+    bitacora_indisponivel: "O diário não está disponível nesta conta agora.",
     indisponivel: "O serviço está indisponível agora. Tente de novo daqui a pouco.",
     rede: "Não foi possível falar com o servidor. Confira a internet e tente de novo."
   };
@@ -618,9 +619,9 @@ var EndoAfetosV1 = (function () {
   }
 
   // Contador das perguntas escritas (27/11), o mesmo no painel e em Minha conta. A semana vai da sexta às 00h01 até a
-  // quinta. Nos planos pagos (uso.acumula), a cada dia entram mais uso.por_dia, e o que sobra passa para o dia
-  // seguinte; na quinta, a próxima liberação já é a renovação (proxima_liberacao_em igual a renova_em). No gratuito, o
-  // limite é o da semana. `restantes` (opcional) é o da última resposta da conversa; sem ele, vale o de `uso`.
+  // quinta. Desde 01/12, em todos os planos o limite é o da semana inteira, liberado desde o começo dela. O ramo de
+  // uso.acumula é do servidor de 27/11 a 01/12 (a cada dia entravam mais uso.por_dia), enquanto a página nova e o
+  // servidor novo não estão os dois no ar. `restantes` (opcional) é o da última resposta da conversa; sem ele, vale o de `uso`.
   function textoDoUso(uso, restantes) {
     var resto = typeof restantes === "number" ? restantes
       : uso && typeof uso.restantes === "number" ? uso.restantes
