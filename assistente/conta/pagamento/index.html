@@ -50,7 +50,6 @@
 .pix-codigo textarea { min-height: 96px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; word-break: break-all; }
 .pix-tempo { font-weight: 700; }
 .pix-qr { margin: .5rem 0 1rem; }
-.pix-qr summary { display: flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--rose-dark); cursor: pointer; }
 .pix-qr__imagem { display: block; width: 240px; max-width: 100%; height: auto; margin: .75rem 0 0; padding: 8px; border-radius: var(--radius-sm); background: #fff; }
 .passos-pix { margin: .25rem 0 1rem; padding-left: 1.4rem; }
 .passos-pix li { margin: 0 0 .35rem; }
@@ -167,7 +166,7 @@
     <button id="pagar" class="btn btn--grande" type="submit">Gerar o código Pix</button>
   </form>
 
-  <!-- Pix: o botão de copiar primeiro (no celular, o caminho é o copia e cola); o QR fica recolhido. -->
+  <!-- Pix: o botão de copiar primeiro (no celular, o caminho é o copia e cola); o QR vem depois, sempre à vista. -->
   <section id="passo-pix" class="passo" hidden aria-labelledby="titulo-pix">
     <h2 id="titulo-pix" tabindex="-1">Pague com Pix</h2>
     <div class="cartao">
@@ -182,10 +181,10 @@
       <div class="campo pix-codigo"><label for="pix-codigo">Código Pix copia e cola</label><textarea id="pix-codigo" rows="4" readonly></textarea></div>
       <p id="pix-tempo" class="pix-tempo" aria-hidden="true"></p>
       <p id="pix-aviso-tempo" class="so-leitor" role="status" aria-live="polite"></p>
-      <details id="pix-outro-aparelho" class="pix-qr">
-        <summary>Pagar de outro aparelho: mostrar o QR code</summary>
+      <div id="pix-outro-aparelho" class="pix-qr" hidden>
+        <p class="legenda">Ou leia o QR code com o app do banco, em outro aparelho</p>
         <img id="pix-qr" class="pix-qr__imagem" alt="QR code do Pix, para ler com o app do banco em outro aparelho" width="240" height="240" hidden>
-      </details>
+      </div>
       <p id="pix-status" class="status" role="status" aria-live="polite"></p>
       <p class="acoes">
         <button id="pix-novo" class="btn" type="button" hidden>Gerar outro QR</button>
@@ -253,7 +252,7 @@
 // Pagamento dentro da conta (02/12/2026, pedido do Carlos: "nunca saindo do site"; DESENHO-PAGAMENTO-NO-SITE.md,
 // seções 9 e 10, que é o contrato das rotas, com os acréscimos de 10.5). A pessoa escolhe o plano, a cobrança e o meio,
 // vê o valor de cada meio e paga aqui mesmo:
-// - Pix: o código copia e cola (com o botão de copiar primeiro) e o QR recolhido, com a página esperando a confirmação;
+// - Pix: o código copia e cola (com o botão de copiar primeiro) e o QR sempre à vista, com a página esperando a confirmação;
 // - cartão de crédito: o Card Payment Brick do Mercado Pago, com os campos do cartão em iframes dele. O SDK só carrega
 //   quando a pessoa escolhe o cartão, depois de os dados da nota saírem da tela, e nada leva ao app do Mercado Pago.
 // Quem fixa o valor, as parcelas e o meio é o servidor: a página nunca manda valor. O resultado (pago, revisão,
@@ -743,7 +742,7 @@
     return atual.valor_centavos !== null ? linha + ": " + C.dinheiro(atual.valor_centavos) : linha;
   }
 
-  // ----- Pix: copiar, o QR recolhido, o tempo que falta e outro código quando vence
+  // ----- Pix: copiar, o QR, o tempo que falta e outro código quando vence
 
   var contagem = null;
   var fimDoPix = null;
@@ -802,7 +801,6 @@
     pixCopiar.disabled = true;
     pixQr.removeAttribute("src");
     pixQr.hidden = true;
-    pixOutroAparelho.removeAttribute("open");
     pixOutroAparelho.hidden = true;
     pixTempo.textContent = "";
   }
@@ -853,7 +851,7 @@
     if (passos.pix.hidden) mostrarPasso("pix");
     if (!pixVencidoNoServidor) {
       pixVencidoNoServidor = true;
-      var focoNoCodigo = focoEm([pixCopiar, pixCodigo, pixQr, pixOutroAparelho]);
+      var focoNoCodigo = focoEm([pixCopiar, pixCodigo]);
       el("pix-resumo").textContent = resumo();
       semCodigo();
       // O contador fica vazio: o status já diz que o código venceu.
