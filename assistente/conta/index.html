@@ -8,6 +8,18 @@
 <title>Minha conta | Maria FlorIA | EndoAfetos</title>
 <!-- ==== TITULO:FIM ==== -->
 <link rel="stylesheet" href="../comum/estilo.css?v=9fe003ef59">
+<style>
+/* Meus pagamentos (02/12/2026, DESENHO-PAGAMENTO-NO-SITE.md, seção 10.7): a lista compacta, o "Renovar" discreto e o
+   cancelamento recolhido. Espaço por margem, alvos de 44 px e nada que não quebre em 320 px. */
+.pagamentos { margin: 0; padding: 0; list-style: none; }
+.pagamento { padding: .75rem 0; border-top: 1px solid var(--line); }
+.pagamento p { margin: 0 0 .25rem; }
+.pagamento__plano { font-weight: 700; }
+.pagamento__detalhe { font-size: .95rem; }
+.cancelar summary { min-height: 44px; padding: .55rem 0; font-size: .95rem; color: var(--rose-dark); cursor: pointer; }
+.cancelar .cancelar__texto { margin: 0 0 .75rem; }
+.discreta { display: inline-flex; align-items: center; min-height: 44px; font-size: .95rem; }
+</style>
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
@@ -62,13 +74,11 @@
   </form>
 
   <section id="painel" hidden aria-labelledby="titulo">
-    <div class="cartao">
+    <div class="cartao" id="bloco-plano">
       <h2 id="nome-do-plano"></h2>
       <dl class="dados">
         <dt id="rotulo-valida">Válida até</dt><dd id="valida-ate"></dd>
         <dt id="rotulo-uso">Perguntas escritas hoje</dt><dd id="uso-hoje"></dd>
-        <dt id="rotulo-protocolo">Protocolo</dt><dd id="protocolo"></dd>
-        <dt id="rotulo-pagamento" hidden>Último pagamento</dt><dd id="pagamento" hidden></dd>
       </dl>
       <a class="btn" href="./conversa/">Conversar com a assistente</a>
     </div>
@@ -85,10 +95,15 @@
       <p id="texto-relatorio">Até 4 relatórios por mês, um por semana, montados com o que você registrar no diário.</p>
       <a id="ir-relatorio" class="btn btn--contorno" href="./conversa/#relatorio" hidden>Abrir os relatórios</a>
     </div>
-    <div class="cartao" id="bloco-pagamento">
-      <h2>Pagamento e reembolso</h2>
-      <p id="arrependimento"></p>
-      <a id="ir-pagamento" class="btn btn--contorno" href="../pagamento/">Renovar ou pedir reembolso</a>
+    <div class="cartao" id="bloco-pagamentos" hidden>
+      <h2 id="titulo-pagamentos" tabindex="-1">Meus pagamentos</h2>
+      <p id="pagamentos-status" class="dica" role="status" aria-live="polite"></p>
+      <div id="pagamentos-falha" hidden>
+        <button id="pagamentos-tentar" class="btn btn--contorno" type="button">Tentar de novo</button>
+        <p id="pagamentos-contato" class="dica"></p>
+      </div>
+      <ul id="pagamentos-lista" class="pagamentos" aria-labelledby="titulo-pagamentos"></ul>
+      <a id="renovar" class="discreta" href="./pagamento/" hidden>Renovar</a>
     </div>
     <div class="cartao" id="bloco-equipe" hidden>
       <h2>Painel da equipe</h2>
@@ -115,7 +130,7 @@
   <!-- ==== CANAIS:FIM ==== -->
 </main>
 <p class="rodape">EndoAfetos, Salvador, Bahia</p>
-<script src="../comum/conta.js?v=75818ec6d7"></script>
+<script src="../comum/conta.js?v=e5a2704057"></script>
 <script>
 (function () {
   "use strict";
@@ -141,7 +156,241 @@
     fora_do_plano: "No plano Completo, até 4 relatórios por mês, um por semana, montados com o diário."
   };
 
-  function preencherPainel(conta) {
+  // ----- Meus pagamentos (02/12, pedido do Carlos depois do primeiro teste real; DESENHO-PAGAMENTO-NO-SITE.md, 10.7)
+
+  var blocoDosPagamentos = document.getElementById("bloco-pagamentos");
+  var listaDosPagamentos = document.getElementById("pagamentos-lista");
+  var statusDosPagamentos = document.getElementById("pagamentos-status");
+  var falhaDosPagamentos = document.getElementById("pagamentos-falha");
+  var MEIOS_DO_PAGAMENTO = { pix: "Pix", cartao_credito: "Cartão de crédito", cartao_debito: "Cartão de débito", saldo: "Saldo do Mercado Pago", outro: "Outro meio" };
+  var PERIODOS_DO_PAGAMENTO = { mensal: "mensal (30 dias)", anual: "anual (12 meses)" };
+  var SITUACOES_DO_PAGAMENTO = { pago: "Pago", reembolsado: "Reembolsado", reembolso_em_andamento: "Reembolso em andamento", em_conferencia: "Em conferência" };
+  // O reembolso fala com o Mercado Pago antes de responder: espera mais que os outros pedidos (15 s).
+  var PRAZO_DO_REEMBOLSO_MS = 40000;
+  var DA_EQUIPE = " com a equipe pelo e-mail endoafetos@endoafetos.com.br.";
+  var EQUIPE = "Fale" + DA_EQUIPE;
+  // Com a lista fora do ar (também no servidor de antes, sem a rota), o caminho do reembolso é a equipe.
+  var PARA_PEDIR_O_REEMBOLSO = "Para pedir o reembolso, fale" + DA_EQUIPE;
+  var DEMORA_DO_REEMBOLSO = "Se demorar mais de 1 dia, fale" + DA_EQUIPE;
+  // Sem resposta, o pedido pode ter saído: a pessoa confere a situação antes de pedir de novo.
+  var SEM_RESPOSTA_DO_REEMBOLSO = "Não tivemos a resposta do servidor. Recarregue esta página e confira a situação do pagamento antes de pedir de novo.";
+  // As frases daqui no lugar das comuns (comum/conta.js), que nestes códigos falam do protocolo e da inscrição.
+  var ERROS_DO_REEMBOLSO = {
+    nao_encontrado: "Não encontramos este pagamento na sua conta. " + EQUIPE,
+    reembolso_indisponivel: "Este pagamento não pode ser devolvido por aqui. " + EQUIPE,
+    pagamento_desligado: "O pedido de reembolso não está disponível agora. " + EQUIPE,
+    rede: SEM_RESPOSTA_DO_REEMBOLSO,
+    indisponivel: SEM_RESPOSTA_DO_REEMBOLSO,
+    // Só com as contas fechadas, em que não há como entrar de novo (nas outras, a página volta ao Entrar).
+    token_invalido: "Seu acesso terminou. " + PARA_PEDIR_O_REEMBOLSO
+  };
+  // Muda a cada abertura e a cada saída: a resposta de uma abertura de antes (ou da conta de outra pessoa) não entra.
+  var aberturaDosPagamentos = 0;
+  // O "Tentar de novo" da lista: o carregamento da abertura de agora.
+  var carregarDeNovo = null;
+  // As contas estão fechadas no servidor, e só o bloco Meus pagamentos está à vista (mostrarSoPagamentos).
+  var contasFechadas = false;
+
+  function texto(valor) { return typeof valor === "string" ? valor : ""; }
+  function doMapa(mapa, chave) { return typeof chave === "string" && Object.prototype.hasOwnProperty.call(mapa, chave) ? mapa[chave] : ""; }
+  // Plano pago da própria pessoa: nem o gratuito, nem a conta de administração, nem o acesso dado pela instituição.
+  function planoProprio(conta) { return conta.tipo !== "gratuito" && conta.tipo !== "admin" && !conta.institucional; }
+  function limparPagamentos() {
+    aberturaDosPagamentos += 1;
+    carregarDeNovo = null;
+    blocoDosPagamentos.hidden = true;
+    falhaDosPagamentos.hidden = true;
+    statusDosPagamentos.textContent = "";
+    while (listaDosPagamentos.firstChild) listaDosPagamentos.removeChild(listaDosPagamentos.firstChild);
+  }
+
+  // A lista aparece com o plano próprio, ou quando há algum pagamento (o de quem pediu o reembolso e voltou ao gratuito).
+  // Uma falha aqui (também o servidor de antes, sem a rota) fica só no bloco, com o "Tentar de novo" e o contato da equipe;
+  // sem plano próprio, ele segue escondido. Com as contas fechadas, `conta` é null, e o bloco fica sempre à vista.
+  function carregarPagamentos(conta, token) {
+    limparPagamentos();
+    var abertura = aberturaDosPagamentos;
+    var proprio = conta === null || planoProprio(conta);
+    // Um pagamento registrado pela equipe, fora do site, não está na lista.
+    var vazia = conta !== null && conta.pagamento ? "Nenhum pagamento feito pelo site nesta conta." : "Nenhum pagamento nesta conta.";
+    blocoDosPagamentos.hidden = !proprio;
+    statusDosPagamentos.textContent = "Carregando os seus pagamentos.";
+    carregarDeNovo = function () { carregarPagamentos(conta, token); };
+    C.pedir("GET", "/api/conta/pagamentos", undefined, token).then(function (resposta) {
+      if (abertura !== aberturaDosPagamentos) return;
+      // O acesso venceu com a página aberta: volta ao Entrar; com as contas fechadas, não há onde entrar, e a frase leva à equipe.
+      if (!resposta.ok && resposta.json.erro === "token_invalido") {
+        if (conta !== null) return acessoTerminou();
+        statusDosPagamentos.textContent = ERROS_DO_REEMBOLSO.token_invalido;
+        return;
+      }
+      var pagamentos = resposta.ok && Array.isArray(resposta.json.pagamentos) ? resposta.json.pagamentos : null;
+      if (pagamentos === null) {
+        statusDosPagamentos.textContent = "Não foi possível carregar seus pagamentos agora.";
+        document.getElementById("pagamentos-contato").textContent = PARA_PEDIR_O_REEMBOLSO;
+        falhaDosPagamentos.hidden = false;
+        return;
+      }
+      pagamentos = pagamentos.filter(function (pagamento) { return Boolean(pagamento) && typeof pagamento === "object"; });
+      statusDosPagamentos.textContent = pagamentos.length === 0 ? vazia : "";
+      pagamentos.forEach(function (pagamento) { listaDosPagamentos.appendChild(itemDoPagamento(pagamento, token)); });
+      blocoDosPagamentos.hidden = !proprio && pagamentos.length === 0;
+    });
+  }
+  // O botão some enquanto a lista carrega: o foco vai para o título do bloco.
+  document.getElementById("pagamentos-tentar").addEventListener("click", function () {
+    if (carregarDeNovo === null) return;
+    carregarDeNovo();
+    document.getElementById("titulo-pagamentos").focus();
+  });
+
+  function itemDoPagamento(pagamento, token) {
+    var item = C.no("li", "pagamento");
+    var plano = texto(pagamento.nome_do_plano);
+    var periodo = doMapa(PERIODOS_DO_PAGAMENTO, pagamento.periodo);
+    var valor = C.dinheiro(pagamento.valor_centavos);
+    item.appendChild(C.no("p", "pagamento__plano", [plano ? "Plano " + plano : "Pagamento", periodo, valor].filter(Boolean).join(", ")));
+    var pedido = texto(pagamento.pedido);
+    var meio = doMapa(MEIOS_DO_PAGAMENTO, pagamento.meio) || MEIOS_DO_PAGAMENTO.outro;
+    item.appendChild(C.no("p", "pagamento__detalhe", [C.data(pagamento.data), meio, pedido ? "Pedido " + pedido : ""].filter(Boolean).join(", ")));
+    var situacao = C.no("p", "pagamento__detalhe");
+    var nota = textoDaNota(pagamento.nota);
+    // O reembolso em andamento traz uma linha fixa com o contato, para quando demorar. A nota fica fora depois de um
+    // pedido aceito aqui: ela é a de antes do pedido, e a situação de agora é o reembolso.
+    var dizerSituacao = function (situacaoDeAgora, comNota) {
+      var nome = doMapa(SITUACOES_DO_PAGAMENTO, situacaoDeAgora) || SITUACOES_DO_PAGAMENTO.em_conferencia;
+      situacao.textContent = comNota && nota ? nome + ". " + nota : nome;
+      if (situacaoDeAgora === "reembolso_em_andamento") item.appendChild(C.no("p", "pagamento__detalhe", DEMORA_DO_REEMBOLSO));
+    };
+    item.appendChild(situacao);
+    dizerSituacao(pagamento.situacao, true);
+    if (texto(pagamento.reembolso_ate) !== "" && C.data(pagamento.reembolso_ate) !== "" && texto(pagamento.id) !== "") {
+      item.appendChild(cancelamentoDe(pagamento, item, dizerSituacao, token));
+    }
+    return item;
+  }
+  function textoDaNota(nota) {
+    if (!nota || typeof nota !== "object") return "";
+    var numero = typeof nota.numero === "number" ? String(nota.numero) : texto(nota.numero);
+    if (nota.estado === "emitida") return numero ? "Nota fiscal nº " + numero : "Nota fiscal emitida";
+    return nota.estado === "em_preparacao" ? "Nota fiscal em preparação" : "";
+  }
+
+  function botao(classe, nome) {
+    var no = C.no("button", classe, nome);
+    no.setAttribute("type", "button");
+    return no;
+  }
+  // O cancelamento, recolhido: a explicação, o "Pedir reembolso" e a confirmação na própria página.
+  function cancelamentoDe(pagamento, item, dizerSituacao, token) {
+    var abertura = aberturaDosPagamentos;
+    var valor = C.dinheiro(pagamento.valor_centavos);
+    var pedido = texto(pagamento.pedido);
+    var caixa = C.no("details", "cancelar");
+    caixa.appendChild(C.no("summary", "", "Preciso cancelar"));
+    caixa.appendChild(C.no("p", "cancelar__texto", "Você pode desistir até " + C.data(pagamento.reembolso_ate) + ", com ou sem uso da assistente. O valor volta pelo mesmo meio do pagamento, no prazo do Mercado Pago, e os dias de acesso desse pagamento são retirados."));
+    var pedir = botao("btn btn--contorno", "Pedir reembolso");
+    var confirmacao = C.no("div");
+    confirmacao.hidden = true;
+    var pergunta = C.no("p", "cancelar__texto", "Confirma o pedido de reembolso" + (valor ? " de " + valor : "") + (pedido ? " (pedido " + pedido + ")" : "") + "?");
+    pergunta.setAttribute("tabindex", "-1");
+    var sim = botao("btn", "Sim, pedir o reembolso");
+    var nao = botao("btn btn--contorno", "Não, voltar");
+    var desafio = C.no("div");
+    var status = C.no("p", "status");
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    [pergunta, sim, nao].forEach(function (no) { confirmacao.appendChild(no); });
+    [pedir, confirmacao, desafio, status].forEach(function (no) { caixa.appendChild(no); });
+    var enviando = false;
+    var travar = function (travado) {
+      enviando = travado;
+      sim.disabled = travado;
+      nao.disabled = travado;
+    };
+    pedir.addEventListener("click", function () {
+      pedir.hidden = true;
+      confirmacao.hidden = false;
+      pergunta.focus();
+    });
+    nao.addEventListener("click", function () {
+      if (enviando) return;
+      confirmacao.hidden = true;
+      pedir.hidden = false;
+      C.anunciar(status, "", "");
+      pedir.focus();
+    });
+    sim.addEventListener("click", function () {
+      if (enviando) return;
+      travar(true);
+      C.anunciar(status, "Enviando o pedido. Se a verificação de segurança logo acima pedir, toque nela.", "");
+      C.fichaDoTurnstile(desafio, status).then(function (ficha) {
+        // Saiu, ou entrou outra conta, enquanto a verificação corria: o pedido não vai.
+        if (abertura !== aberturaDosPagamentos) return null;
+        return C.pedir("POST", "/api/conta/reembolso", { pagamento: pagamento.id, turnstile: ficha }, token, PRAZO_DO_REEMBOLSO_MS);
+      }, function () { return { ok: false, json: { erro: "turnstile_invalido" } }; }).then(function (resposta) {
+        travar(false);
+        if (abertura !== aberturaDosPagamentos) return;
+        if (!resposta.ok) {
+          if (resposta.json.erro === "token_invalido" && !contasFechadas) return acessoTerminou();
+          return C.anunciar(status, fraseDoErro(resposta), "");
+        }
+        // O pedido foi aceito: o detalhe dá lugar ao estado, e a situação da linha muda junto (só ela, sem a nota).
+        var feito = resposta.json.estado === "feito";
+        dizerSituacao(feito ? "reembolsado" : "reembolso_em_andamento", false);
+        var aviso = C.no("p", "aviso aviso--" + (feito ? "ok" : "breve"), fraseDoReembolso(resposta.json.estado, C.dinheiro(resposta.json.valor_centavos) || valor));
+        aviso.setAttribute("role", "status");
+        aviso.setAttribute("tabindex", "-1");
+        item.removeChild(caixa);
+        item.appendChild(aviso);
+        aviso.focus();
+        // O plano pode ter mudado: o alto da página se atualiza, sem mexer no foco nem na lista. Com as contas fechadas, o
+        // alto não está à vista, e o servidor não responde a conta.
+        if (contasFechadas) return;
+        C.pedir("GET", "/api/conta", undefined, token).then(function (atual) {
+          if (atual.ok && abertura === aberturaDosPagamentos) escreverConta(atual.json);
+        });
+      });
+    });
+    return caixa;
+  }
+  function fraseDoReembolso(estado, valor) {
+    if (estado === "feito") return "Reembolso feito. O valor" + (valor ? " (" + valor + ")" : "") + " volta pelo mesmo meio do pagamento, no prazo do Mercado Pago.";
+    if (estado === "processando") return "Pedido recebido. O reembolso está em andamento e pode levar algumas horas; acompanhe aqui.";
+    if (estado === "manual" || estado === "em_analise") return "Pedido recebido. A equipe vai concluir e avisa por e-mail.";
+    return "Pedido recebido. Acompanhe aqui.";
+  }
+  // A frase daqui; sem ela, uma falha do servidor (500 ou mais) ou a falta de resposta pode ter deixado o pedido sair.
+  function fraseDoErro(resposta) {
+    var erro = resposta.json.erro || "indisponivel";
+    var daqui = doMapa(ERROS_DO_REEMBOLSO, erro);
+    if (daqui) return daqui;
+    return resposta.status === 0 || resposta.status >= 500 ? SEM_RESPOSTA_DO_REEMBOLSO : C.frase(erro);
+  }
+  function acessoTerminou() {
+    limparPagamentos();
+    C.esquecerToken();
+    mostrar(formEntrar);
+    C.anunciar(document.getElementById("en-status"), C.frase("token_invalido"), "");
+  }
+
+  function preencherPainel(conta, token) {
+    escreverConta(conta);
+    carregarPagamentos(conta, token);
+    mostrar(painel);
+  }
+  // As contas fechadas no servidor, com o reembolso ligado e a entrada nesta aba: só o bloco dos pagamentos, para o
+  // caminho do reembolso não sumir (as rotas dele não dependem das contas abertas).
+  function mostrarSoPagamentos(token) {
+    contasFechadas = true;
+    // Quem já tem conta e pagou não lê "as contas abrem em breve".
+    document.getElementById("em-breve").textContent = "O acesso às contas está fechado agora.";
+    ["bloco-plano", "bloco-planos", "bloco-bitacora", "bloco-equipe", "renovar"].forEach(function (id) { document.getElementById(id).hidden = true; });
+    carregarPagamentos(null, token);
+    mostrar(painel);
+  }
+
+  function escreverConta(conta) {
     // 24/11: a conta de admin tem todos os recursos de assinatura; a conta sem assinatura ativa fica no gratuito, com
     // 3 perguntas por semana que renovam na sexta-feira.
     var gratuito = conta.tipo === "gratuito";
@@ -161,12 +410,13 @@
     // pagos as perguntas da semana ficam todas liberadas desde o começo dela.
     document.getElementById("rotulo-uso").textContent = uso.janela === "dia" ? "Perguntas escritas hoje" : "Perguntas escritas nesta semana";
     document.getElementById("uso-hoje").textContent = C.textoDoUso(uso);
-    document.getElementById("protocolo").textContent = conta.protocolo || "";
-    document.getElementById("rotulo-protocolo").hidden = !conta.protocolo;
-    document.getElementById("protocolo").hidden = !conta.protocolo;
     document.getElementById("bloco-planos").hidden = !gratuito;
     document.getElementById("bloco-bitacora").hidden = gratuito;
-    document.getElementById("bloco-pagamento").hidden = gratuito || admin;
+    // Renovar: só com o plano próprio valendo, no pagamento de dentro da conta, com o plano de agora.
+    var renovar = document.getElementById("renovar");
+    var renovavel = planoProprio(conta) && (conta.plano === "essencial" || conta.plano === "completo");
+    renovar.hidden = !renovavel;
+    renovar.href = renovavel ? "./pagamento/?plano=" + conta.plano : "./pagamento/";
     // 27/11 (Carlos): o acesso ao painel da equipe saiu da página pública e aparece só aqui, nas contas de
     // administração. Quem diz que a conta é de admin é o servidor (/api/conta); o endereço sai de CONFIG.api.
     document.getElementById("bloco-equipe").hidden = !admin;
@@ -184,19 +434,6 @@
     document.getElementById("selo-relatorio").hidden = relatorio !== "em_breve";
     document.getElementById("texto-relatorio").textContent = TEXTOS_DO_RELATORIO[relatorio];
     document.getElementById("ir-relatorio").hidden = relatorio !== "disponivel";
-    var pagamento = conta.pagamento;
-    if (pagamento && typeof pagamento.valor_centavos === "number") {
-      document.getElementById("rotulo-pagamento").hidden = false;
-      var dd = document.getElementById("pagamento");
-      dd.textContent = C.dinheiro(pagamento.valor_centavos) + " em " + C.data(pagamento.pago_em);
-      dd.hidden = false;
-      document.getElementById("arrependimento").textContent = pagamento.arrependimento_ate
-        ? "Arrependimento: até " + C.data(pagamento.arrependimento_ate) + ", com ou sem uso da assistente, o reembolso pode ser pedido na página de pagamento. Depois dessa data, não há reembolso."
-        : "";
-    }
-    if (conta.institucional) document.getElementById("bloco-pagamento").hidden = true;
-    document.getElementById("ir-pagamento").href = "../pagamento/?protocolo=" + encodeURIComponent(conta.protocolo || "");
-    mostrar(painel);
   }
 
   var carregando = document.getElementById("carregando");
@@ -215,7 +452,7 @@
   function abrirConta(token, acabouDeEntrar) {
     return C.pedir("GET", "/api/conta", undefined, token).then(function (resposta) {
       if (resposta.ok && acabouDeEntrar === true && resposta.json.primeiro_acesso === true) return window.location.assign("./conversa/");
-      if (resposta.ok) return preencherPainel(resposta.json);
+      if (resposta.ok) return preencherPainel(resposta.json, token);
       if (resposta.json.erro === "rede") return mostrarSemResposta("rede");
       C.esquecerToken();
       mostrar(formEntrar);
@@ -230,11 +467,12 @@
     C.consultarSaude().then(function (resultado) {
       carregando.hidden = true;
       if (resultado.erro === "rede" || resultado.erro === "indisponivel") return mostrarSemResposta(resultado.erro);
+      var token = C.tokenGuardado();
       if (!resultado.saude || resultado.saude.inscricao !== true) {
         document.getElementById("em-breve").hidden = false;
+        if (token && resultado.saude && resultado.saude.reembolso === true) mostrarSoPagamentos(token);
         return;
       }
-      var token = C.tokenGuardado();
       if (token) return abrirConta(token);
       // "Pedir um link novo", na página da senha, traz a pessoa direto ao pedido do link (?recuperar=1).
       mostrar(C.parametro("recuperar") === "1" ? formRecuperar : formEntrar);
@@ -340,8 +578,10 @@
   });
 
   document.getElementById("sair").addEventListener("click", function () {
+    limparPagamentos();
     C.esquecerToken();
-    mostrar(formEntrar);
+    // Com as contas fechadas, não há Entrar: fica o "em breve".
+    mostrar(contasFechadas ? null : formEntrar);
   });
 })();
 </script>

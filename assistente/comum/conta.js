@@ -595,7 +595,8 @@ var EndoAfetosV1 = (function () {
         try { json = JSON.parse(texto); } catch (e) { json = null; }
         return { ok: resposta.ok && Boolean(json) && json.ok === true, status: resposta.status, json: json || {} };
       });
-    }, function () {
+    }).then(null, function () {
+      // Sem resposta, ou com o cabeçalho e sem o corpo (a conexão caiu ou o prazo venceu no meio).
       return { ok: false, status: 0, json: { erro: "rede" } };
     }).then(function (resultado) {
       if (relogio) clearTimeout(relogio);
