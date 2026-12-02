@@ -50,7 +50,18 @@
 .pix-codigo textarea { min-height: 96px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; word-break: break-all; }
 .pix-tempo { font-weight: 700; }
 .pix-qr { margin: .5rem 0 1rem; }
-.pix-qr__imagem { display: block; width: 240px; max-width: 100%; height: auto; margin: .75rem 0 0; padding: 8px; border-radius: var(--radius-sm); background: #fff; }
+.pix-qr__quadro { position: relative; max-width: 240px; margin: .75rem 0 0; }
+.pix-qr__imagem { display: block; width: 100%; height: auto; padding: 8px; border-radius: var(--radius-sm); background: #fff; }
+.pix-qr__obrigada { margin: .6rem 0 0; font-family: var(--serif); font-size: 1.1rem; font-weight: 600; line-height: 1.3; color: var(--rose-dark); }
+/* A borboleta da marca (02/12): pousada na borda de cima do quadro, sem entrar na margem branca que a câmera do banco usa
+   para achar o QR. A legenda fica ao lado dela. Parada: nesta página, só a cena da barra se mexe. */
+.pix-qr__borboleta { position: absolute; top: -50px; right: 4px; width: 56px; height: 56px; transform: rotate(8deg); pointer-events: none; }
+html[data-cara="v1"] .pix-qr { max-width: 240px; }
+html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
+/* Letra aumentada em tela estreita: a legenda volta à largura toda e o vão da borboleta fica embaixo dela. */
+@media (max-width: 17.4em) {
+  html[data-cara="v1"] .pix-qr .legenda { min-height: 0; margin-right: 0; margin-bottom: 52px; }
+}
 .passos-pix { margin: .25rem 0 1rem; padding-left: 1.4rem; }
 .passos-pix li { margin: 0 0 .35rem; }
 
@@ -183,7 +194,13 @@
       <p id="pix-aviso-tempo" class="so-leitor" role="status" aria-live="polite"></p>
       <div id="pix-outro-aparelho" class="pix-qr" hidden>
         <p class="legenda">Ou leia o QR code com o app do banco, em outro aparelho</p>
-        <img id="pix-qr" class="pix-qr__imagem" alt="QR code do Pix, para ler com o app do banco em outro aparelho" width="240" height="240" hidden>
+        <!-- A borboleta da marca pousa no canto do quadro, fora do QR, e o agradecimento vem embaixo (02/12, pedido do
+             Carlos: "um detalhe fofo... que remete gratidão pela sua escolha"). É enfeite: sem prazo, sem pressa. -->
+        <div class="pix-qr__quadro">
+          <span class="pix-qr__borboleta v1-so" aria-hidden="true"><svg class="v1-bf" viewBox="0 0 120 120" width="52" height="52" data-postura="acolhimento" focusable="false" aria-hidden="true"><g class="v1-asa v1-asa--esq"><g transform="matrix(-1 0 0 1 120 0)"><path class="v1-asa-inf" d="M63 60C80 59 99 64 102 79C105 94 91 104 79 98C69 93 64 79 63 60Z"/><path class="v1-asa-inf-luz" d="M69 66C82 66 94 70 96 80C97 88 89 93 82 90C75 87 71 78 69 66Z"/><circle class="v1-pinta" cx="88" cy="84" r="3.4"/><path class="v1-asa-sup" d="M63 54C63 36 72 15 91 11C107 8 115 22 109 38C103 52 86 58 63 56Z"/><path class="v1-asa-sup-luz" d="M70 49C72 35 80 21 93 18C103 16 107 26 103 35C99 44 87 49 70 49Z"/><path class="v1-veio" d="M82 21C92 17 99 26 92 32C85 37 88 44 99 42"/></g></g><g class="v1-asa v1-asa--dir"><path class="v1-asa-inf" d="M63 60C80 59 99 64 102 79C105 94 91 104 79 98C69 93 64 79 63 60Z"/><path class="v1-asa-inf-luz" d="M69 66C82 66 94 70 96 80C97 88 89 93 82 90C75 87 71 78 69 66Z"/><circle class="v1-pinta" cx="88" cy="84" r="3.4"/><path class="v1-asa-sup" d="M63 54C63 36 72 15 91 11C107 8 115 22 109 38C103 52 86 58 63 56Z"/><path class="v1-asa-sup-luz" d="M70 49C72 35 80 21 93 18C103 16 107 26 103 35C99 44 87 49 70 49Z"/><path class="v1-veio" d="M82 21C92 17 99 26 92 32C85 37 88 44 99 42"/></g><g class="v1-corpo"><path class="v1-antena" d="M58 31C56 22 53 13 48 8M62 31C64 22 67 13 72 8"/><circle class="v1-antena-ponta" cx="47.6" cy="7.6" r="2.1"/><circle class="v1-antena-ponta" cx="72.4" cy="7.6" r="2.1"/><path class="v1-tronco" d="M60 45C63 52 63 75 60 88C57 75 57 52 60 45Z"/><circle class="v1-cabeca" cx="60" cy="38" r="7.6"/><g class="v1-olhos"><g class="v1-olhos-ponto"><circle cx="56.9" cy="38.6" r="1.35"/><circle cx="63.1" cy="38.6" r="1.35"/></g><g class="v1-olhos-arco"><path d="M55.1 39.5Q56.9 37 58.7 39.5"/><path d="M61.3 39.5Q63.1 37 64.9 39.5"/></g></g></g></svg></span>
+          <img id="pix-qr" class="pix-qr__imagem" alt="QR code do Pix, para ler com o app do banco em outro aparelho" width="240" height="240" hidden>
+        </div>
+        <p class="pix-qr__obrigada">Obrigada por escolher caminhar com a gente.</p>
       </div>
       <p id="pix-status" class="status" role="status" aria-live="polite"></p>
       <p class="acoes">
