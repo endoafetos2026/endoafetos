@@ -150,7 +150,7 @@ button.dia { cursor: pointer; }
     </div>
     <h1 id="titulo-conversa" tabindex="-1">Conversa</h1>
     <p class="dica">A assistente informa e acolhe com conteúdo revisado pela equipe. Ela não faz diagnóstico, não interpreta exames e não indica remédios. Esta conversa não fica guardada: ao sair, ela some desta tela.</p>
-    <p id="aviso-escolha" class="aviso aviso--breve" hidden><span id="aviso-escolha-texto"></span> <a id="escolha-pagamento" href="../../pagamento/">Ir ao pagamento</a><span aria-hidden="true"> · </span><a href="#plano">Trocar de plano</a></p>
+    <p id="aviso-escolha" class="aviso aviso--breve" hidden><span id="aviso-escolha-texto"></span> <a id="escolha-pagamento" href="../pagamento/">Ir ao pagamento</a><span aria-hidden="true"> · </span><a href="#plano">Trocar de plano</a></p>
     <div id="registro" class="registro" role="log" aria-live="polite" aria-relevant="additions" aria-label="Mensagens da conversa"></div>
     <form id="escrita" class="escrita cartao" novalidate hidden>
       <label class="legenda" for="campo">Escreva sua pergunta</label>
@@ -432,6 +432,8 @@ button.dia { cursor: pointer; }
     <p id="plano-intro"></p>
     <p id="plano-uso" class="dica" hidden></p>
     <p id="plano-aviso" class="aviso aviso--breve" hidden></p>
+    <!-- Renovar o plano pago que vale (02/12/2026): a página do pagamento dentro da conta, com o mesmo plano. -->
+    <p id="plano-renovar" hidden><span id="plano-validade"></span> <a id="plano-renovar-ligacao" class="btn btn--contorno" href="../pagamento/">Renovar</a></p>
     <div class="grade">
       <section id="cartao-gratuito" class="cartao" aria-labelledby="plano-nome-gratuito">
         <h2 id="plano-nome-gratuito">Gratuito</h2>
@@ -487,7 +489,7 @@ button.dia { cursor: pointer; }
   </nav>
   <!-- ==== CANAIS:FIM ==== -->
 </main>
-<script src="../../comum/conta.js?v=597c3da87b"></script>
+<script src="../../comum/conta.js?v=75818ec6d7"></script>
 <script>
 /* ==== AUTOR:INICIO ==== */
 // Autor das falas da assistente. Gerado a partir da identidade: nao edite o que esta entre os marcadores.
@@ -850,7 +852,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     var agora = planoEmVigor();
     var noPlano = agora && agora !== "gratuito" ? "no plano " + nomeDoPlano(agora) : "no plano gratuito";
     texto.textContent = "Você escolheu o plano " + nomeDoPlano(escolha) + ". O pagamento on-line abre em breve; enquanto isso, você conversa " + noPlano + ".";
-    document.getElementById("escolha-pagamento").setAttribute("href", "../../pagamento/?plano=" + encodeURIComponent(escolha));
+    document.getElementById("escolha-pagamento").setAttribute("href", "../pagamento/?plano=" + encodeURIComponent(escolha));
     aviso.hidden = false;
     // Com o pagamento já aberto, o aviso diz o que falta, sem o "em breve".
     C.saude().then(function (saude) {
@@ -949,6 +951,12 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     linhaDoUso.hidden = primeiro || !uso;
     aviso.textContent = escolha ? "Você escolheu o plano " + nomeDoPlano(escolha) + ". Ele passa a valer quando o pagamento for aprovado." : "";
     aviso.hidden = !escolha;
+    // 02/12: com um plano pago valendo (da própria pessoa, não da instituição), a validade e o "Renovar", que leva ao
+    // pagamento dentro da conta com o mesmo plano.
+    var podeRenovar = !primeiro && Boolean(conta) && conta.tipo === "assinatura" && !conta.institucional && (agora === "essencial" || agora === "completo");
+    document.getElementById("plano-renovar").hidden = !podeRenovar;
+    document.getElementById("plano-validade").textContent = podeRenovar && conta.valida_ate ? "Válido até " + C.data(conta.valida_ate) + "." : "";
+    document.getElementById("plano-renovar-ligacao").setAttribute("href", podeRenovar ? "../pagamento/?plano=" + encodeURIComponent(agora) : "../pagamento/");
     PLANOS.forEach(function (plano) {
       var vale = !primeiro && plano === agora;
       cartoesDePlano[plano].className = "cartao" + (vale ? " cartao--destaque" : "");
@@ -989,7 +997,8 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
       atualizarAvisoDaEscolha();
       if (proximo === "pagamento") {
         C.anunciar(planoStatus, "Abrindo a página do pagamento.", "");
-        window.location.assign("../../pagamento/?plano=" + encodeURIComponent(plano));
+        // 02/12: o pagamento dentro da conta (conta/pagamento/), com Pix e cartão sem sair do site.
+        window.location.assign("../pagamento/?plano=" + encodeURIComponent(plano));
         return;
       }
       C.anunciar(planoStatus, "", "");

@@ -1,0 +1,1466 @@
+<!doctype html>
+<html lang="pt-BR" data-cara="v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin">
+<!-- Sem CSP por meta nesta fase (02/12/2026): a lista de domínios que o Card Payment Brick e a confirmação do banco
+     (3DS) usam não está confirmada, e uma lista incompleta quebraria o cartão. Entra depois do primeiro teste no
+     ensaio (DESENHO-PAGAMENTO-NO-SITE.md, seções 5 e 9.1, item 9). -->
+<!-- ==== TITULO:INICIO ==== -->
+<title>Pagamento | Maria FlorIA | EndoAfetos</title>
+<!-- ==== TITULO:FIM ==== -->
+<link rel="stylesheet" href="../../comum/estilo.css?v=9fe003ef59">
+<style>
+/* Pagamento dentro da conta (02/12/2026, DESENHO-PAGAMENTO-NO-SITE.md, seções 9 e 10). Os tokens e as classes comuns
+   são os de comum/estilo.css (a cara v1, na luz baixa por padrão). Regras das páginas da conta: espaço por margem (sem
+   gap), nunca position fixed, nada de linha que não quebra, alvos de 44 px. */
+.passo > h2 { margin-top: .25rem; }
+.passo .cartao h3 { margin-top: 0; }
+.resumo { font-weight: 700; }
+.acoes { display: flex; flex-wrap: wrap; margin: .25rem 0 0; }
+.acoes > .btn { margin: 0 .5rem .5rem 0; }
+.btn--grande { width: 100%; min-height: 56px; font-size: 1.1rem; }
+/* O aviso que não pode passar despercebido antes do botão (a troca de plano pedida pelo endereço). */
+.aviso--destaque { font-weight: 700; }
+
+/* A cobrança "em breve" (o mensal que renova sozinho no cartão, fase 2): fica à vista, sem poder ser escolhida. */
+.opcoes .opcao--em-breve { cursor: not-allowed; border-style: dashed; }
+
+/* Os meios lado a lado, cada um com o preço dele (Lei 10.962), o Pix em destaque. */
+.meios { display: flex; flex-wrap: wrap; margin: 0 -.25rem; }
+.meio { flex: 1 1 12rem; display: flex; align-items: center; min-height: 64px; margin: 0 .25rem .5rem; padding: .6rem .75rem; border: 2px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); cursor: pointer; }
+.meio input { flex: none; width: 20px; height: 20px; margin: 0 .65rem 0 0; }
+.meio--destaque { border-color: var(--rose); }
+.meio__textos { display: block; min-width: 0; }
+.meio__nome { display: block; font-weight: 700; }
+.meio__preco { display: block; font-family: var(--serif); font-size: 1.25rem; font-weight: 600; color: var(--rose-dark); }
+
+/* O valor escolhido, grande. */
+.valor { margin: .5rem 0 .25rem; }
+.valor__rotulo { display: block; font-weight: 700; }
+.valor__numero { display: block; font-family: var(--serif); font-size: 2.2rem; font-weight: 600; line-height: 1.15; color: var(--rose-dark); }
+.valor__periodo { display: block; font-size: .95rem; }
+
+/* Pix: o código para copiar e o QR, sobre fundo branco também na luz baixa (a câmera do banco lê melhor). */
+.pix-codigo textarea { min-height: 96px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; word-break: break-all; }
+.pix-tempo { font-weight: 700; }
+.pix-qr { margin: .5rem 0 1rem; }
+.pix-qr summary { display: flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--rose-dark); cursor: pointer; }
+.pix-qr__imagem { display: block; width: 240px; max-width: 100%; height: auto; margin: .75rem 0 0; padding: 8px; border-radius: var(--radius-sm); background: #fff; }
+.passos-pix { margin: .25rem 0 1rem; padding-left: 1.4rem; }
+.passos-pix li { margin: 0 0 .35rem; }
+
+/* Cartão: os campos seguros do Mercado Pago (iframes dele) e a confirmação do banco (3DS), dentro da página. */
+.cartao-brick { min-height: 1px; margin: 0 0 .75rem; }
+.desafio-caixa { margin: 0 0 1rem; }
+.desafio-caixa iframe { display: block; max-width: 100%; border: 0; border-radius: var(--radius-sm); background: #fff; }
+.desafio-caixa form { margin: 0; }
+</style>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<!-- ==== TOPO:INICIO ==== -->
+<header class="topo">
+  <div class="topo__dentro">
+    <p class="topo__marca"><img class="topo__logo topo__logo--painel" src="../../../assets/logo.png" alt="" width="40" height="40" onerror="this.hidden=true"><span class="v1-poleiro v1-so" aria-hidden="true" data-rotulo="Borboleta da Maria Flor. Toque para ela bater as asas."><svg class="v1-bf" viewBox="0 0 120 120" width="52" height="52" data-postura="acolhimento" focusable="false" aria-hidden="true"><g class="v1-asa v1-asa--esq"><g transform="matrix(-1 0 0 1 120 0)"><path class="v1-asa-inf" d="M63 60C80 59 99 64 102 79C105 94 91 104 79 98C69 93 64 79 63 60Z"/><path class="v1-asa-inf-luz" d="M69 66C82 66 94 70 96 80C97 88 89 93 82 90C75 87 71 78 69 66Z"/><circle class="v1-pinta" cx="88" cy="84" r="3.4"/><path class="v1-asa-sup" d="M63 54C63 36 72 15 91 11C107 8 115 22 109 38C103 52 86 58 63 56Z"/><path class="v1-asa-sup-luz" d="M70 49C72 35 80 21 93 18C103 16 107 26 103 35C99 44 87 49 70 49Z"/><path class="v1-veio" d="M82 21C92 17 99 26 92 32C85 37 88 44 99 42"/></g></g><g class="v1-asa v1-asa--dir"><path class="v1-asa-inf" d="M63 60C80 59 99 64 102 79C105 94 91 104 79 98C69 93 64 79 63 60Z"/><path class="v1-asa-inf-luz" d="M69 66C82 66 94 70 96 80C97 88 89 93 82 90C75 87 71 78 69 66Z"/><circle class="v1-pinta" cx="88" cy="84" r="3.4"/><path class="v1-asa-sup" d="M63 54C63 36 72 15 91 11C107 8 115 22 109 38C103 52 86 58 63 56Z"/><path class="v1-asa-sup-luz" d="M70 49C72 35 80 21 93 18C103 16 107 26 103 35C99 44 87 49 70 49Z"/><path class="v1-veio" d="M82 21C92 17 99 26 92 32C85 37 88 44 99 42"/></g><g class="v1-corpo"><path class="v1-antena" d="M58 31C56 22 53 13 48 8M62 31C64 22 67 13 72 8"/><circle class="v1-antena-ponta" cx="47.6" cy="7.6" r="2.1"/><circle class="v1-antena-ponta" cx="72.4" cy="7.6" r="2.1"/><path class="v1-tronco" d="M60 45C63 52 63 75 60 88C57 75 57 52 60 45Z"/><circle class="v1-cabeca" cx="60" cy="38" r="7.6"/><g class="v1-olhos"><g class="v1-olhos-ponto"><circle cx="56.9" cy="38.6" r="1.35"/><circle cx="63.1" cy="38.6" r="1.35"/></g><g class="v1-olhos-arco"><path d="M55.1 39.5Q56.9 37 58.7 39.5"/><path d="M61.3 39.5Q63.1 37 64.9 39.5"/></g></g></g></svg></span><span class="topo__textos"><span class="topo__nome"><span aria-hidden="true">Maria <span class="nome__flor">Flor</span><em>IA</em></span><span class="so-leitor">Maria Flor</span><span class="v1-so"><svg class="v1-broche" viewBox="0 0 40 40" width="22" height="22" focusable="false" aria-hidden="true"><g class="v1-broche__petalas"><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2"/><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2" transform="rotate(30 20 20)"/><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2" transform="rotate(60 20 20)"/><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2" transform="rotate(90 20 20)"/><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2" transform="rotate(120 20 20)"/><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2" transform="rotate(150 20 20)"/><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2" transform="rotate(180 20 20)"/><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2" transform="rotate(210 20 20)"/><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2" transform="rotate(240 20 20)"/><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2" transform="rotate(270 20 20)"/><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2" transform="rotate(300 20 20)"/><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2" transform="rotate(330 20 20)"/></g><circle class="v1-broche__miolo" cx="20" cy="20" r="5.4"/></svg></span></span><span class="topo__sub v1-so">Assistente virtual da EndoAfetos</span></span></p>
+    <div class="v1-cantinho v1-so">
+      <span class="v1-cantinho__saudacao"></span>
+      <button type="button" class="v1-icone v1-icone--luz" aria-label="Luz baixa" aria-pressed="false"><svg class="v1-sol" viewBox="0 0 24 24" width="22" height="22" focusable="false" aria-hidden="true"><circle cx="12" cy="12" r="4.4"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.8 1.8M16.8 16.8l1.8 1.8M5.4 18.6l1.8-1.8M16.8 7.2l1.8-1.8"/></svg><svg class="v1-lua" viewBox="0 0 24 24" width="22" height="22" focusable="false" aria-hidden="true"><path d="M19.6 14.6A8.2 8.2 0 1 1 9.4 4.4a6.6 6.6 0 0 0 10.2 10.2z"/></svg></button>
+      <button type="button" class="v1-icone v1-icone--movimento" aria-label="Movimento" aria-pressed="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false" aria-hidden="true"><path d="M3 9.5c3-3 6 3 9 0s6-3 9 0M3 15c3-3 6 3 9 0s6-3 9 0"/><path class="v1-icone__corte" d="M4.5 20.5l15-17"/></svg></button>
+    </div>
+    <nav class="abas" aria-label="Painel">
+      <a class="aba" id="aba-conversa" href="../conversa/#conversa"><svg class="aba__icone" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 0 1 4 13.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="aba__nome">Conversa</span></a>
+      <a class="aba" id="aba-bitacora" href="../conversa/#diario"><svg class="aba__icone" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6.5 3.5h10A1.5 1.5 0 0 1 18 5v14a1.5 1.5 0 0 1-1.5 1.5h-10zM6.5 3.5v17M9.5 8h5.5M9.5 12h5.5M4.5 7.5h2M4.5 12h2M4.5 16.5h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="aba__nome">Diário</span></a>
+      <a class="aba" id="aba-relatorio" href="../conversa/#relatorio"><svg class="aba__icone" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M7 3.5h7l4 4V19a1.5 1.5 0 0 1-1.5 1.5h-9.5A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5zM14 3.5v4h4M8.5 16.5v-3M12 16.5v-6M15.5 16.5v-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="aba__nome">Relatório</span></a>
+      <a class="aba" id="aba-teste" href="../teste/"><svg class="aba__icone" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M9 3.5h6v3H9zM9 5H7a1.5 1.5 0 0 0-1.5 1.5v13A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5v-13A1.5 1.5 0 0 0 17 5h-2M8.75 14l2.25 2.25 4.25-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="aba__nome">Teste</span></a>
+      <a class="aba" id="aba-plano" href="../conversa/#plano" aria-current="page"><svg class="aba__icone" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 4 3.5 8.5 12 13l8.5-4.5zM3.5 12.5 12 17l8.5-4.5M3.5 16.5 12 21l8.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="aba__nome">Plano</span></a>
+      <a class="aba" id="aba-conta" href="../"><svg class="aba__icone" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><circle cx="12" cy="8.5" r="3.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span class="aba__nome">Minha conta</span></a>
+    </nav>
+  </div>
+</header>
+<!-- ==== TOPO:FIM ==== -->
+<main id="conteudo" tabindex="-1">
+  <h1 id="titulo" tabindex="-1">Pagamento</h1>
+  <p id="carregando" class="dica" role="status">Carregando as opções de pagamento.</p>
+  <div id="sem-resposta" class="aviso" role="alert" hidden>
+    <p id="sem-resposta-texto"></p>
+    <button id="tentar" class="btn btn--contorno" type="button">Tentar de novo</button>
+  </div>
+
+  <!-- Sem a conta aberta nesta aba, ou com o acesso vencido. -->
+  <div id="sem-conta" class="aviso" hidden tabindex="-1">
+    <p id="sem-conta-texto">Entre na sua conta para pagar.</p>
+    <a class="btn" href="../">Ir para Minha conta</a>
+  </div>
+  <!-- O aceite dos documentos em vigor é feito na chegada, depois da entrada (como no painel). -->
+  <div id="aceite-pendente" class="aviso" hidden tabindex="-1">
+    <p>Para pagar, é preciso ler e aceitar o Termo de Uso e a Política de Privacidade em vigor. Entre de novo para aceitar.</p>
+    <a class="btn" href="../../">Ler e aceitar</a>
+  </div>
+  <div id="fechado" class="aviso aviso--breve" hidden tabindex="-1">
+    <p>O pagamento on-line abre em breve.</p>
+    <a class="btn btn--contorno" href="../conversa/">Voltar ao painel</a>
+  </div>
+
+  <!-- A escolha: plano, cobrança, meio (cada um com o preço dele) e os dados da nota. O valor vem do servidor. -->
+  <form id="escolha" class="passo" novalidate hidden aria-labelledby="titulo-escolha">
+    <h2 id="titulo-escolha" tabindex="-1">Escolha como pagar</h2>
+    <div class="cartao">
+      <fieldset class="opcoes">
+        <legend class="legenda">Plano</legend>
+        <label id="opcao-essencial"><input type="radio" name="plano" value="essencial"> <span>Essencial: 70 perguntas por semana</span></label>
+        <label id="opcao-completo"><input type="radio" name="plano" value="completo"> <span>Completo: 105 perguntas por semana, diário e relatórios</span></label>
+      </fieldset>
+      <div id="renovacao" class="aviso aviso--breve" hidden>
+        <p id="renovacao-texto"></p>
+        <p id="renovacao-troca">A troca de plano ainda não está disponível.</p>
+      </div>
+      <fieldset class="opcoes">
+        <legend class="legenda">Cobrança</legend>
+        <label><input type="radio" name="periodo" value="mensal" checked> <span>Mensal, uma vez (30 dias)</span></label>
+        <label><input type="radio" name="periodo" value="anual"> <span>Anual: 12 meses pelo preço de 10</span></label>
+        <label class="opcao--em-breve"><input type="radio" name="periodo" value="recorrente" disabled> <span>Mensal, renova sozinho no cartão <span class="em-breve">em breve</span></span></label>
+      </fieldset>
+      <fieldset>
+        <legend class="legenda">Forma de pagamento</legend>
+        <div class="meios">
+          <label id="meio-pix" class="meio meio--destaque"><input type="radio" name="meio" value="pix" checked> <span class="meio__textos"><span class="meio__nome">Pix</span> <span id="preco-pix" class="meio__preco"></span></span></label>
+          <label id="meio-credito" class="meio" hidden><input type="radio" name="meio" value="credito"> <span class="meio__textos"><span class="meio__nome">Cartão de crédito</span> <span id="preco-credito" class="meio__preco"></span></span></label>
+        </div>
+        <p class="dica">Débito? Use o Pix, pelo mesmo preço.</p>
+        <p id="cartao-pausado" class="aviso aviso--breve" hidden>O pagamento com cartão está pausado por alguns minutos, por segurança. Use o Pix ou volte mais tarde.</p>
+      </fieldset>
+      <p class="valor"><span class="valor__rotulo">Valor</span> <span id="valor" class="valor__numero"></span> <span id="valor-periodo" class="valor__periodo"></span></p>
+    </div>
+
+    <div class="cartao">
+      <h3 id="titulo-nota">Dados da nota fiscal</h3>
+      <p class="dica">Usados para emitir a nota fiscal, que a lei exige, e para identificar quem paga junto ao Mercado Pago. O CPF é guardado cifrado e só aparece mascarado. Saiba mais na <a href="../../../assets/documentos/politica-de-privacidade.pdf" target="_blank" rel="noopener">Política de Privacidade</a>, em PDF, que abre em outra aba.</p>
+      <div id="nota-resumo" hidden>
+        <p id="nota-resumo-texto"></p>
+        <button id="nota-trocar" class="btn btn--contorno" type="button" aria-controls="nota-campos" aria-expanded="false">Trocar dados</button>
+      </div>
+      <div id="nota-campos">
+        <div class="campo"><label for="pg-nome">Nome civil completo</label><input id="pg-nome" autocomplete="name" maxlength="150"></div>
+        <div class="campo"><label for="pg-cpf">CPF</label><input id="pg-cpf" inputmode="numeric" autocomplete="off" maxlength="14"></div>
+        <div class="campo"><label for="pg-cep">CEP</label><input id="pg-cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" aria-describedby="cep-status"><p id="cep-status" class="dica" role="status" aria-live="polite"></p></div>
+        <div class="campo"><label for="pg-logradouro">Rua ou avenida</label><input id="pg-logradouro" autocomplete="address-line1" maxlength="120"></div>
+        <div class="campo"><label for="pg-numero">Número</label><input id="pg-numero" maxlength="20"></div>
+        <div class="campo"><label for="pg-complemento">Complemento (opcional)</label><input id="pg-complemento" autocomplete="address-line2" maxlength="60"></div>
+        <div class="campo"><label for="pg-bairro">Bairro</label><input id="pg-bairro" maxlength="80"></div>
+        <div class="campo"><label for="pg-cidade">Cidade</label><input id="pg-cidade" autocomplete="address-level2" maxlength="80"></div>
+        <div class="campo"><label for="pg-uf">Estado (UF)</label><input id="pg-uf" autocomplete="address-level1" maxlength="2"></div>
+        <button id="nota-manter" class="btn btn--contorno" type="button" hidden>Manter os dados de antes</button>
+      </div>
+    </div>
+    <!-- Com ?plano= de outro plano e um plano pago valendo: em destaque, que aqui só se renova o de agora. -->
+    <p id="troca-aviso" class="aviso aviso--destaque" hidden></p>
+    <div id="pg-desafio"></div>
+    <p id="pg-status" class="status" role="status" aria-live="polite"></p>
+    <button id="pagar" class="btn btn--grande" type="submit">Gerar o código Pix</button>
+  </form>
+
+  <!-- Pix: o botão de copiar primeiro (no celular, o caminho é o copia e cola); o QR fica recolhido. -->
+  <section id="passo-pix" class="passo" hidden aria-labelledby="titulo-pix">
+    <h2 id="titulo-pix" tabindex="-1">Pague com Pix</h2>
+    <div class="cartao">
+      <p id="pix-resumo" class="resumo"></p>
+      <ol class="passos-pix">
+        <li>Copie o código Pix.</li>
+        <li>No app do seu banco, escolha Pix copia e cola e cole o código.</li>
+        <li>Volte para esta página: a confirmação aparece sozinha.</li>
+      </ol>
+      <button id="pix-copiar" class="btn btn--grande" type="button">Copiar código Pix</button>
+      <p id="pix-copiado" class="status" role="status" aria-live="polite"></p>
+      <div class="campo pix-codigo"><label for="pix-codigo">Código Pix copia e cola</label><textarea id="pix-codigo" rows="4" readonly></textarea></div>
+      <p id="pix-tempo" class="pix-tempo" aria-hidden="true"></p>
+      <p id="pix-aviso-tempo" class="so-leitor" role="status" aria-live="polite"></p>
+      <details id="pix-outro-aparelho" class="pix-qr">
+        <summary>Pagar de outro aparelho: mostrar o QR code</summary>
+        <img id="pix-qr" class="pix-qr__imagem" alt="QR code do Pix, para ler com o app do banco em outro aparelho" width="240" height="240" hidden>
+      </details>
+      <p id="pix-status" class="status" role="status" aria-live="polite"></p>
+      <p class="acoes">
+        <button id="pix-novo" class="btn" type="button" hidden>Gerar outro QR</button>
+        <button id="pix-mudar" class="btn btn--contorno" type="button" hidden>Mudar a forma de pagamento</button>
+      </p>
+    </div>
+  </section>
+
+  <!-- Cartão de crédito: o Card Payment Brick do Mercado Pago (campos seguros, em iframes dele) monta aqui. -->
+  <section id="passo-cartao" class="passo" hidden aria-labelledby="titulo-cartao">
+    <h2 id="titulo-cartao" tabindex="-1">Pague com cartão de crédito</h2>
+    <div class="cartao">
+      <p id="cartao-resumo" class="resumo"></p>
+      <p class="dica">Os dados do cartão são digitados em campos seguros do Mercado Pago, aqui mesmo nesta página, e não passam pela EndoAfetos. À vista, em 1 parcela.</p>
+      <p id="cartao-carregando" class="dica" role="status" hidden>Abrindo os campos do cartão.</p>
+      <div id="cartao-brick" class="cartao-brick"></div>
+      <div id="pg-desafio-cartao"></div>
+      <p id="cartao-status" class="status" role="status" aria-live="polite"></p>
+      <p class="acoes">
+        <button id="cartao-usar-pix" class="btn" type="button" hidden>Pagar com Pix</button>
+        <button id="cartao-mudar" class="btn btn--contorno" type="button">Mudar a escolha</button>
+      </p>
+    </div>
+  </section>
+
+  <!-- A confirmação do banco (3DS), num quadro dentro desta página; o quadro e o formulário são criados pelo script. -->
+  <section id="passo-desafio" class="passo" hidden aria-labelledby="titulo-desafio">
+    <h2 id="titulo-desafio" tabindex="-1">Confirmação do banco</h2>
+    <p>O seu banco pediu uma confirmação. Ela abre aqui mesmo, nesta página: siga o que o banco pedir.</p>
+    <div id="desafio-caixa" class="desafio-caixa"></div>
+    <!-- Depois de 2 minutos com o quadro aberto, a saída (o quadro continua). -->
+    <p id="desafio-demora" class="status" role="status" aria-live="polite"></p>
+    <p class="acoes"><a id="desafio-painel" class="btn btn--contorno" href="../conversa/" hidden>Voltar ao painel</a></p>
+  </section>
+
+  <section id="passo-resultado" class="passo" hidden aria-labelledby="titulo-resultado">
+    <h2 id="titulo-resultado" tabindex="-1">Pagamento</h2>
+    <p id="resultado-texto" class="aviso" role="status" aria-live="polite"></p>
+    <p class="acoes">
+      <a id="resultado-painel" class="btn" href="../conversa/" hidden>Voltar ao painel</a>
+      <button id="resultado-recomecar" class="btn btn--contorno" type="button" hidden>Começar de novo</button>
+    </p>
+  </section>
+
+  <!-- O reembolso continua sendo pedido na página de pagamento e reembolso de antes (regra de 01/12). A frase é a do
+       item "Arrependimento" dos Termos (assistente/termos/), e o teste confere que é a mesma. -->
+  <section id="reembolso" class="cartao" aria-labelledby="titulo-reembolso">
+    <h2 id="titulo-reembolso">Reembolso</h2>
+    <p>Em até 7 dias depois do pagamento, com ou sem uso da assistente, o reembolso é pedido na hora ao Mercado Pago: o valor volta pelo mesmo meio do pagamento, no prazo dele, e os dias de acesso desse pagamento são retirados. Depois desse prazo, não há reembolso.</p>
+    <p>O pedido usa o protocolo da sua inscrição, que aparece em <a href="../">Minha conta</a>.</p>
+    <a class="btn btn--contorno" href="../../pagamento/#titulo-reembolso">Pedir reembolso</a>
+  </section>
+  <!-- ==== CANAIS:INICIO ==== -->
+  <section class="rodape-canais" aria-labelledby="titulo-canais">
+    <h2 id="titulo-canais" class="rodape-canais__titulo">Precisa de ajuda agora?</h2>
+    <p class="rodape-canais__frase">Se precisar de atendimento médico de urgência, procure um serviço de saúde ou ligue 192 (SAMU).</p>
+    <ul class="rodape-canais__lista">
+      <li class="rodape-canais__item"><a class="rodape-canais__canal" href="tel:192"><svg class="rodape-canais__icone" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="currentColor"/></svg><span class="rodape-canais__texto"><span class="rodape-canais__nome">SAMU 192</span> <span class="rodape-canais__legenda">Emergência médica</span></span></a></li>
+      <li class="rodape-canais__item"><a class="rodape-canais__canal" href="tel:190"><svg class="rodape-canais__icone" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="rodape-canais__texto"><span class="rodape-canais__nome">Polícia 190</span> <span class="rodape-canais__legenda">Perigo imediato ou violência acontecendo agora</span></span></a></li>
+      <li class="rodape-canais__item"><a class="rodape-canais__canal" href="tel:180"><svg class="rodape-canais__icone" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="12" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 14v8M8.5 18.5h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="rodape-canais__texto"><span class="rodape-canais__nome">Ligue 180</span> <span class="rodape-canais__legenda">Violência contra a mulher: orientação e denúncia</span></span></a></li>
+      <li class="rodape-canais__item"><a class="rodape-canais__canal" href="tel:100"><svg class="rodape-canais__icone" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3" fill="currentColor"/><circle cx="16.5" cy="9.5" r="2.5" fill="currentColor"/><path d="M2.5 20c0-3.6 2.5-6 5.5-6s5.5 2.4 5.5 6zM13.5 20c.3-2.9 1.6-5 3.5-5 2.3 0 4.5 2 4.5 5z" fill="currentColor"/></svg><span class="rodape-canais__texto"><span class="rodape-canais__nome">Disque 100</span> <span class="rodape-canais__legenda">Direitos humanos: violência contra crianças, adolescentes, pessoas idosas e outros grupos</span></span></a></li>
+      <li class="rodape-canais__item"><a class="rodape-canais__canal" href="tel:188"><svg class="rodape-canais__icone" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M4 4h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 13s-3.5-2.1-3.5-4.2A1.9 1.9 0 0 1 12 8a1.9 1.9 0 0 1 3.5.8c0 2.1-3.5 4.2-3.5 4.2z" fill="currentColor"/></svg><span class="rodape-canais__texto"><span class="rodape-canais__nome">CVV 188</span> <span class="rodape-canais__legenda">Apoio emocional e prevenção do suicídio, 24 horas</span></span></a></li>
+    </ul>
+  </section>
+  <nav class="rodape-documentos" aria-label="Documentos">
+    <a class="rodape-documentos__documento" href="../../../assets/documentos/termo-de-uso.pdf" target="_blank" rel="noopener" aria-describedby="nota-dos-documentos">Termo de Uso</a><span aria-hidden="true"> · </span><a class="rodape-documentos__documento" href="../../../assets/documentos/politica-de-privacidade.pdf" target="_blank" rel="noopener" aria-describedby="nota-dos-documentos">Política de Privacidade</a> <span id="nota-dos-documentos" class="rodape-documentos__nota">(PDF, abrem em outra aba)</span>
+  </nav>
+  <!-- ==== CANAIS:FIM ==== -->
+</main>
+<script src="../../comum/conta.js?v=75818ec6d7"></script>
+<script>
+// Pagamento dentro da conta (02/12/2026, pedido do Carlos: "nunca saindo do site"; DESENHO-PAGAMENTO-NO-SITE.md,
+// seções 9 e 10, que é o contrato das rotas, com os acréscimos de 10.5). A pessoa escolhe o plano, a cobrança e o meio,
+// vê o valor de cada meio e paga aqui mesmo:
+// - Pix: o código copia e cola (com o botão de copiar primeiro) e o QR recolhido, com a página esperando a confirmação;
+// - cartão de crédito: o Card Payment Brick do Mercado Pago, com os campos do cartão em iframes dele. O SDK só carrega
+//   quando a pessoa escolhe o cartão, depois de os dados da nota saírem da tela, e nada leva ao app do Mercado Pago.
+// Quem fixa o valor, as parcelas e o meio é o servidor: a página nunca manda valor. O resultado (pago, revisão,
+// recusado...) vem só das rotas do servidor; nenhuma mensagem de outra janela vale como pagamento. O prazo do Pix conta
+// pela hora do servidor (`agora`), e o código só sai da tela quando o servidor diz que venceu.
+// Todo passo de espera tem saída: o "Voltar ao painel" (com a cobrança guardada na aba), outro código, outro meio.
+// Todo texto vindo do servidor entra por textContent. Nada fica guardado no navegador além da entrada da conta (do
+// script comum) e, nesta aba, da cobrança aberta por até 2 horas (para retomar o Pix na volta do app do banco).
+// Escrito para navegador antigo: var, function, sem "?." nem "??".
+(function () {
+  "use strict";
+  var C = window.EndoConta;
+  var SDK_DO_MERCADO_PAGO = "https://sdk.mercadopago.com/js/v2";
+  var CHAVE_DA_COBRANCA = "endoafetos.pagamento";
+  var VALIDADE_DA_COBRANCA_MS = 2 * 60 * 60 * 1000;
+  // A consulta do estado: a cada 4 s nos 2 primeiros minutos da espera, depois (e com o Pix vencido) a cada 15 s.
+  var ESPERA_CURTA_MS = 4000;
+  var ESPERA_LONGA_MS = 15000;
+  var JANELA_CURTA_MS = 2 * 60 * 1000;
+  var AVISO_DO_FIM_MS = 5 * 60 * 1000;
+  var ESPERA_DO_SDK_MS = 20000;
+  // O envio do cartão espera mais que os outros pedidos (15 s): o servidor fala com o Mercado Pago antes de responder.
+  var PRAZO_DO_CARTAO_MS = 40000;
+  // Depois do envio do cartão, o servidor sem nenhuma tentativa nova (2 respostas seguidas, ou passados 20 s do envio):
+  // o cartão não chegou lá, e a página volta a ele.
+  var RESPOSTAS_SEM_ENVIO = 2;
+  var PRAZO_SEM_ENVIO_MS = 20000;
+  // Passado isto confirmando, ou com o quadro do banco aberto, a página diz que o banco está analisando e dá a saída.
+  var DEMORA_DA_CONFIRMACAO_MS = 2 * 60 * 1000;
+  var BASE64 = /^[A-Za-z0-9+\/=]+$/;
+  var CHAVE_PUBLICA = /^[A-Za-z0-9_-]{8,200}$/;
+  var PLANOS = ["essencial", "completo"];
+  var PERIODOS = { mensal: "mensal, uma vez (30 dias)", anual: "anual (12 meses)" };
+  // As frases da recusa do cartão, pelo motivo que o servidor manda. Genéricas de propósito: não dizem se o cartão é bom.
+  // As saídas (outro cartão, o Pix) vêm na frase seguinte; a do tipo do cartão (pré-pago ou débito, que o servidor
+  // estorna sozinho) já traz a dela e termina com ponto.
+  var MOTIVOS = {
+    dados_do_cartao: "Confira os dados do cartão",
+    saldo: "Limite ou saldo insuficiente",
+    banco: "O banco não autorizou",
+    tipo_do_cartao: "Este cartão é pré-pago ou de débito, e o valor já foi devolvido. Use um cartão de crédito ou o Pix.",
+    outro: "O pagamento não foi aprovado"
+  };
+  // Os mesmos campos e nomes da página de pagamento de antes (assistente/pagamento/).
+  var CAMPOS_DA_NOTA = { nome_civil: "pg-nome", cpf: "pg-cpf", cep: "pg-cep", logradouro: "pg-logradouro", numero: "pg-numero", complemento: "pg-complemento", bairro: "pg-bairro", cidade: "pg-cidade", uf: "pg-uf" };
+  // Os que o CEP preenche.
+  var CAMPOS_DO_CEP = { logradouro: "pg-logradouro", bairro: "pg-bairro", cidade: "pg-cidade", uf: "pg-uf" };
+  // Erros do cartão que garantem que nada foi enviado ao Mercado Pago: a página diz a frase e o cartão continua (ou
+  // oferece o Pix). Qualquer outra falha (sem resposta, servidor fora) pode ter cobrado: a página confirma pelo estado.
+  var ERROS_SEM_ENVIO = ["turnstile_invalido", "muitas_requisicoes", "dados_invalidos", "tentativas_esgotadas", "meio_indisponivel", "cartao_pausado", "troca_de_plano", "conta_preexistente", "cobranca_invalida", "pagamento_desligado"];
+  var FRASE_DE_CONFIRMANDO = "Estamos confirmando o pagamento. Não feche esta página.";
+  // Sem promessa de e-mail: não há e-mail de recusa nem de análise.
+  var FRASE_DE_ANALISE = "O banco está analisando o pagamento. Volte a esta página para ver o resultado; enquanto isso, você pode voltar ao painel.";
+  var FRASE_DA_DEMORA_NO_BANCO = "Conclua a confirmação no quadro acima. Se você sair, o pagamento é cancelado em alguns minutos e nada é cobrado.";
+  var FRASE_SEM_TENTATIVAS = "Não dá para tentar outro cartão nesta compra. Use o Pix.";
+  var FRASE_DO_QR_SEM_RENOVACAO = "Este código não pode mais ser renovado. Escolha a forma de pagamento de novo.";
+  var FRASE_SEM_ENVIO = "O pagamento não chegou a ser enviado. Tente de novo.";
+  var FRASE_DO_PIX_VENCIDO = "O código Pix venceu. Se você já pagou, aguarde aqui a confirmação; se não, gere outro código.";
+  var FRASE_DO_ACESSO_COM_COBRANCA = "Seu acesso terminou. Se você já pagou, o plano será liberado mesmo assim; entre de novo e volte a esta página para ver a confirmação.";
+  var NOME_DO_QUADRO = "endoafetos-confirmacao-do-banco";
+
+  var el = function (id) { return document.getElementById(id); };
+  var carregando = el("carregando");
+  var semResposta = el("sem-resposta");
+  var passos = {
+    semConta: el("sem-conta"), aceite: el("aceite-pendente"), fechado: el("fechado"), escolha: el("escolha"),
+    pix: el("passo-pix"), cartao: el("passo-cartao"), desafio: el("passo-desafio"), resultado: el("passo-resultado")
+  };
+  var titulos = {
+    escolha: el("titulo-escolha"), pix: el("titulo-pix"), cartao: el("titulo-cartao"), desafio: el("titulo-desafio"), resultado: el("titulo-resultado")
+  };
+  var formulario = passos.escolha;
+  var botaoPagar = el("pagar");
+  var pgStatus = el("pg-status");
+  var campoCep = el("pg-cep");
+  var cepStatus = el("cep-status");
+  var notaResumo = el("nota-resumo");
+  var notaCampos = el("nota-campos");
+  var notaTrocar = el("nota-trocar");
+  var notaManter = el("nota-manter");
+  var pixCodigo = el("pix-codigo");
+  var pixCopiar = el("pix-copiar");
+  var pixCopiado = el("pix-copiado");
+  var pixTempo = el("pix-tempo");
+  var pixAvisoTempo = el("pix-aviso-tempo");
+  var pixOutroAparelho = el("pix-outro-aparelho");
+  var pixQr = el("pix-qr");
+  var pixStatus = el("pix-status");
+  var pixNovo = el("pix-novo");
+  var pixMudar = el("pix-mudar");
+  var cartaoCarregando = el("cartao-carregando");
+  var cartaoStatus = el("cartao-status");
+  var cartaoUsarPix = el("cartao-usar-pix");
+  var cartaoMudar = el("cartao-mudar");
+  var desafioCaixa = el("desafio-caixa");
+  var desafioDemora = el("desafio-demora");
+  var desafioPainel = el("desafio-painel");
+  var resultadoTexto = el("resultado-texto");
+  var resultadoPainel = el("resultado-painel");
+  var resultadoRecomecar = el("resultado-recomecar");
+
+  var token = C.tokenGuardado();
+  // As opções do servidor (rota de opções) e a cobrança aberta: {cobranca, chave, meio, plano, periodo, valor_centavos,
+  // renovacao, email, criado, tentativa (o maior número de tentativa que o servidor já mostrou), antesDoEnvio (esse
+  // número no instante do último envio do cartão)}.
+  var opcoes = null;
+  var atual = null;
+  var enviando = false;
+
+  function texto(valor) { return typeof valor === "string" ? valor : ""; }
+  function numero(valor) { return typeof valor === "number" && isFinite(valor) ? valor : null; }
+  function focar(no) { try { no.focus(); } catch (e) { /* sem foco */ } }
+  function limpar(no) { while (no.firstChild) no.removeChild(no.firstChild); }
+  function nomeDoPlano(plano) { return C.CONFIG.planos[plano] ? C.CONFIG.planos[plano].nome : ""; }
+  function periodoValido(periodo) { return typeof periodo === "string" && Object.prototype.hasOwnProperty.call(PERIODOS, periodo); }
+  // O foco está num destes nós (ou dentro de um deles)?
+  function focoEm(nos) {
+    var ativo = document.activeElement;
+    if (!ativo) return false;
+    for (var i = 0; i < nos.length; i += 1) {
+      if (ativo === nos[i] || (typeof nos[i].contains === "function" && nos[i].contains(ativo))) return true;
+    }
+    return false;
+  }
+
+  // ----- Os passos da página: um à vista por vez, com o foco no título do passo novo
+
+  function mostrarPasso(nome) {
+    carregando.hidden = true;
+    semResposta.hidden = true;
+    Object.keys(passos).forEach(function (outro) { passos[outro].hidden = outro !== nome; });
+    focar(titulos[nome] || passos[nome]);
+  }
+  function mostrarSemResposta(erro) {
+    carregando.hidden = true;
+    Object.keys(passos).forEach(function (outro) { passos[outro].hidden = true; });
+    el("sem-resposta-texto").textContent = C.frase(erro === "rede" ? "rede" : "indisponivel");
+    semResposta.hidden = false;
+  }
+  // As recusas que valem para a página toda: a entrada venceu, o aceite está pendente ou o pagamento fechou. Devolve
+  // true quando tratou.
+  function falhaDaConta(erro) {
+    if (erro === "token_invalido") {
+      // Com uma cobrança aberta, ela fica guardada: depois de entrar de novo, a página retoma e mostra a confirmação.
+      var comCobranca = Boolean(atual) || Boolean(cobrancaGuardada());
+      C.esquecerToken();
+      parar();
+      el("sem-conta-texto").textContent = comCobranca ? FRASE_DO_ACESSO_COM_COBRANCA : C.frase("token_invalido");
+      mostrarPasso("semConta");
+      return true;
+    }
+    if (erro === "aceite_pendente") {
+      C.esquecerToken();
+      parar();
+      mostrarPasso("aceite");
+      return true;
+    }
+    if (erro === "pagamento_desligado") {
+      parar();
+      apagarCobranca();
+      mostrarPasso("fechado");
+      return true;
+    }
+    return false;
+  }
+
+  // ----- A cobrança aberta nesta aba (sessionStorage, 2 horas): retoma o Pix na volta do app do banco
+
+  function guardarCobranca() {
+    if (!atual) return;
+    try {
+      window.sessionStorage.setItem(CHAVE_DA_COBRANCA, JSON.stringify({ cobranca: atual.cobranca, chave: atual.chave, meio: atual.meio, plano: atual.plano, periodo: atual.periodo, criado: atual.criado }));
+    } catch (e) { /* sem armazenamento: a página segue, só não retoma */ }
+  }
+  function apagarCobranca() {
+    try { window.sessionStorage.removeItem(CHAVE_DA_COBRANCA); } catch (e) { /* sem armazenamento */ }
+  }
+  function cobrancaGuardada() {
+    var lida = null;
+    try { lida = JSON.parse(window.sessionStorage.getItem(CHAVE_DA_COBRANCA) || "null"); } catch (e) { return null; }
+    if (!lida || typeof lida.cobranca !== "string" || lida.cobranca === "" || typeof lida.chave !== "string" || lida.chave === "" ||
+      (lida.meio !== "pix" && lida.meio !== "credito") || PLANOS.indexOf(lida.plano) === -1 || numero(lida.criado) === null) return null;
+    var idade = Date.now() - lida.criado;
+    if (!(idade >= -60000 && idade < VALIDADE_DA_COBRANCA_MS)) {
+      apagarCobranca();
+      return null;
+    }
+    return {
+      cobranca: lida.cobranca, chave: lida.chave, meio: lida.meio, plano: lida.plano, periodo: periodoValido(lida.periodo) ? lida.periodo : "",
+      valor_centavos: null, renovacao: false, email: "", criado: lida.criado, tentativa: 0, antesDoEnvio: null
+    };
+  }
+
+  // ----- Abrir: as opções do servidor e, se houver, a cobrança aberta nesta aba
+
+  function abrir() {
+    if (!token) {
+      el("sem-conta-texto").textContent = cobrancaGuardada() ? FRASE_DO_ACESSO_COM_COBRANCA : "Entre na sua conta para pagar.";
+      return mostrarPasso("semConta");
+    }
+    carregando.textContent = "Carregando as opções de pagamento.";
+    carregando.hidden = false;
+    semResposta.hidden = true;
+    C.pedir("GET", "/api/conta/pagamento/opcoes", undefined, token).then(function (resposta) {
+      if (!resposta.ok) {
+        if (falhaDaConta(resposta.json.erro)) return;
+        return mostrarSemResposta(resposta.json.erro);
+      }
+      opcoes = lerOpcoes(resposta.json);
+      if (!opcoes.aberto) {
+        apagarCobranca();
+        // A conta já pagou e a liberação ainda não saiu: a frase do pagamento em andamento, e não o "abre em breve".
+        if (opcoes.motivo === "pagamento_em_andamento") return emAndamento();
+        return mostrarPasso("fechado");
+      }
+      montarEscolha();
+      el("cartao-pausado").hidden = !opcoes.cartao_pausado;
+      var guardada = cobrancaGuardada();
+      if (guardada) return retomar(guardada);
+      mostrarPasso("escolha");
+    });
+  }
+  el("tentar").addEventListener("click", abrir);
+
+  function lerOpcoes(json) {
+    var conta = json.conta && typeof json.conta === "object" ? json.conta : {};
+    return {
+      aberto: json.aberto === true,
+      motivo: texto(json.motivo),
+      meios: Array.isArray(json.meios) ? json.meios : [],
+      chave_publica: typeof json.chave_publica === "string" && CHAVE_PUBLICA.test(json.chave_publica) ? json.chave_publica : "",
+      precos: json.precos && typeof json.precos === "object" ? json.precos : {},
+      conta: { email: texto(conta.email), tipo: texto(conta.tipo), plano: texto(conta.plano), valida_ate: texto(conta.valida_ate) },
+      tomador: json.tomador && typeof json.tomador === "object" ? json.tomador : null,
+      // 02/12: o cartão pausado pelo disjuntor nesta hora. O servidor já tira o crédito de `meios`; a página explica.
+      cartao_pausado: json.cartao_pausado === true
+    };
+  }
+
+  // ----- A escolha: plano, cobrança, meio e o valor
+
+  function radios(nome) { return formulario.querySelectorAll('input[name="' + nome + '"]'); }
+  function escolhido(nome) {
+    var lista = radios(nome);
+    for (var i = 0; i < lista.length; i += 1) if (lista[i].checked && !lista[i].disabled) return lista[i].value;
+    return "";
+  }
+  function marcar(nome, valor) {
+    var lista = radios(nome);
+    for (var i = 0; i < lista.length; i += 1) lista[i].checked = lista[i].value === valor;
+  }
+  function renovacao() { return Boolean(opcoes) && opcoes.conta.tipo === "assinatura" && PLANOS.indexOf(opcoes.conta.plano) !== -1; }
+  function creditoLigado() { return opcoes.meios.indexOf("credito") !== -1 && opcoes.chave_publica !== ""; }
+  function precoDe(plano, periodo, meio) {
+    var doPlano = opcoes.precos[plano];
+    var doPeriodo = doPlano && typeof doPlano === "object" ? doPlano[periodo] : null;
+    var valor = doPeriodo && typeof doPeriodo === "object" ? numero(doPeriodo[meio]) : null;
+    return valor !== null && valor > 0 ? valor : null;
+  }
+
+  function montarEscolha() {
+    // Com um plano pago valendo, só a renovação do mesmo plano (a troca de plano ainda não existe no servidor).
+    var renova = renovacao();
+    var pedido = C.parametro("plano");
+    var plano = renova ? opcoes.conta.plano
+      : PLANOS.indexOf(pedido) !== -1 ? pedido
+        : PLANOS.indexOf(opcoes.conta.plano) !== -1 ? opcoes.conta.plano : "essencial";
+    marcar("plano", plano);
+    el("opcao-essencial").hidden = renova && plano !== "essencial";
+    el("opcao-completo").hidden = renova && plano !== "completo";
+    el("renovacao").hidden = !renova;
+    el("renovacao-texto").textContent = renova
+      ? "Renovação do plano " + nomeDoPlano(plano) + "." + (opcoes.conta.valida_ate ? " Válido até " + C.data(opcoes.conta.valida_ate) + "." : "")
+      : "";
+    // Quem veio pedir outro plano (?plano=) vê em destaque, antes do botão, que aqui só se renova o plano de agora.
+    var trocaPedida = renova && PLANOS.indexOf(pedido) !== -1 && pedido !== plano;
+    el("renovacao-troca").hidden = trocaPedida;
+    el("troca-aviso").textContent = trocaPedida ? "A troca de plano ainda não está disponível. Aqui você renova o plano " + nomeDoPlano(plano) + "." : "";
+    el("troca-aviso").hidden = !trocaPedida;
+    if (!escolhido("periodo")) marcar("periodo", "mensal");
+    if (!escolhido("meio")) marcar("meio", "pix");
+    notaTrocada = false;
+    montarNota();
+    atualizarValor();
+  }
+
+  function atualizarValor() {
+    var plano = escolhido("plano");
+    var periodo = escolhido("periodo");
+    var pix = precoDe(plano, periodo, "pix");
+    var credito = precoDe(plano, periodo, "credito");
+    var comCredito = creditoLigado() && credito !== null;
+    el("preco-pix").textContent = pix === null ? "" : C.dinheiro(pix);
+    el("preco-credito").textContent = comCredito ? C.dinheiro(credito) : "";
+    el("meio-credito").hidden = !comCredito;
+    if (!comCredito && escolhido("meio") === "credito") marcar("meio", "pix");
+    var meio = escolhido("meio") || "pix";
+    var valor = meio === "credito" ? credito : pix;
+    el("valor").textContent = valor === null ? "" : C.dinheiro(valor);
+    el("valor-periodo").textContent = valor === null ? "Preço indisponível agora." : periodo === "anual" ? "por 12 meses" : "por 30 dias";
+    botaoPagar.textContent = meio === "credito" ? "Continuar para o cartão" : "Gerar o código Pix";
+    botaoPagar.disabled = valor === null || enviando;
+  }
+  formulario.addEventListener("change", function (evento) {
+    var nome = evento && evento.target && typeof evento.target.getAttribute === "function" ? evento.target.getAttribute("name") : "";
+    if (nome === "plano" || nome === "periodo" || nome === "meio") atualizarValor();
+  });
+  // A escolha volta a mostrar o plano e a cobrança de uma cobrança que sai da tela (na retomada, o formulário está no
+  // padrão).
+  function escolherComo(cobranca) {
+    if (!cobranca) return;
+    if (PLANOS.indexOf(cobranca.plano) !== -1) marcar("plano", cobranca.plano);
+    if (periodoValido(cobranca.periodo)) marcar("periodo", cobranca.periodo);
+    atualizarValor();
+  }
+
+  // ----- Dados da nota: o resumo do tomador gravado ("trocar dados") ou o formulário, com o CEP que preenche o resto
+
+  var notaTrocada = false;
+  // O último valor que o preenchimento automático pôs em cada campo do endereço: o que a pessoa escreveu depois dele
+  // não é pisado.
+  var automaticos = {};
+  var cepPedido = "";
+
+  function montarNota() {
+    var gravado = opcoes.tomador;
+    if (!gravado) {
+      notaResumo.hidden = true;
+      notaCampos.hidden = false;
+      notaManter.hidden = true;
+      return;
+    }
+    el("nota-resumo-texto").textContent = "Nota para " + texto(gravado.nome_civil) + ", CPF " + texto(gravado.cpf_mascara) + ", CEP " + texto(gravado.cep) + ".";
+    notaResumo.hidden = notaTrocada;
+    notaCampos.hidden = !notaTrocada;
+    notaManter.hidden = !notaTrocada;
+    notaTrocar.setAttribute("aria-expanded", notaTrocada ? "true" : "false");
+  }
+  // Trocar dados: o formulário abre com o que estava gravado, menos o CPF (o servidor só devolve a máscara).
+  function abrirTroca() {
+    var gravado = opcoes.tomador || {};
+    notaTrocada = true;
+    Object.keys(CAMPOS_DA_NOTA).forEach(function (chave) {
+      var campo = el(CAMPOS_DA_NOTA[chave]);
+      if (chave === "cpf" || campo.value.trim() !== "") return;
+      campo.value = texto(gravado[chave]);
+      if (CAMPOS_DO_CEP[chave]) automaticos[chave] = campo.value.trim();
+    });
+    cepPedido = campoCep.value.replace(/\D/g, "");
+    montarNota();
+  }
+  notaTrocar.addEventListener("click", function () {
+    abrirTroca();
+    focar(el("pg-nome"));
+  });
+  notaManter.addEventListener("click", function () {
+    notaTrocada = false;
+    marcarCampos(null);
+    montarNota();
+    focar(notaTrocar);
+  });
+
+  function tomadorDoFormulario() {
+    var tomador = {};
+    Object.keys(CAMPOS_DA_NOTA).forEach(function (chave) { tomador[chave] = el(CAMPOS_DA_NOTA[chave]).value.trim(); });
+    if (tomador.complemento === "") delete tomador.complemento;
+    return tomador;
+  }
+  // O erro com `campo` marca o campo, como na página de antes.
+  function marcarCampos(errado) {
+    Object.keys(CAMPOS_DA_NOTA).forEach(function (chave) {
+      var campo = el(CAMPOS_DA_NOTA[chave]);
+      campo.parentNode.classList.toggle("campo--erro", errado === chave);
+      campo.setAttribute("aria-invalid", errado === chave ? "true" : "false");
+    });
+  }
+
+  campoCep.addEventListener("input", function () {
+    var digitos = campoCep.value.replace(/\D/g, "");
+    if (digitos.length !== 8) {
+      if (digitos.length < 8) cepPedido = "";
+      return;
+    }
+    if (digitos === cepPedido) return;
+    cepPedido = digitos;
+    cepStatus.textContent = "Buscando o endereço deste CEP.";
+    C.pedir("GET", "/api/conta/cep?cep=" + digitos, undefined, token).then(function (resposta) {
+      // A pessoa mudou o CEP enquanto a resposta vinha: vale o pedido novo.
+      if (digitos !== cepPedido) return;
+      if (resposta.ok) return preencherEndereco(resposta.json);
+      cepStatus.textContent = resposta.json.erro === "nao_encontrado"
+        ? "CEP não encontrado: confira ou preencha o endereço."
+        : "Não foi possível buscar o endereço agora. Preencha os campos.";
+    });
+  });
+  function preencherEndereco(dados) {
+    Object.keys(CAMPOS_DO_CEP).forEach(function (chave) {
+      var campo = el(CAMPOS_DO_CEP[chave]);
+      var novo = texto(dados[chave]).trim();
+      if (chave === "uf") novo = novo.toUpperCase().slice(0, 2);
+      var agora = campo.value.trim();
+      if (agora !== "" && agora !== (automaticos[chave] || "")) return;
+      // CEP geral da cidade: a rua e o bairro vêm vazios e ficam para a pessoa (sai o que o CEP anterior tinha posto).
+      campo.value = novo;
+      automaticos[chave] = novo;
+    });
+    var semRua = texto(dados.logradouro).trim() === "";
+    // O status do CEP anuncia o que foi preenchido. O foco só anda quando falta a rua (CEP geral da cidade): vai para
+    // ela, e só se a pessoa ainda estava no CEP.
+    cepStatus.textContent = semRua
+      ? "Cidade preenchida pelo CEP: digite a rua, o bairro e o número."
+      : "Endereço preenchido pelo CEP: confira e digite o número.";
+    if (!semRua) return;
+    var ativo = document.activeElement;
+    if (!ativo || ativo === campoCep || ativo === document.body) focar(el("pg-logradouro"));
+  }
+
+  // ----- Pagar: a cobrança (Pix ou cartão), com a ficha da verificação de segurança
+
+  formulario.addEventListener("submit", function (evento) {
+    evento.preventDefault();
+    pagar();
+  });
+  // `fixo` ({plano, periodo, meio}): a escolha que vale no lugar do formulário (a troca para o Pix usa a da cobrança
+  // aberta).
+  function pagar(fixo) {
+    if (enviando) return;
+    var plano = fixo ? fixo.plano : escolhido("plano");
+    var periodo = fixo ? fixo.periodo : escolhido("periodo");
+    var meio = fixo ? fixo.meio : escolhido("meio") || "pix";
+    var status = pgStatus;
+    if (PLANOS.indexOf(plano) === -1 || !periodoValido(periodo)) return C.anunciar(status, "Escolha o plano e a cobrança.", "");
+    enviando = true;
+    botaoPagar.disabled = true;
+    C.anunciar(status, "Preparando o pagamento.", "");
+    C.fichaDoTurnstile(document.getElementById("pg-desafio"), status).then(function (ficha) {
+      var corpo = { plano: plano, periodo: periodo, meio: meio, turnstile: ficha };
+      // Com o tomador gravado e sem "trocar dados", ele não vai: o servidor reaproveita o que tem.
+      if (!opcoes.tomador || notaTrocada) corpo.tomador = tomadorDoFormulario();
+      return C.pedir("POST", "/api/conta/pagamento/cobranca", corpo, token);
+    }, function () { return { ok: false, json: { erro: "turnstile_invalido" } }; }).then(function (resposta) {
+      enviando = false;
+      atualizarValor();
+      var campo = Object.prototype.hasOwnProperty.call(CAMPOS_DA_NOTA, resposta.json.campo) ? resposta.json.campo : null;
+      if (campo && opcoes.tomador && !notaTrocada) abrirTroca();
+      marcarCampos(campo);
+      if (!resposta.ok) {
+        if (falhaDaConta(resposta.json.erro)) return;
+        if (resposta.json.erro === "pagamento_em_andamento") return emAndamento();
+        if (campo) {
+          C.anunciar(status, "Confira o campo marcado.", "");
+          return focar(el(CAMPOS_DA_NOTA[campo]));
+        }
+        return C.anunciar(status, C.frase(resposta.json.erro), "");
+      }
+      var dados = resposta.json;
+      if (typeof dados.cobranca !== "string" || dados.cobranca === "" || typeof dados.chave !== "string" || dados.chave === "") {
+        return C.anunciar(status, C.frase("indisponivel"), "");
+      }
+      C.anunciar(status, "", "");
+      atual = {
+        cobranca: dados.cobranca, chave: dados.chave,
+        meio: dados.meio === "credito" || dados.meio === "pix" ? dados.meio : meio,
+        plano: PLANOS.indexOf(dados.plano) !== -1 ? dados.plano : plano,
+        periodo: periodoValido(dados.periodo) ? dados.periodo : periodo,
+        valor_centavos: numero(dados.valor_centavos),
+        renovacao: dados.renovacao === true,
+        email: dados.pagador && typeof dados.pagador.email === "string" ? dados.pagador.email : opcoes.conta.email,
+        criado: Date.now(),
+        tentativa: 0,
+        antesDoEnvio: null
+      };
+      guardarCobranca();
+      if (atual.meio === "pix") return mostrarPix(dados.pix, dados.agora);
+      abrirCartao();
+    });
+  }
+
+  function resumo() {
+    if (!atual) return "";
+    var partes = ["Plano " + nomeDoPlano(atual.plano)];
+    if (periodoValido(atual.periodo)) partes.push(PERIODOS[atual.periodo]);
+    var linha = partes.join(", ");
+    return atual.valor_centavos !== null ? linha + ": " + C.dinheiro(atual.valor_centavos) : linha;
+  }
+
+  // ----- Pix: copiar, o QR recolhido, o tempo que falta e outro código quando vence
+
+  var contagem = null;
+  var fimDoPix = null;
+  var avisouOFim = false;
+  var avisouOsMinutos = false;
+  // O servidor disse "vencido": o código saiu da tela, e a página segue perguntando (a cada 15 s) até o pago, a revisão,
+  // a cancelada ou um QR novo.
+  var pixVencidoNoServidor = false;
+
+  // `agora`: a hora do servidor na mesma resposta. O fim do prazo é contado no relógio do aparelho a partir da diferença
+  // entre o fim e essa hora, e não da data do fim (o relógio do aparelho pode estar errado).
+  function lerPix(pix, agora) {
+    if (!pix || typeof pix !== "object" || typeof pix.copia_e_cola !== "string" || pix.copia_e_cola === "" || pix.copia_e_cola.length > 4000) return null;
+    var qr = typeof pix.qr_base64 === "string" && pix.qr_base64.length <= 500000 && BASE64.test(pix.qr_base64) ? pix.qr_base64 : "";
+    var expira = Date.parse(pix.expira_em);
+    var doServidor = typeof agora === "string" ? Date.parse(agora) : NaN;
+    var fim = !isFinite(expira) ? null : isFinite(doServidor) ? Date.now() + (expira - doServidor) : expira;
+    return { copia_e_cola: pix.copia_e_cola, qr: qr, fim: fim };
+  }
+  function mostrarPix(pix, agora) {
+    pixVencidoNoServidor = false;
+    mostrarPasso("pix");
+    el("pix-resumo").textContent = resumo();
+    pixCopiado.textContent = "";
+    pixNovo.hidden = true;
+    // A troca de meio fica à vista desde que o código aparece, não só com o Pix vencido.
+    pixMudar.hidden = false;
+    var lido = lerPix(pix, agora);
+    if (lido) {
+      pixCodigo.value = lido.copia_e_cola;
+      pixCopiar.disabled = false;
+      if (lido.qr) {
+        pixQr.setAttribute("src", "data:image/png;base64," + lido.qr);
+        pixQr.hidden = false;
+        pixOutroAparelho.hidden = false;
+      } else {
+        pixQr.removeAttribute("src");
+        pixQr.hidden = true;
+        pixOutroAparelho.hidden = true;
+      }
+      C.anunciar(pixStatus, "Esperando a confirmação do pagamento. Esta página avisa sozinha.", "breve");
+      comecarContagem(lido.fim);
+    } else {
+      // Sem o código (a resposta não trouxe): a página continua esperando e oferece um código novo.
+      semCodigo();
+      C.anunciar(pixStatus, "Esperando a confirmação do pagamento. Se você ainda não pagou, gere outro QR.", "breve");
+      pixNovo.hidden = false;
+    }
+    // Um código novo recomeça a espera (a cada 4 s nos 2 primeiros minutos).
+    pararEspera();
+    esperarConfirmacao();
+  }
+  function semCodigo() {
+    pararContagem();
+    pixCodigo.value = "";
+    pixCopiar.disabled = true;
+    pixQr.removeAttribute("src");
+    pixQr.hidden = true;
+    pixOutroAparelho.removeAttribute("open");
+    pixOutroAparelho.hidden = true;
+    pixTempo.textContent = "";
+  }
+
+  function pararContagem() {
+    if (contagem !== null) clearInterval(contagem);
+    contagem = null;
+  }
+  function comecarContagem(fim) {
+    pararContagem();
+    fimDoPix = fim;
+    avisouOFim = false;
+    avisouOsMinutos = false;
+    pixAvisoTempo.textContent = "";
+    pixTempo.textContent = "";
+    if (fim === null) return;
+    atualizarContagem();
+    if (fimDoPix !== null && fimDoPix - Date.now() > 0) contagem = setInterval(atualizarContagem, 1000);
+  }
+  // O contador é só visual (aria-hidden); o leitor de tela ouve dois avisos: a 5 minutos do fim e ao zerar.
+  function atualizarContagem() {
+    var resta = fimDoPix - Date.now();
+    if (resta <= 0) {
+      // Zerou na tela: o código fica até o servidor dizer que venceu (quem pagou no último minuto não perde nada), e a
+      // página pergunta na hora.
+      pararContagem();
+      pixTempo.textContent = "0:00: confirmando o vencimento do código.";
+      if (!avisouOFim) {
+        avisouOFim = true;
+        pixAvisoTempo.textContent = "O prazo do código Pix terminou. Confirmando o vencimento.";
+      }
+      consultarAgora();
+      return;
+    }
+    var segundos = Math.ceil(resta / 1000);
+    var resto = segundos % 60;
+    pixTempo.textContent = "O código vale por mais " + Math.floor(segundos / 60) + ":" + (resto < 10 ? "0" : "") + resto + ".";
+    if (resta <= AVISO_DO_FIM_MS && !avisouOsMinutos) {
+      avisouOsMinutos = true;
+      var minutos = Math.ceil(resta / 60000);
+      pixAvisoTempo.textContent = (minutos === 1 ? "Falta 1 minuto" : "Faltam " + minutos + " minutos") + " para o código Pix vencer.";
+    }
+  }
+  // O servidor diz que o Pix venceu: o código sai, e ficam o "Gerar outro QR" e o "Mudar a forma de pagamento". A
+  // espera continua, mais espaçada: o pagamento feito no último minuto ainda pode ser confirmado. Também na retomada
+  // (a página aberta com a cobrança guardada e o Pix já vencido): a espera começa aqui.
+  function pixVencido() {
+    if (passos.pix.hidden) mostrarPasso("pix");
+    if (!pixVencidoNoServidor) {
+      pixVencidoNoServidor = true;
+      var focoNoCodigo = focoEm([pixCopiar, pixCodigo, pixQr, pixOutroAparelho]);
+      el("pix-resumo").textContent = resumo();
+      semCodigo();
+      // O contador fica vazio: o status já diz que o código venceu.
+      pixTempo.textContent = "";
+      pixAvisoTempo.textContent = "";
+      C.anunciar(pixStatus, FRASE_DO_PIX_VENCIDO, "");
+      pixNovo.hidden = false;
+      pixMudar.hidden = false;
+      if (focoNoCodigo) focar(pixNovo);
+    }
+    esperarConfirmacao();
+  }
+
+  var gerandoPix = false;
+  pixNovo.addEventListener("click", function () {
+    if (!atual || gerandoPix) return;
+    gerandoPix = true;
+    pixNovo.disabled = true;
+    C.anunciar(pixStatus, "Gerando outro código Pix.", "");
+    var pedido = atual;
+    C.pedir("POST", "/api/conta/pagamento/pix", { cobranca: pedido.cobranca, chave: pedido.chave }, token).then(function (resposta) {
+      gerandoPix = false;
+      pixNovo.disabled = false;
+      if (pedido !== atual) return;
+      if (!resposta.ok) {
+        var erro = resposta.json.erro;
+        if (falhaDaConta(erro)) return;
+        // A cobrança não cabe mais um QR (o servidor já conferiu que o último não foi pago): de volta à escolha, com o
+        // plano e a cobrança desta.
+        if (erro === "cobranca_invalida") {
+          voltarAEscolha();
+          return C.anunciar(pgStatus, FRASE_DO_QR_SEM_RENOVACAO, "");
+        }
+        if (erro === "pagamento_em_andamento") return emAndamento();
+        return C.anunciar(pixStatus, C.frase(erro), "");
+      }
+      // Um QR anterior já foi pago: no lugar do código novo, vem o estado.
+      if (texto(resposta.json.estado) !== "") return aplicarEstado(resposta.json, "pix");
+      if (!lerPix(resposta.json.pix, resposta.json.agora)) return C.anunciar(pixStatus, C.frase("indisponivel"), "");
+      mostrarPix(resposta.json.pix, resposta.json.agora);
+    });
+  });
+  // Mudar a forma de pagamento (desde que o código aparece): a cobrança sai, e a escolha volta. A cobrança nova, aberta
+  // lá, cancela no servidor os Pix pendentes desta; se o Pix já tiver sido pago, o servidor responde
+  // pagamento_em_andamento, e a página mostra o pagamento em andamento.
+  pixMudar.addEventListener("click", voltarAEscolha);
+
+  // Copiar: a área de transferência do navegador e, sem ela, o código selecionado com o copiar de antes.
+  pixCopiar.addEventListener("click", function () {
+    var codigo = pixCodigo.value;
+    if (codigo === "") return;
+    var copiado = function () { C.anunciar(pixCopiado, "Código copiado. Agora cole no app do seu banco, na área Pix copia e cola.", "ok"); };
+    var reserva = function () {
+      var foi = false;
+      try {
+        focar(pixCodigo);
+        if (typeof pixCodigo.select === "function") pixCodigo.select();
+        foi = typeof document.execCommand === "function" && document.execCommand("copy") === true;
+      } catch (e) {
+        foi = false;
+      }
+      if (foi) return copiado();
+      C.anunciar(pixCopiado, "Não deu para copiar sozinho. O código está no campo abaixo: selecione e copie.", "");
+    };
+    var area = typeof navigator !== "undefined" && navigator ? navigator.clipboard : null;
+    if (area && typeof area.writeText === "function") {
+      try {
+        area.writeText(codigo).then(copiado, reserva);
+        return;
+      } catch (e) { /* cai na reserva */ }
+    }
+    reserva();
+  });
+
+  // ----- A espera da confirmação: a rota de estado, pelo relógio e quando a pessoa volta para a página
+
+  var espera = null;
+  var esperando = false;
+  var consultando = false;
+  var inicioDaEspera = 0;
+
+  // `comPix`: pede também o código e o QR (na retomada, ou com a página sem o código); nas consultas de sempre, não.
+  function caminhoDoEstado(cobranca, comPix) {
+    return "/api/conta/pagamento/estado?cobranca=" + encodeURIComponent(cobranca.cobranca) + "&chave=" + encodeURIComponent(cobranca.chave) + (comPix ? "&pix=1" : "");
+  }
+  function esperarConfirmacao() {
+    if (esperando) return;
+    esperando = true;
+    inicioDaEspera = Date.now();
+    agendar();
+  }
+  function agendar() {
+    if (!esperando) return;
+    if (espera !== null) clearTimeout(espera);
+    espera = setTimeout(consultar, pixVencidoNoServidor || Date.now() - inicioDaEspera >= JANELA_CURTA_MS ? ESPERA_LONGA_MS : ESPERA_CURTA_MS);
+  }
+  function pararEspera() {
+    esperando = false;
+    if (espera !== null) clearTimeout(espera);
+    espera = null;
+  }
+  function consultarAgora() {
+    if (!esperando || !atual) return;
+    if (espera !== null) clearTimeout(espera);
+    espera = null;
+    consultar();
+  }
+  function consultar() {
+    espera = null;
+    // Um pedido por vez: o que está no caminho agenda o próximo quando voltar.
+    if (!atual || consultando) return;
+    consultando = true;
+    var pedido = atual;
+    var comPix = pedido.meio === "pix" && (pixCodigo.value === "" || passos.pix.hidden);
+    C.pedir("GET", caminhoDoEstado(pedido, comPix), undefined, token).then(function (resposta) {
+      consultando = false;
+      if (pedido !== atual || !esperando) return;
+      if (!resposta.ok) {
+        var erro = resposta.json.erro;
+        if (falhaDaConta(erro)) return;
+        if (erro === "cobranca_invalida") return terminar("cancelada", {});
+        // Sem internet ou servidor fora do ar: tenta de novo na próxima volta do relógio.
+        return agendar();
+      }
+      aplicarEstado(resposta.json, "estado");
+      agendar();
+    });
+  }
+  if (typeof document.addEventListener === "function") {
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") consultarAgora();
+    });
+  }
+  window.addEventListener("pageshow", function () { consultarAgora(); });
+
+  // Uma recusa de uma tentativa que já existia antes do último envio do cartão: velha (o envio novo ainda não chegou ao
+  // servidor, ou não chegou nunca).
+  function recusaVelha(dados) {
+    var numeroDela = numero(dados.tentativa);
+    return atual.meio === "credito" && atual.antesDoEnvio !== null && numeroDela !== null && numeroDela <= atual.antesDoEnvio;
+  }
+
+  // O que cada estado faz na página. `origem`: "cartao" (a resposta do envio do cartão), "estado" (a consulta), "pix"
+  // (a resposta do "Gerar outro QR") ou "retomada" (a cobrança guardada, ao abrir a página).
+  function aplicarEstado(dados, origem) {
+    if (!atual) return;
+    var estado = texto(dados.estado);
+    if (numero(dados.valor_centavos) !== null) atual.valor_centavos = dados.valor_centavos;
+    if (typeof dados.renovacao === "boolean") atual.renovacao = dados.renovacao;
+    var velha = estado === "recusado" && recusaVelha(dados);
+    var numeroDela = numero(dados.tentativa);
+    if (numeroDela !== null && numeroDela > atual.tentativa) atual.tentativa = numeroDela;
+    // Sem tentativa nova no servidor depois do envio do cartão: nada novo chegou lá.
+    var nadaNovo = atual.meio === "credito" && (velha || estado === "aguardando");
+    if (!nadaNovo) semTentativaNova = 0;
+    if (estado === "pago" || estado === "revisao" || estado === "cancelada") return terminar(estado, dados);
+    // Recusa só existe no cartão, e vencimento só no Pix: no outro meio, a cobrança não vale mais.
+    if (estado === "recusado" && !velha) return atual.meio === "credito" ? recusado(dados) : terminar("cancelada", dados);
+    if (estado === "vencido") return atual.meio === "pix" ? pixVencido() : terminar("cancelada", dados);
+    // Com a confirmação do banco aberta, os outros estados não mexem no quadro: o banco ainda está com a pessoa.
+    if (desafioAberto) return;
+    if (estado === "desafio") return origem === "cartao" ? abrirDesafio(dados.desafio) : confirmando();
+    if (nadaNovo) {
+      if (origem === "retomada") return abrirCartao();
+      if (origem === "cartao" || modoDaEspera !== "") return semEnvioNovo();
+      return;
+    }
+    if (estado === "aguardando") {
+      // Pix: o código chega na retomada, ou quando a página estava sem ele (vencido, ou a resposta não trouxe).
+      if (origem === "retomada" || passos.pix.hidden || (pixCodigo.value === "" && lerPix(dados.pix, dados.agora))) mostrarPix(dados.pix, dados.agora);
+      return;
+    }
+    if (estado === "em_analise") return emAnalise();
+    // confirmando ou um estado que esta página não conhece: segue perguntando, sem oferecer outro cartão.
+    confirmando();
+  }
+
+  // ----- Fim: pago, revisão, cancelada; confirmando e em análise (sem saber ainda)
+
+  // "confirmando" (a página espera, sem saída ainda) ou "analise" (o banco analisa; a saída para o painel à vista).
+  var modoDaEspera = "";
+  var vigia = null;
+  var semTentativaNova = 0;
+  var envioDoCartao = 0;
+
+  function mostrarResultado(titulo, frase, tipo, botoes) {
+    el("titulo-resultado").textContent = titulo;
+    resultadoTexto.textContent = frase;
+    resultadoTexto.className = "aviso" + (tipo ? " aviso--" + tipo : "");
+    resultadoPainel.hidden = botoes !== "painel";
+    resultadoRecomecar.hidden = botoes !== "recomecar";
+    mostrarPasso("resultado");
+  }
+  function terminar(estado, dados) {
+    var plano = nomeDoPlano(atual ? atual.plano : "");
+    var renova = typeof dados.renovacao === "boolean" ? dados.renovacao : Boolean(atual && atual.renovacao);
+    parar();
+    apagarCobranca();
+    atual = null;
+    if (estado === "pago") {
+      var frase = renova && dados.valida_ate && C.data(dados.valida_ate)
+        ? "Seu plano " + plano + " vale até " + C.data(dados.valida_ate) + "."
+        : "O plano " + plano + " já vale na sua conta. Pode levar alguns minutos para aparecer.";
+      return mostrarResultado("Pagamento confirmado", frase, "ok", "painel");
+    }
+    if (estado === "revisao") {
+      return mostrarResultado("Pagamento recebido", "Recebemos o pagamento. Ele precisa de uma conferência da equipe; a resposta chega por e-mail.", "breve", "painel");
+    }
+    mostrarResultado("Pagamento encerrado", C.frase("cobranca_invalida"), "", "recomecar");
+  }
+  function confirmando() {
+    fecharDesafio();
+    if (modoDaEspera === "analise") return emAnalise();
+    if (modoDaEspera !== "confirmando" || passos.resultado.hidden) {
+      modoDaEspera = "confirmando";
+      mostrarResultado("Confirmando o pagamento", FRASE_DE_CONFIRMANDO, "breve", "");
+    }
+    vigiarDemora();
+    esperarConfirmacao();
+  }
+  // O banco está analisando: a saída para o painel, com a cobrança guardada na aba, e a página segue perguntando.
+  function emAnalise() {
+    fecharDesafio();
+    pararVigia();
+    if (modoDaEspera !== "analise" || passos.resultado.hidden) {
+      modoDaEspera = "analise";
+      mostrarResultado("Pagamento em análise", FRASE_DE_ANALISE, "breve", "painel");
+    }
+    esperarConfirmacao();
+  }
+  // Já há um pagamento vivo ou recém-recebido desta inscrição: a frase, o painel, e a página não pergunta mais.
+  function emAndamento() {
+    parar();
+    mostrarResultado("Pagamento em andamento", C.frase("pagamento_em_andamento"), "breve", "painel");
+  }
+  // Dois minutos confirmando, ou com o quadro do banco aberto: a saída aparece.
+  function vigiarDemora() {
+    if (vigia !== null) return;
+    vigia = setTimeout(function () {
+      vigia = null;
+      if (!atual) return;
+      if (desafioAberto) return demoraNoBanco();
+      if (modoDaEspera === "confirmando") emAnalise();
+    }, DEMORA_DA_CONFIRMACAO_MS);
+  }
+  function pararVigia() {
+    if (vigia !== null) clearTimeout(vigia);
+    vigia = null;
+  }
+  function sairDaEspera() {
+    pararVigia();
+    modoDaEspera = "";
+    semTentativaNova = 0;
+  }
+  // O servidor segue sem tentativa nova depois do envio do cartão: na segunda resposta assim (ou passados 20 s do
+  // envio), o cartão não chegou lá, e a página volta a ele.
+  function semEnvioNovo() {
+    semTentativaNova += 1;
+    if (semTentativaNova >= RESPOSTAS_SEM_ENVIO || Date.now() - envioDoCartao >= PRAZO_SEM_ENVIO_MS) return naoEnviado();
+    confirmando();
+  }
+  function naoEnviado() {
+    pararEspera();
+    fecharDesafio();
+    sairDaEspera();
+    abrirCartao();
+    C.anunciar(cartaoStatus, FRASE_SEM_ENVIO, "");
+    cartaoUsarPix.hidden = false;
+  }
+
+  // Para tudo o que corre: a espera, o contador, o quadro do banco, o cartão e a vigia da demora.
+  function parar() {
+    pararEspera();
+    pararContagem();
+    fecharDesafio();
+    desmontarCartao();
+    sairDaEspera();
+    pixVencidoNoServidor = false;
+  }
+  resultadoRecomecar.addEventListener("click", function () {
+    atual = null;
+    apagarCobranca();
+    C.anunciar(pgStatus, "", "");
+    mostrarPasso("escolha");
+  });
+
+  function retomar(guardada) {
+    atual = guardada;
+    atual.email = opcoes.conta.email;
+    carregando.textContent = "Retomando o seu pagamento.";
+    carregando.hidden = false;
+    C.pedir("GET", caminhoDoEstado(guardada, guardada.meio === "pix"), undefined, token).then(function (resposta) {
+      carregando.hidden = true;
+      if (guardada !== atual) return;
+      if (!resposta.ok) {
+        var erro = resposta.json.erro;
+        if (falhaDaConta(erro)) return;
+        atual = null;
+        // Só a cobrança que o servidor não reconhece sai da aba; nas outras falhas, o "Tentar de novo" a retoma.
+        if (erro !== "cobranca_invalida") return mostrarSemResposta(erro);
+        apagarCobranca();
+        return mostrarPasso("escolha");
+      }
+      aplicarEstado(resposta.json, "retomada");
+    });
+  }
+
+  // ----- Cartão de crédito: o SDK do Mercado Pago (só agora) e o Card Payment Brick
+
+  var sdk = null;
+  var mercadoPago = null;
+  var cartao = null;
+  var geracaoDoCartao = 0;
+  var cartaoMontando = false;
+  var cartaoPronto = false;
+  var pagandoCartao = false;
+
+  // Antes de qualquer script de fora, o endereço fica sem parâmetros (nada do que veio na URL chega ao SDK).
+  function enderecoSemParametros() {
+    try {
+      if (window.location.search && window.history && typeof window.history.replaceState === "function") {
+        window.history.replaceState(null, "", window.location.pathname + (window.location.hash || ""));
+      }
+    } catch (e) { /* fica como está */ }
+  }
+  function carregarSdk() {
+    if (typeof window.MercadoPago === "function") return Promise.resolve(window.MercadoPago);
+    if (sdk) return sdk;
+    enderecoSemParametros();
+    sdk = new Promise(function (resolver, recusar) {
+      var script = document.createElement("script");
+      var relogio = null;
+      var desistir = function () {
+        if (relogio !== null) clearTimeout(relogio);
+        relogio = null;
+        sdk = null;
+        if (script.parentNode) script.parentNode.removeChild(script);
+        recusar(new Error("sdk"));
+      };
+      relogio = setTimeout(desistir, ESPERA_DO_SDK_MS);
+      script.src = SDK_DO_MERCADO_PAGO;
+      script.async = true;
+      script.onload = function () {
+        if (relogio !== null) clearTimeout(relogio);
+        relogio = null;
+        if (typeof window.MercadoPago === "function") return resolver(window.MercadoPago);
+        desistir();
+      };
+      script.onerror = desistir;
+      document.head.appendChild(script);
+    });
+    return sdk;
+  }
+
+  function abrirCartao() {
+    mostrarPasso("cartao");
+    el("cartao-resumo").textContent = resumo();
+    cartaoUsarPix.hidden = true;
+    cartaoMudar.hidden = false;
+    cartaoMudar.disabled = false;
+    C.anunciar(cartaoStatus, "", "");
+    if (cartao || cartaoMontando) return;
+    cartaoMontando = true;
+    cartaoPronto = false;
+    cartaoCarregando.hidden = false;
+    var geracao = geracaoDoCartao;
+    carregarSdk().then(function (MercadoPago) {
+      if (geracao !== geracaoDoCartao) return;
+      montarCartao(MercadoPago, geracao);
+    }, function () {
+      if (geracao === geracaoDoCartao) falhaDoCartao();
+    });
+  }
+  function montarCartao(MercadoPago, geracao) {
+    var configuracao = {
+      initialization: { amount: atual.valor_centavos / 100, payer: { email: atual.email } },
+      customization: {
+        paymentMethods: { minInstallments: 1, maxInstallments: 1, types: { excluded: ["debit_card", "prepaid_card"] } }
+      },
+      callbacks: {
+        onReady: function () {
+          if (geracao !== geracaoDoCartao) return;
+          cartaoPronto = true;
+          cartaoCarregando.hidden = true;
+        },
+        onError: function (erro) {
+          if (geracao !== geracaoDoCartao) return;
+          // Antes de abrir, ou um erro que impede o cartão: o Pix. Os outros o próprio Brick mostra.
+          if (!cartaoPronto || (erro && erro.type === "critical")) falhaDoCartao();
+        },
+        // Uma Promise que resolve depois da resposta do servidor (o Brick espera por ela com o botão travado).
+        onSubmit: function (dadosDoCartao) {
+          return new Promise(function (resolver) {
+            enviarCartao(dadosDoCartao || {}).then(function () { resolver(); }, function () { resolver(); });
+          });
+        }
+      }
+    };
+    try {
+      if (numero(atual.valor_centavos) === null || !opcoes.chave_publica) throw new Error("cartao");
+      if (!mercadoPago) mercadoPago = new MercadoPago(opcoes.chave_publica, { locale: "pt-BR" });
+      Promise.resolve(mercadoPago.bricks().create("cardPayment", "cartao-brick", configuracao)).then(function (controle) {
+        if (geracao !== geracaoDoCartao) {
+          if (controle && typeof controle.unmount === "function") controle.unmount();
+          return;
+        }
+        cartaoMontando = false;
+        cartao = controle || {};
+      }, function () {
+        if (geracao === geracaoDoCartao) falhaDoCartao();
+      });
+    } catch (e) {
+      falhaDoCartao();
+    }
+  }
+  function desmontarCartao() {
+    geracaoDoCartao += 1;
+    if (cartao && typeof cartao.unmount === "function") {
+      try { cartao.unmount(); } catch (e) { /* já saiu */ }
+    }
+    cartao = null;
+    cartaoMontando = false;
+    cartaoPronto = false;
+    pagandoCartao = false;
+    cartaoCarregando.hidden = true;
+    limpar(el("cartao-brick"));
+  }
+  function falhaDoCartao() {
+    desmontarCartao();
+    C.anunciar(cartaoStatus, "O pagamento com cartão não abriu. Use o Pix.", "");
+    cartaoUsarPix.hidden = false;
+  }
+
+  // O envio do cartão: uma ficha nova da verificação de segurança a cada tentativa, e nunca o valor.
+  function enviarCartao(dados) {
+    if (pagandoCartao || !atual) return Promise.resolve();
+    pagandoCartao = true;
+    cartaoMudar.disabled = true;
+    cartaoUsarPix.hidden = true;
+    var pedido = atual;
+    var status = cartaoStatus;
+    var pagador = dados.payer && typeof dados.payer === "object" ? dados.payer : {};
+    var identificacao = pagador.identification && typeof pagador.identification === "object" ? pagador.identification : {};
+    C.anunciar(status, "Enviando o pagamento.", "");
+    return C.fichaDoTurnstile(document.getElementById("pg-desafio-cartao"), status).then(function (ficha) {
+      var corpo = {
+        cobranca: pedido.cobranca,
+        chave: pedido.chave,
+        token: String(dados.token || ""),
+        payment_method_id: String(dados.payment_method_id || ""),
+        issuer_id: String(dados.issuer_id || ""),
+        cpf: String(identificacao.number || ""),
+        turnstile: ficha
+      };
+      if (typeof window.MP_DEVICE_SESSION_ID === "string" && window.MP_DEVICE_SESSION_ID !== "") corpo.dispositivo = window.MP_DEVICE_SESSION_ID;
+      // A última tentativa conhecida antes deste envio: uma recusa com número até ela é velha.
+      pedido.antesDoEnvio = pedido.tentativa;
+      envioDoCartao = Date.now();
+      semTentativaNova = 0;
+      return C.pedir("POST", "/api/conta/pagamento/cartao", corpo, token, PRAZO_DO_CARTAO_MS);
+    }, function () { return { ok: false, json: { erro: "turnstile_invalido" } }; }).then(function (resposta) {
+      pagandoCartao = false;
+      cartaoMudar.disabled = false;
+      if (pedido !== atual) return;
+      if (resposta.ok) return aplicarEstado(resposta.json, "cartao");
+      erroDoCartao(resposta.json.erro);
+    });
+  }
+  function erroDoCartao(erro) {
+    if (falhaDaConta(erro)) return;
+    if (erro === "pagamento_em_andamento") return emAndamento();
+    // Sem resposta, ou servidor fora do ar: o pagamento pode ter saído. Confirma pelo estado, nunca "tente outro cartão".
+    if (ERROS_SEM_ENVIO.indexOf(erro) === -1) return confirmando();
+    if (erro === "cobranca_invalida") return terminar("cancelada", {});
+    C.anunciar(cartaoStatus, C.frase(erro), "");
+    if (erro === "tentativas_esgotadas" || erro === "meio_indisponivel" || erro === "cartao_pausado") {
+      desmontarCartao();
+      apagarCobranca();
+      cartaoUsarPix.hidden = false;
+      return;
+    }
+    if (erro === "troca_de_plano" || erro === "conta_preexistente") {
+      desmontarCartao();
+      apagarCobranca();
+      return;
+    }
+    // A verificação de segurança ou dados recusados antes do envio: o cartão continua, e o Pix fica à mão.
+    cartaoUsarPix.hidden = false;
+  }
+  // A recusa: o motivo e as saídas. Com `tentativas_restantes` igual a 0 (só na resposta do envio do cartão), nenhum
+  // convite a outro cartão: o Brick sai, a cobrança sai da aba, e fica à vista só o caminho do Pix.
+  function recusado(dados) {
+    pararEspera();
+    fecharDesafio();
+    sairDaEspera();
+    if (passos.cartao.hidden) abrirCartao();
+    var motivo = dados.motivo;
+    var frase = Object.prototype.hasOwnProperty.call(MOTIVOS, motivo) ? MOTIVOS[motivo] : MOTIVOS.outro;
+    // A frase que já traz a saída dela (termina com ponto) não ganha a saída de sempre.
+    var comSaida = /\.$/.test(frase);
+    if (numero(dados.tentativas_restantes) === 0) {
+      // Só a causa (a primeira frase do motivo): a saída que o motivo traga ("Use um cartão de crédito...") não vale.
+      var ponto = frase.indexOf(". ");
+      var causa = ponto === -1 ? frase.replace(/\.$/, "") : frase.slice(0, ponto);
+      desmontarCartao();
+      apagarCobranca();
+      C.anunciar(cartaoStatus, causa + ". " + FRASE_SEM_TENTATIVAS, "");
+      cartaoMudar.hidden = true;
+      cartaoUsarPix.hidden = false;
+      focar(cartaoUsarPix);
+      return;
+    }
+    C.anunciar(cartaoStatus, comSaida ? frase : frase + ". Você pode tentar de novo aqui ou pagar com Pix.", "");
+    cartaoUsarPix.hidden = false;
+  }
+
+  // Trocar para o Pix: uma cobrança nova, com o Pix, com o plano e a cobrança da que estava aberta (não os do
+  // formulário, que na retomada está no padrão) e os mesmos dados da nota.
+  function trocarParaPix() {
+    var base = atual;
+    var plano = base && PLANOS.indexOf(base.plano) !== -1 ? base.plano : escolhido("plano");
+    var periodo = base && periodoValido(base.periodo) ? base.periodo : escolhido("periodo");
+    parar();
+    apagarCobranca();
+    atual = null;
+    C.anunciar(cartaoStatus, "", "");
+    marcar("plano", plano);
+    marcar("periodo", periodo);
+    marcar("meio", "pix");
+    atualizarValor();
+    mostrarPasso("escolha");
+    pagar({ plano: plano, periodo: periodo, meio: "pix" });
+  }
+  cartaoUsarPix.addEventListener("click", trocarParaPix);
+  // De volta à escolha (antes de enviar o cartão, ou com o Pix vencido): tudo para, e a cobrança sai da aba.
+  function voltarAEscolha() {
+    var base = atual;
+    parar();
+    apagarCobranca();
+    atual = null;
+    C.anunciar(cartaoStatus, "", "");
+    C.anunciar(pgStatus, "", "");
+    escolherComo(base);
+    mostrarPasso("escolha");
+  }
+  cartaoMudar.addEventListener("click", function () {
+    if (pagandoCartao) return;
+    voltarAEscolha();
+  });
+
+  // ----- A confirmação do banco (3DS): o quadro e o formulário nesta página, no mesmo instante da resposta (o banco
+  // espera o começo em até 30 segundos). O fim vem pela mensagem COMPLETE do quadro, e o resultado, pela rota de estado.
+
+  var desafioAberto = false;
+  function abrirDesafio(desafio) {
+    if (!desafio || typeof desafio.url !== "string" || !/^https:\/\/[^\s"<>]+$/.test(desafio.url) || typeof desafio.creq !== "string" || desafio.creq === "") {
+      return confirmando();
+    }
+    fecharDesafio();
+    mostrarPasso("desafio");
+    var estreita = !(numero(window.innerWidth) > 980);
+    var quadro = document.createElement("iframe");
+    quadro.setAttribute("name", NOME_DO_QUADRO);
+    quadro.setAttribute("title", "Confirmação do banco");
+    quadro.setAttribute("width", estreita ? "100%" : "500");
+    quadro.setAttribute("height", estreita ? "440" : "600");
+    var envio = document.createElement("form");
+    envio.setAttribute("method", "post");
+    envio.setAttribute("action", desafio.url);
+    envio.setAttribute("target", NOME_DO_QUADRO);
+    var campo = document.createElement("input");
+    campo.setAttribute("type", "hidden");
+    campo.setAttribute("name", "creq");
+    campo.setAttribute("value", desafio.creq);
+    campo.value = desafio.creq;
+    envio.appendChild(campo);
+    desafioCaixa.appendChild(quadro);
+    desafioCaixa.appendChild(envio);
+    desafioAberto = true;
+    if (typeof envio.submit === "function") envio.submit();
+    // Dois minutos com o quadro aberto: a saída para o painel aparece embaixo dele.
+    pararVigia();
+    vigiarDemora();
+    // Se a mensagem do fim não vier, a rota de estado também diz quando terminou.
+    esperarConfirmacao();
+  }
+  function fecharDesafio() {
+    desafioAberto = false;
+    limpar(desafioCaixa);
+    desafioDemora.textContent = "";
+    desafioPainel.hidden = true;
+  }
+  // O quadro continua (a pessoa pode estar no meio da confirmação): só aparecem a frase e o "Voltar ao painel". Quem
+  // sai deixa a confirmação parada, e o banco cancela o pagamento em alguns minutos (DESENHO, seção 10.4, item 5).
+  function demoraNoBanco() {
+    C.anunciar(desafioDemora, FRASE_DA_DEMORA_NO_BANCO, "breve");
+    desafioPainel.hidden = false;
+  }
+  window.addEventListener("message", function (evento) {
+    var dados = evento ? evento.data : null;
+    if (!desafioAberto || !dados || typeof dados !== "object" || dados.status !== "COMPLETE") return;
+    // A mensagem só diz que o banco terminou; uma mensagem forjada não paga nada: quem diz o resultado é o servidor.
+    confirmando();
+    consultarAgora();
+  });
+
+  abrir();
+})();
+</script>
+</body>
+</html>

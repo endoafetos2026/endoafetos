@@ -115,7 +115,7 @@
   <!-- ==== CANAIS:FIM ==== -->
 </main>
 <p class="rodape">EndoAfetos, Salvador, Bahia</p>
-<script src="../comum/conta.js?v=597c3da87b"></script>
+<script src="../comum/conta.js?v=75818ec6d7"></script>
 <script>
 (function () {
   "use strict";
@@ -191,7 +191,7 @@
       dd.textContent = C.dinheiro(pagamento.valor_centavos) + " em " + C.data(pagamento.pago_em);
       dd.hidden = false;
       document.getElementById("arrependimento").textContent = pagamento.arrependimento_ate
-        ? "Arrependimento: até " + C.data(pagamento.arrependimento_ate) + ", sem ter conversado depois do pagamento, o valor volta na hora."
+        ? "Arrependimento: até " + C.data(pagamento.arrependimento_ate) + ", com ou sem uso da assistente, o reembolso pode ser pedido na página de pagamento. Depois dessa data, não há reembolso."
         : "";
     }
     if (conta.institucional) document.getElementById("bloco-pagamento").hidden = true;

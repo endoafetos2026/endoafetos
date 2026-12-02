@@ -39,7 +39,7 @@
       <label><input type="radio" name="periodo" value="anual"> <span>Anual (365 dias, vale 10 mensalidades)</span></label>
     </fieldset>
     <h2>Dados para a nota fiscal</h2>
-    <p class="dica">Usados só para emitir a nota fiscal, que a lei exige. O CPF é guardado cifrado e só aparece mascarado.</p>
+    <p class="dica">Usados para emitir a nota fiscal, que a lei exige, e para identificar quem paga junto ao Mercado Pago. O CPF é guardado cifrado e só aparece mascarado.</p>
     <div class="campo"><label for="pg-nome">Nome civil completo</label><input id="pg-nome" autocomplete="name" maxlength="150"></div>
     <div class="campo"><label for="pg-cpf">CPF</label><input id="pg-cpf" inputmode="numeric" autocomplete="off" maxlength="14"></div>
     <div class="campo"><label for="pg-cep">CEP</label><input id="pg-cep" inputmode="numeric" autocomplete="postal-code" maxlength="9"></div>
@@ -56,10 +56,10 @@
 
   <h2 id="titulo-reembolso">Pedir reembolso</h2>
   <form id="reembolso" class="cartao" novalidate aria-labelledby="titulo-reembolso">
-    <p>Em até 7 dias depois do pagamento, e sem ter conversado com a assistente depois dele, o valor volta na hora. Fora disso, a equipe analisa o pedido e responde por e-mail.</p>
+    <p>Em até 7 dias depois do pagamento, com ou sem uso da assistente, o reembolso é pedido na hora ao Mercado Pago: o valor volta pelo mesmo meio do pagamento, no prazo dele, e os dias de acesso desse pagamento são retirados. Depois desse prazo, não há reembolso.</p>
     <div class="campo"><label for="re-protocolo">Protocolo</label><input id="re-protocolo" autocomplete="off" maxlength="12" placeholder="ABCD-EFGH"></div>
     <div class="campo"><label for="re-email">E-mail da inscrição</label><input id="re-email" type="email" autocomplete="email" maxlength="254"></div>
-    <div class="campo"><label for="re-motivo">Motivo (opcional)</label><textarea id="re-motivo" rows="3" maxlength="500"></textarea></div>
+    <div class="campo"><label for="re-motivo">Motivo (opcional)</label><textarea id="re-motivo" rows="3" maxlength="300"></textarea></div>
     <div id="re-desafio"></div>
     <p id="re-status" class="status" role="status" aria-live="polite"></p>
     <button class="btn btn--contorno" type="submit">Pedir reembolso</button>
@@ -82,7 +82,7 @@
   <!-- ==== CANAIS:FIM ==== -->
 </main>
 <p class="rodape">EndoAfetos, Salvador, Bahia</p>
-<script src="../comum/conta.js?v=597c3da87b"></script>
+<script src="../comum/conta.js?v=75818ec6d7"></script>
 <script>
 (function () {
   "use strict";
@@ -106,10 +106,14 @@
   }
 
   var emBreve = document.getElementById("em-breve");
+  // 02/12: o reembolso tem chave própria no servidor (saude.reembolso, ligada também com PAGAMENTO=admin, em que
+  // saude.pagamento é false). Com o pagamento "em breve", o botão de reembolso continua valendo para quem já pagou; o
+  // de pagar fica travado.
+  var reembolsoAberto = false;
   function mostrarEmBreve() {
     emBreve.hidden = false;
     document.querySelector("#pagar button").disabled = true;
-    document.querySelector("#reembolso button").disabled = true;
+    document.querySelector("#reembolso button").disabled = !reembolsoAberto;
   }
   // "Em breve" só quando o servidor responde que o pagamento está fechado. Sem internet, a página diz isso.
   // 27/11 (painel da usuária): com a conta aberta nesta aba e o plano no endereço (?plano=, vindo da aba Plano do
@@ -149,6 +153,7 @@
   }
   C.consultarSaude().then(function (resultado) {
     if (resultado.erro === "rede" || resultado.erro === "indisponivel") return C.anunciar(document.getElementById("pg-status"), C.frase(resultado.erro), "");
+    reembolsoAberto = Boolean(resultado.saude) && resultado.saude.reembolso === true;
     var aberto = Boolean(resultado.saude) && resultado.saude.inscricao === true && resultado.saude.pagamento === true;
     if (!aberto) return vindoDoPainel ? mostrarEmBrevePeloPainel() : mostrarEmBreve();
     if (vindoDoPainel) preencherPelaConta();
@@ -187,8 +192,8 @@
   });
 
   var ESTADOS_DO_REEMBOLSO = {
-    feito: ["Reembolso feito. O valor volta pelo mesmo meio do pagamento, no prazo do Mercado Pago. O acesso foi encerrado.", "ok"],
-    processando: ["Reembolso em processamento. Avisaremos por e-mail quando concluir.", "breve"],
+    feito: ["Reembolso feito. O valor volta pelo mesmo meio do pagamento, no prazo do Mercado Pago, e os dias de acesso desse pagamento foram retirados.", "ok"],
+    processando: ["Reembolso em processamento no Mercado Pago. Confira de novo nesta página daqui a algumas horas.", "breve"],
     em_analise: ["Seu pedido está com a equipe para análise. A resposta chega por e-mail.", "breve"],
     manual: ["A equipe vai concluir o reembolso por fora e avisa por e-mail.", "breve"]
   };
