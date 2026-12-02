@@ -21,6 +21,9 @@
 .resumo { font-weight: 700; }
 .acoes { display: flex; flex-wrap: wrap; margin: .25rem 0 0; }
 .acoes > .btn { margin: 0 .5rem .5rem 0; }
+.acoes > .btn--grande { margin-right: 0; }
+/* O caminho secundário da tela de pago: uma ligação, sem cara de botão, com o alvo de 44 px. */
+.discreta { display: inline-flex; align-items: center; min-height: 44px; font-size: .95rem; }
 .btn--grande { width: 100%; min-height: 56px; font-size: 1.1rem; }
 /* O aviso que não pode passar despercebido antes do botão (a troca de plano pedida pelo endereço). */
 .aviso--destaque { font-weight: 700; }
@@ -157,6 +160,8 @@
     </div>
     <!-- Com ?plano= de outro plano e um plano pago valendo: em destaque, que aqui só se renova o de agora. -->
     <p id="troca-aviso" class="aviso aviso--destaque" hidden></p>
+    <!-- A informação do arrependimento vem antes da compra, discreta; o pedido fica em Minha conta (02/12). -->
+    <p id="desistir" class="dica">Você pode desistir em até 7 dias e receber o valor de volta, pedindo em Minha conta. Veja os <a href="../../termos/" target="_blank" rel="noopener">Termos</a>.</p>
     <div id="pg-desafio"></div>
     <p id="pg-status" class="status" role="status" aria-live="polite"></p>
     <button id="pagar" class="btn btn--grande" type="submit">Gerar o código Pix</button>
@@ -220,18 +225,11 @@
     <h2 id="titulo-resultado" tabindex="-1">Pagamento</h2>
     <p id="resultado-texto" class="aviso" role="status" aria-live="polite"></p>
     <p class="acoes">
+      <a id="resultado-usar" class="btn btn--grande" href="../conversa/" hidden>Começar a usar a assistente</a>
+      <a id="resultado-pagamentos" class="discreta" href="../" hidden>Ver meus pagamentos</a>
       <a id="resultado-painel" class="btn" href="../conversa/" hidden>Voltar ao painel</a>
       <button id="resultado-recomecar" class="btn btn--contorno" type="button" hidden>Começar de novo</button>
     </p>
-  </section>
-
-  <!-- O reembolso continua sendo pedido na página de pagamento e reembolso de antes (regra de 01/12). A frase é a do
-       item "Arrependimento" dos Termos (assistente/termos/), e o teste confere que é a mesma. -->
-  <section id="reembolso" class="cartao" aria-labelledby="titulo-reembolso">
-    <h2 id="titulo-reembolso">Reembolso</h2>
-    <p>Em até 7 dias depois do pagamento, com ou sem uso da assistente, o reembolso é pedido na hora ao Mercado Pago: o valor volta pelo mesmo meio do pagamento, no prazo dele, e os dias de acesso desse pagamento são retirados. Depois desse prazo, não há reembolso.</p>
-    <p>O pedido usa o protocolo da sua inscrição, que aparece em <a href="../">Minha conta</a>.</p>
-    <a class="btn btn--contorno" href="../../pagamento/#titulo-reembolso">Pedir reembolso</a>
   </section>
   <!-- ==== CANAIS:INICIO ==== -->
   <section class="rodape-canais" aria-labelledby="titulo-canais">
@@ -250,7 +248,7 @@
   </nav>
   <!-- ==== CANAIS:FIM ==== -->
 </main>
-<script src="../../comum/conta.js?v=75818ec6d7"></script>
+<script src="../../comum/conta.js?v=e5a2704057"></script>
 <script>
 // Pagamento dentro da conta (02/12/2026, pedido do Carlos: "nunca saindo do site"; DESENHO-PAGAMENTO-NO-SITE.md,
 // seções 9 e 10, que é o contrato das rotas, com os acréscimos de 10.5). A pessoa escolhe o plano, a cobrança e o meio,
@@ -261,6 +259,7 @@
 // Quem fixa o valor, as parcelas e o meio é o servidor: a página nunca manda valor. O resultado (pago, revisão,
 // recusado...) vem só das rotas do servidor; nenhuma mensagem de outra janela vale como pagamento. O prazo do Pix conta
 // pela hora do servidor (`agora`), e o código só sai da tela quando o servidor diz que venceu.
+// Depois de pago, o convite é usar a assistente; o pedido de desistência fica em Minha conta, com os pagamentos.
 // Todo passo de espera tem saída: o "Voltar ao painel" (com a cobrança guardada na aba), outro código, outro meio.
 // Todo texto vindo do servidor entra por textContent. Nada fica guardado no navegador além da entrada da conta (do
 // script comum) e, nesta aba, da cobrança aberta por até 2 horas (para retomar o Pix na volta do app do banco).
@@ -354,6 +353,8 @@
   var desafioDemora = el("desafio-demora");
   var desafioPainel = el("desafio-painel");
   var resultadoTexto = el("resultado-texto");
+  var resultadoUsar = el("resultado-usar");
+  var resultadoPagamentos = el("resultado-pagamentos");
   var resultadoPainel = el("resultado-painel");
   var resultadoRecomecar = el("resultado-recomecar");
 
@@ -1038,10 +1039,14 @@
   var semTentativaNova = 0;
   var envioDoCartao = 0;
 
+  // `botoes`: "usar" (só depois de pago: o convite a usar a assistente e, discreto, o caminho dos pagamentos), "painel"
+  // (a espera que pode ser deixada, ou a conferência da equipe), "recomecar" ou nada.
   function mostrarResultado(titulo, frase, tipo, botoes) {
     el("titulo-resultado").textContent = titulo;
     resultadoTexto.textContent = frase;
     resultadoTexto.className = "aviso" + (tipo ? " aviso--" + tipo : "");
+    resultadoUsar.hidden = botoes !== "usar";
+    resultadoPagamentos.hidden = botoes !== "usar";
     resultadoPainel.hidden = botoes !== "painel";
     resultadoRecomecar.hidden = botoes !== "recomecar";
     mostrarPasso("resultado");
@@ -1053,13 +1058,16 @@
     apagarCobranca();
     atual = null;
     if (estado === "pago") {
-      var frase = renova && dados.valida_ate && C.data(dados.valida_ate)
-        ? "Seu plano " + plano + " vale até " + C.data(dados.valida_ate) + "."
-        : "O plano " + plano + " já vale na sua conta. Pode levar alguns minutos para aparecer.";
-      return mostrarResultado("Pagamento confirmado", frase, "ok", "painel");
+      var validade = C.data(dados.valida_ate);
+      // Pago, sem a liberação ainda (a validade vem com ela): recebido, e o plano passa a valer em seguida.
+      if (!validade) return mostrarResultado("Pagamento recebido", "O plano " + plano + " passa a valer em alguns minutos.", "ok", "usar");
+      var frase = renova ? "Seu plano " + plano + " vale até " + validade + "."
+        : "O plano " + plano + " já vale na sua conta, até " + validade + ".";
+      return mostrarResultado("Pagamento confirmado", frase, "ok", "usar");
     }
+    // Recebido, à espera da conferência da equipe: não é a tela de sucesso, e nada promete o plano.
     if (estado === "revisao") {
-      return mostrarResultado("Pagamento recebido", "Recebemos o pagamento. Ele precisa de uma conferência da equipe; a resposta chega por e-mail.", "breve", "painel");
+      return mostrarResultado("Pagamento recebido", "Ele precisa de uma conferência da equipe; a resposta chega por e-mail.", "breve", "painel");
     }
     mostrarResultado("Pagamento encerrado", C.frase("cobranca_invalida"), "", "recomecar");
   }
