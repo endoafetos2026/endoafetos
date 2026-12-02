@@ -537,6 +537,7 @@ var EndoAfetosV1 = (function () {
     assinatura_inativa: "Não encontramos uma assinatura ativa nesta conta. Se você acabou de pagar, aguarde a liberação por e-mail.",
     estado_invalido: "Esta inscrição não pode receber pagamento agora. Fale com a equipe.",
     reembolso_indisponivel: "Não encontramos pagamento para reembolsar com estes dados.",
+    reembolso_fora_do_prazo: "O prazo de 7 dias para pedir o reembolso já terminou. Em caso de dúvida, fale com a equipe pelo e-mail endoafetos@endoafetos.com.br.",
     turnstile_invalido: "Não foi possível confirmar a verificação de segurança. Tente de novo.",
     muitas_requisicoes: "Muitas tentativas em pouco tempo: aguarde alguns minutos.",
     dados_invalidos: "Confira os campos e tente de novo.",
@@ -548,6 +549,15 @@ var EndoAfetosV1 = (function () {
     limite_de_relatorios: "Você já gerou os 4 relatórios deste mês. A contagem recomeça no dia 1º do mês que vem.",
     sem_registros: "Não há registros do diário neste período. Escolha outro período ou registre alguns dias antes.",
     bitacora_indisponivel: "O diário não está disponível nesta conta agora.",
+    // Pagamento dentro da conta (02/12/2026): Pix e cartão sem sair do site.
+    tentativas_esgotadas: "Muitas tentativas com cartão. Use o Pix ou tente amanhã.",
+    troca_de_plano: "Você já tem outro plano valendo. A troca de plano ainda não está disponível.",
+    cobranca_invalida: "Este pagamento não vale mais. Comece de novo.",
+    meio_indisponivel: "Este meio não está disponível agora. Use o Pix.",
+    conta_preexistente: "Esta conta não pode receber o plano por aqui. Fale com a equipe.",
+    pagamento_em_andamento: "Já há um pagamento seu em andamento ou recém-recebido. Aguarde a confirmação por e-mail ou confira o seu plano no painel.",
+    // 02/12: o cartão do site pausado pelo disjuntor (recusas demais na hora). A equipe vê o aviso no painel.
+    cartao_pausado: "O pagamento com cartão está pausado por alguns minutos, por segurança. Use o Pix ou volte mais tarde.",
     indisponivel: "O serviço está indisponível agora. Tente de novo daqui a pouco.",
     rede: "Não foi possível falar com o servidor. Confira a internet e tente de novo."
   };
@@ -563,13 +573,15 @@ var EndoAfetosV1 = (function () {
   }
 
   // Pedido à API: devolve {ok, status, json} e nunca lança. Sem API configurada, {ok: false, erro: "desligada"}.
-  function pedir(metodo, caminho, corpo, token) {
+  // `prazo` (opcional, em ms): a espera desta resposta, no lugar de CONFIG.espera_ms (o envio do cartão espera mais).
+  function pedir(metodo, caminho, corpo, token, prazo) {
     if (!apiLigada()) return Promise.resolve({ ok: false, status: 0, json: { erro: "desligada" } });
     var cabecalhos = {};
     if (corpo !== undefined) cabecalhos["Content-Type"] = "application/json";
     if (token) cabecalhos.Authorization = "Bearer " + token;
+    var espera = typeof prazo === "number" && isFinite(prazo) && prazo > 0 ? prazo : CONFIG.espera_ms;
     var controle = typeof AbortController === "function" ? new AbortController() : null;
-    var relogio = controle ? setTimeout(function () { controle.abort(); }, CONFIG.espera_ms) : null;
+    var relogio = controle ? setTimeout(function () { controle.abort(); }, espera) : null;
     return fetch(CONFIG.api + caminho, {
       method: metodo,
       headers: cabecalhos,
@@ -611,6 +623,9 @@ var EndoAfetosV1 = (function () {
   }
 
   function data(iso) {
+    // Data sem hora (AAAA-MM-DD, como pago_em): já é o dia na Bahia; a conversão de fuso mostraria o dia anterior.
+    var soData = typeof iso === "string" ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso) : null;
+    if (soData) return soData[3] + "/" + soData[2] + "/" + soData[1];
     var ms = Date.parse(iso);
     if (!isFinite(ms)) return "";
     var d = new Date(ms - 3 * 60 * 60 * 1000);
