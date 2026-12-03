@@ -19,9 +19,11 @@ html[data-cara="v1"][data-luz="clara"] { --dor-leve: #e7e0f6; --dor-media: #d9a9
 /* A barra do painel acompanha a rolagem (numa conversa longa, as abas ficam à mão), como o topo da chegada: só onde
    o navegador sabe descontar a altura dela ao rolar até uma mensagem ou um campo (iOS 14.5 em diante). Nos mais
    antigos ela fica parada e nada é encoberto. Fundo opaco, para o texto não passar por baixo. Em tela baixa (o
-   celular deitado), volta a ficar parada, para não tomar a tela. */
+   celular deitado), volta a ficar parada, para não tomar a tela. 03/12/2026: 11rem (eram 9), porque o selo do plano
+   (.topo__plano) acrescenta uma linha à marca e, no celular estreito, a descrição já quebra em duas: a barra passa
+   de uns 165 px (10,3rem) no pior caso. */
 @supports (scroll-margin-top: 1px) {
-  html { scroll-padding-top: 9rem; }
+  html { scroll-padding-top: 11rem; }
   .topo { position: sticky; top: 0; z-index: 5; background: var(--surface); }
 }
 @media (max-height: 480px) {
@@ -105,6 +107,9 @@ button.dia { cursor: pointer; }
 
 /* Plano: os cartões, com o plano em vigor marcado. */
 .selo { display: inline-block; margin: 0 0 .75rem; padding: .1rem .7rem; border-radius: 999px; background: var(--lavender-soft); color: var(--ink); font-size: .9rem; font-weight: 700; }
+/* O selo do plano na barra (03/12/2026, PLANO-VOUCHERS.md, D8): uma linha curta embaixo da descrição, criada pelo
+   script com a conta lida ("Plano Completo", "Administração"). As cores do selo dos cartões; a letra da descrição. */
+.topo__plano { display: inline-block; align-self: flex-start; margin: .2rem 0 0; padding: 0 .55rem; border-radius: 999px; background: var(--lavender-soft); color: var(--ink); font-family: var(--sans); font-size: .8rem; font-weight: 700; line-height: 1.4; }
 </style>
 </head>
 <body>
@@ -482,6 +487,18 @@ button.dia { cursor: pointer; }
       </section>
     </div>
     <p id="plano-status" class="status" role="status" aria-live="polite"></p>
+    <!-- Voucher (03/12/2026, PLANO-VOUCHERS.md, seção 7): o código do cartão dá o Essencial ou o Completo por 1, 2 ou 3 meses, contados da ativação. Fora da .grade, que tem só os três planos. No gratuito (também no primeiro acesso), o campo; com um plano em vigor, só a frase; na conta de administração, o bloco some. Escondido até a conta ser lida. -->
+    <form id="voucher" class="cartao" novalidate aria-labelledby="voucher-titulo" hidden>
+      <h2 id="voucher-titulo" tabindex="-1">Tem um voucher?</h2>
+      <p id="voucher-com-plano" hidden>Você já tem um plano em vigor. Um voucher pode ser ativado quando ele terminar.</p>
+      <div id="voucher-campo" class="campo">
+        <label for="voucher-codigo">Código do voucher</label>
+        <input id="voucher-codigo" type="text" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="voucher-dica">
+        <p id="voucher-dica" class="dica">Digite as 12 letras e números do cartão, com ou sem os hífens. O plano vale a partir da ativação, pelo tempo escrito no cartão.</p>
+      </div>
+      <p id="voucher-status" class="status" role="status" aria-live="polite"></p>
+      <button id="voucher-ativar" class="btn" type="submit">Ativar voucher</button>
+    </form>
     <p>Os detalhes da assinatura, o período anual e o arrependimento em 7 dias estão em <a href="../../planos/">Jeitos de conversar com a assistente</a>.</p>
   </section>
   <!-- ==== CANAIS:INICIO ==== -->
@@ -522,6 +539,8 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
   var TELAS = ["conversa", "bitacora", "relatorio", "plano"];
   // A âncora do diário no endereço (01/12): a tela é "bitacora" por dentro.
   var ANCORA_DO_DIARIO = "diario";
+  // A âncora do voucher (03/12/2026): a ligação de Minha conta (./conversa/#voucher) abre a aba Plano com o foco no código.
+  var ANCORA_DO_VOUCHER = "voucher";
   var PLANOS = ["gratuito", "essencial", "completo"];
   var NOMES_DOS_PLANOS = { gratuito: "Gratuito", essencial: "Essencial", completo: "Completo" };
   // "leitura" (02/12): o plano acabou, e a pessoa relê (e apaga) o que guardou, sem nada novo.
@@ -618,6 +637,8 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     // Com a entrada esquecida, nada da pessoa fica na tela: o nome sai da saudação (revisão de 28/11).
     var v1 = window.EndoAfetosV1;
     if (v1 && typeof v1.nome === "function") v1.nome("");
+    // O plano da conta também sai da barra (03/12).
+    limparSeloDoPlano();
     document.getElementById(aviso === "sem-sessao" ? "sem-sessao" : "aceite-pendente").hidden = false;
     atualizarApagarTudo();
   }
@@ -627,8 +648,17 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     var pedido = String(window.location.hash || "").replace(/^#/, "");
     if (pedido === "campo") return "conversa";
     if (pedido === ANCORA_DO_DIARIO) return "bitacora";
+    if (pedido === ANCORA_DO_VOUCHER) return "plano";
     return TELAS.indexOf(pedido) !== -1 ? pedido : null;
   }
+  // O foco que a âncora pede ao trocar de tela: o campo da conversa, o código do voucher ou o título da tela.
+  function focoDoEndereco() {
+    var pedido = String(window.location.hash || "");
+    if (pedido === "#campo") return "campo";
+    return pedido === "#" + ANCORA_DO_VOUCHER ? "voucher" : true;
+  }
+  // Ao abrir a página, só a âncora do voucher leva o foco: a pessoa veio de Minha conta para digitar o código.
+  function focoAoAbrir() { return focoDoEndereco() === "voucher" ? "voucher" : false; }
   function marcarAba(nome) {
     TELAS.forEach(function (outra) {
       if (outra === nome) abas[outra].setAttribute("aria-current", "page");
@@ -700,13 +730,14 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     if (nome === "plano") abrirPlano();
     atualizarApagarTudo();
     if (focar === "campo") campo.focus();
+    else if (focar === "voucher") focarVoucher();
     else if (focar) titulos[nome].focus();
   }
   window.addEventListener("hashchange", function () {
     var nome = telaDoEndereco();
     if (nome === null) return;
     ancoraDoDiarioEmDia();
-    mostrarTela(nome, window.location.hash === "#campo" ? "campo" : true);
+    mostrarTela(nome, focoDoEndereco());
   });
 
   ["essencial", "completo"].forEach(function (plano) {
@@ -753,6 +784,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
         uso = conta.uso && typeof conta.uso === "object" ? conta.uso : null;
         nomeNaSaudacao();
         faixaDoAtraso();
+        mostrarSeloDoPlano();
       } else {
         erroDaConta = erroDaLeitura(resposta.json.erro);
       }
@@ -760,11 +792,12 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
       formulario.hidden = false;
       mostrarRestantes();
       if (conta && conta.primeiro_acesso === true) {
+        var foco = focoAoAbrir();
         trocarEndereco("plano");
-        return mostrarTela("plano", false);
+        return mostrarTela("plano", foco);
       }
       ancoraDoDiarioEmDia();
-      mostrarTela(telaDoEndereco() || "conversa", false);
+      mostrarTela(telaDoEndereco() || "conversa", focoAoAbrir());
     });
   }
   document.getElementById("tentar").addEventListener("click", function () { lerConta(); });
@@ -786,6 +819,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
       uso = conta.uso && typeof conta.uso === "object" ? conta.uso : null;
       nomeNaSaudacao();
       faixaDoAtraso();
+      mostrarSeloDoPlano();
       mostrarRestantes();
       if (primeira || telaAtual !== "conversa") mostrarTela(telaAtual, false);
     });
@@ -964,6 +998,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
       selosDePlano[plano].hidden = !vale;
       botoesDePlano[plano].textContent = (vale ? "Continuar no " : "Escolher o ") + nomeDoPlano(plano);
     });
+    mostrarVoucher();
   }
 
   function travarPlanos(travar) {
@@ -1007,6 +1042,158 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
   PLANOS.forEach(function (plano) {
     botoesDePlano[plano].addEventListener("click", function () { escolherPlano(plano); });
   });
+
+  // ----- Voucher (03/12/2026, PLANO-VOUCHERS.md, seção 7): o código do cartão, ativado em POST /api/conta/voucher
+
+  var formVoucher = document.getElementById("voucher");
+  var voucherCodigo = document.getElementById("voucher-codigo");
+  var voucherCampo = document.getElementById("voucher-campo");
+  var voucherComPlano = document.getElementById("voucher-com-plano");
+  var voucherStatus = document.getElementById("voucher-status");
+  var voucherAtivar = document.getElementById("voucher-ativar");
+  var voucherTitulo = document.getElementById("voucher-titulo");
+  var ativandoVoucher = false;
+  var DA_EQUIPE = " Em caso de dúvida, fale com a equipe pelo e-mail endoafetos@endoafetos.com.br.";
+  // As frases daqui, e não as do script comum (comum/conta.js), que mudariam a versão de todas as páginas da conta. Os
+  // códigos são os da rota (seção 5 do plano). Os outros (muitas tentativas, serviço fora, sem internet) são os comuns.
+  var ERROS_DO_VOUCHER = {
+    voucher_invalido: "Confira o código: são 12 letras e números, como estão no cartão.",
+    voucher_inexistente: "Não encontramos um voucher com este código. Confira as letras e os números e tente de novo.",
+    voucher_usado: "Este voucher já foi ativado em outra conta. Cada voucher vale para uma conta só." + DA_EQUIPE,
+    voucher_ja_seu: "Este voucher já está ativado nesta conta.",
+    voucher_cancelado: "Este voucher foi cancelado e não pode mais ser ativado." + DA_EQUIPE,
+    voucher_com_plano: "Você já tem um plano em vigor, e o voucher não foi usado: ele pode ser ativado quando o plano terminar.",
+    voucher_admin: "Contas de administração não ativam voucher: elas já têm todos os recursos.",
+    voucher_compra_em_andamento: "Há um pagamento em andamento nesta conta (um Pix ou um cartão ainda em aberto, ou a assinatura mensal sendo autorizada), e o voucher não foi usado. Quando o pagamento terminar ou vencer, tente de novo." + DA_EQUIPE
+  };
+  // Recusas que dizem que a conta mudou por outro caminho (o voucher ativado aqui numa tentativa sem resposta, um plano
+  // pago em outra aba, um pagamento que pode ter acabado de sair): a aba Plano lê a conta de novo e se acerta.
+  var RECUSAS_QUE_RELEEM = ["voucher_ja_seu", "voucher_com_plano", "voucher_admin", "voucher_compra_em_andamento"];
+
+  function fraseDoVoucher(codigo) {
+    if (typeof codigo === "string" && Object.prototype.hasOwnProperty.call(ERROS_DO_VOUCHER, codigo)) return ERROS_DO_VOUCHER[codigo];
+    // O servidor de antes não tem esta rota (404, nao_encontrado): é o serviço que está fora, não o código.
+    return C.frase(codigo === "nao_encontrado" ? "indisponivel" : codigo);
+  }
+  // "Voucher ativado: plano Completo até 03/03/2027." O nome vem da lista da página; a data, de expira_em (Salvador).
+  function fraseDoVoucherAtivado(dados) {
+    var nome = nomeDoPlano(dados.plano) || (typeof dados.nome_do_plano === "string" ? dados.nome_do_plano : "");
+    var ate = typeof dados.expira_em === "string" ? C.data(dados.expira_em) : "";
+    return "Voucher ativado" + (nome ? ": plano " + nome : "") + (ate ? " até " + ate : "") + ".";
+  }
+
+  // O bloco na aba Plano (chamado no fim de abrirPlano): no gratuito, também no primeiro acesso, o campo; com um plano
+  // em vigor, só a frase (o servidor recusaria, D2); na conta de administração, e sem a conta lida, nada.
+  function mostrarVoucher() {
+    var gratuito = planoEmVigor() === "gratuito";
+    formVoucher.hidden = !conta || conta.tipo === "admin";
+    voucherComPlano.hidden = gratuito;
+    voucherCampo.hidden = !gratuito;
+    voucherAtivar.hidden = !gratuito;
+  }
+  // O foco pedido pela âncora #voucher: o código no gratuito; com o plano em vigor, o título do bloco, com a frase logo
+  // embaixo; sem o bloco, o título da aba.
+  function focarVoucher() {
+    if (formVoucher.hidden) titulos.plano.focus();
+    else if (voucherCampo.hidden) voucherTitulo.focus();
+    else voucherCodigo.focus();
+  }
+
+  formVoucher.addEventListener("submit", function (evento) {
+    evento.preventDefault();
+    if (ativandoVoucher) return;
+    // O código vai como a pessoa digitou, só sem os espaços das pontas (decisão de 03/12): a leitura dele (maiúsculas,
+    // sem hífens, espaços e pontos) é uma só, a do servidor (normalizarCodigo, src/vouchers.mjs), e a página não
+    // guarda o alfabeto. Campo vazio não chega a sair daqui.
+    var codigo = voucherCodigo.value.trim();
+    if (codigo === "") {
+      C.anunciar(voucherStatus, "Escreva o código do voucher.", "");
+      voucherCodigo.focus();
+      return;
+    }
+    // O primeiro acesso de quando o envio saiu: a resposta não muda o caminho se a conta for relida no meio.
+    var primeiro = Boolean(conta && conta.primeiro_acesso === true);
+    ativandoVoucher = true;
+    voucherAtivar.disabled = true;
+    C.anunciar(voucherStatus, "Ativando o voucher.", "");
+    C.pedir("POST", "/api/conta/voucher", { codigo: codigo }, token).then(function (resposta) {
+      ativandoVoucher = false;
+      voucherAtivar.disabled = false;
+      if (!resposta.ok) {
+        var erro = resposta.json.erro;
+        if (erro === "token_invalido") return semEntrada();
+        if (erro === "aceite_pendente") return aceitePendente();
+        C.anunciar(voucherStatus, fraseDoVoucher(erro), "");
+        if (RECUSAS_QUE_RELEEM.indexOf(erro) !== -1) {
+          // O campo pode sumir na releitura: o foco vai antes ao título do bloco, com o aviso logo embaixo.
+          voucherTitulo.focus();
+          relerConta();
+        }
+        return;
+      }
+      voucherCodigo.value = "";
+      var frase = fraseDoVoucherAtivado(resposta.json);
+      C.anunciar(voucherStatus, frase, "ok");
+      if (primeiro) return seguirDepoisDoVoucher(resposta.json.plano, frase);
+      // A conta relida mostra o plano novo (nos cartões, no uso e no selo da barra) e troca o campo pela frase: o foco
+      // sai do botão, que some, para o título do bloco, com o aviso logo embaixo.
+      voucherTitulo.focus();
+      relerConta();
+    });
+  });
+
+  // No primeiro acesso, o voucher ativado é a escolha do plano: ela é gravada como a de um plano que já vale (POST
+  // /api/conta/plano, que nesse caso responde "conversa", rotaPlano) e a pessoa segue para a conversa, com o aviso lá.
+  // Nunca vai ao pagamento, nem se a resposta disser "pagamento" (o plano do voucher já vale). Se a gravação falhar, a
+  // pessoa segue do mesmo jeito: o plano vale, e a escolha fica para quando ela voltar à aba.
+  function seguirDepoisDoVoucher(plano, frase) {
+    var escolhido = PLANOS.indexOf(plano) !== -1 && plano !== "gratuito" ? plano : null;
+    var gravar = escolhido ? C.pedir("POST", "/api/conta/plano", { plano: escolhido }, token) : Promise.resolve(null);
+    return gravar.then(function (resposta) {
+      if (resposta && !resposta.ok) {
+        if (resposta.json.erro === "token_invalido") return semEntrada();
+        if (resposta.json.erro === "aceite_pendente") return aceitePendente();
+      }
+      if (conta) {
+        conta.primeiro_acesso = false;
+        if (resposta && resposta.ok) conta.plano_escolhido = escolhido;
+      }
+      C.anunciar(status, frase, "ok");
+      relerConta();
+      if (window.location.hash === "#conversa") mostrarTela("conversa", true);
+      else window.location.hash = "#conversa";
+    });
+  }
+
+  // ----- O selo do plano na barra (03/12/2026, PLANO-VOUCHERS.md, D8)
+
+  // "Plano Gratuito", "Plano Essencial", "Plano Completo" ou "Administração", com o que /api/conta já traz. O selo é
+  // criado aqui, na marca da barra: a peça TOPO do gerador é a mesma das outras páginas da conta, que não leem a conta.
+  // Atualizado a cada leitura da conta; sem conta lida, não aparece; com a entrada esquecida, sai (bloquear).
+  var seloDoTopo = null;
+  function textoDoSelo() {
+    if (!conta) return "";
+    if (conta.tipo === "admin") return "Administração";
+    var agora = planoEmVigor();
+    return agora ? "Plano " + nomeDoPlano(agora) : "";
+  }
+  function mostrarSeloDoPlano() {
+    var texto = textoDoSelo();
+    if (!seloDoTopo && texto) {
+      var lugar = document.querySelector(".topo__textos");
+      if (!lugar) return;
+      seloDoTopo = C.no("span", "topo__plano");
+      lugar.appendChild(seloDoTopo);
+    }
+    if (!seloDoTopo) return;
+    seloDoTopo.textContent = texto;
+    seloDoTopo.hidden = !texto;
+  }
+  function limparSeloDoPlano() {
+    if (!seloDoTopo) return;
+    seloDoTopo.textContent = "";
+    seloDoTopo.hidden = true;
+  }
 
   // ----- Bitácora (plano Completo): o dia, o mês e a lista, pelas rotas de /api/bitacora
 
