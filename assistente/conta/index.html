@@ -177,7 +177,7 @@
     fora_do_plano: "Um registro guiado de como você está no dia a dia. Faz parte do plano Completo."
   };
   var TEXTOS_DO_RELATORIO = {
-    leitura: "Os relatórios que você já gerou continuam aqui, para abrir e baixar. Relatório novo, só no plano Completo.",
+    leitura: "Se você gerou relatórios, eles continuam aqui, para abrir e baixar. Relatório novo, só no plano Completo.",
     disponivel: "Até 4 relatórios por mês, um por semana, montados com o que você registrar no diário, para levar à consulta.",
     em_breve: "Até 4 relatórios por mês, um por semana, montados com o diário. Chegam em breve no plano Completo.",
     fora_do_plano: "No plano Completo, até 4 relatórios por mês, um por semana, montados com o diário."
@@ -506,7 +506,8 @@
     var pedido = texto(pagamento.pedido);
     var caixa = C.no("details", "cancelar");
     caixa.appendChild(C.no("summary", "", "Preciso cancelar"));
-    caixa.appendChild(C.no("p", "cancelar__texto", "Você pode desistir até " + C.data(pagamento.reembolso_ate) + ", com ou sem uso da assistente. O valor volta pelo mesmo meio do pagamento, no prazo do Mercado Pago, e os dias de acesso desse pagamento são retirados."));
+    // Revisão da E4: na assinatura mensal, o reembolso desta 1ª cobrança encerra a assinatura (Termo 1.0, item 10.5).
+    caixa.appendChild(C.no("p", "cancelar__texto", "Você pode desistir até " + C.data(pagamento.reembolso_ate) + ", com ou sem uso da assistente. O valor volta pelo mesmo meio do pagamento, no prazo do Mercado Pago, e os dias de acesso desse pagamento são retirados." + (pagamento.da_assinatura === true ? " Como é a 1ª cobrança da assinatura mensal, o reembolso também encerra a assinatura: nada mais é cobrado." : "")));
     var pedir = botao("btn btn--contorno", "Pedir reembolso");
     var confirmacao = C.no("div");
     confirmacao.hidden = true;
