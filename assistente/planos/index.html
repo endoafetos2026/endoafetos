@@ -24,7 +24,7 @@
 <main id="conteudo" tabindex="-1">
   <h1>Jeitos de conversar com a assistente</h1>
   <p class="intro">A assistente virtual da EndoAfetos informa e acolhe com conteúdo revisado pela equipe. Ela não faz diagnóstico, não interpreta exames e não indica remédios.</p>
-  <p id="estado-do-pagamento" class="aviso aviso--breve" role="status" aria-live="polite">As assinaturas abrem em breve. Você já pode conhecer os planos.</p>
+  <p id="estado-do-pagamento" class="aviso" role="status" aria-live="polite">Para assinar, entre na sua conta (ou crie a sua, gratuita) e escolha o plano: o pagamento é feito aqui mesmo no site, por Pix ou cartão de crédito.</p>
 
   <div class="grade">
     <section class="cartao" aria-labelledby="titulo-gratuito">
@@ -45,7 +45,7 @@
         <li>Conversa educativa com 70 perguntas escritas por semana</li>
         <li>Todas liberadas desde o começo da semana, para usar no seu ritmo; renovam na sexta-feira, às 00h01</li>
       </ul>
-      <a class="btn" data-assinar="essencial" href="../conta/pagamento/?plano=essencial">Assinar o Essencial</a>
+      <a class="btn" data-assinar="essencial" href="../inscricao/?plano=essencial">Assinar o Essencial</a>
     </section>
 
     <section class="cartao cartao--destaque" aria-labelledby="titulo-completo">
@@ -56,16 +56,17 @@
         <li>Diário: um registro guiado de como você está no dia a dia</li>
         <li>Até 4 relatórios por mês, um por semana, para levar à consulta, montados com o diário: cada um sai na versão para o profissional de saúde e em linguagem simples, com sugestões de perguntas</li>
       </ul>
-      <a class="btn" data-assinar="completo" href="../conta/pagamento/?plano=completo">Assinar o Completo</a>
+      <a class="btn" data-assinar="completo" href="../inscricao/?plano=completo">Assinar o Completo</a>
     </section>
   </div>
 
   <h2>Como funciona a assinatura</h2>
   <ul class="itens">
-    <li>No Pix, vale o preço da tabela. No cartão de crédito, em 1 parcela, o valor tem um acréscimo que corresponde à tarifa desse meio de pagamento, e o valor final aparece antes de você confirmar.</li>
-    <li>Sem renovação automática: quando o período acaba, você decide se renova.</li>
-    <li>Arrependimento em 7 dias: em até 7 dias depois do pagamento, com ou sem uso da assistente, o valor é devolvido pelo mesmo meio do pagamento. Depois desse prazo, não há reembolso. O pedido é feito em Minha conta, em Meus pagamentos.</li>
-    <li>Na compra, pedimos nome civil, CPF e endereço, para a nota fiscal. A EndoAfetos não guarda dados de cartão nem bancários.</li>
+    <li>No Pix e na assinatura mensal no cartão, vale o preço da tabela. Na compra por período no cartão de crédito, em 1 parcela, o valor tem um acréscimo que corresponde à tarifa desse meio de pagamento, e o valor final aparece antes de você confirmar.</li>
+    <li>Compra por período (30 ou 365 dias), por Pix ou cartão: sem renovação automática. Quando o período acaba, a conta volta ao plano gratuito, e você decide se renova.</li>
+    <li>Assinatura mensal no cartão de crédito: a cobrança se repete a cada 30 dias, até você suspender. Nas 3 primeiras cobranças há 10% de desconto, que vale uma vez por conta e por CPF. Você suspende quando quiser, em Minha conta, sem multa, e usa o plano até o fim do período já cobrado. Suspender encerra a assinatura; para voltar, você assina de novo, sem o desconto.</li>
+    <li>Arrependimento em 7 dias: em até 7 dias depois do pagamento, com ou sem uso da assistente, o valor é devolvido pelo mesmo meio do pagamento. Na assinatura mensal, isso vale para a primeira cobrança, e o reembolso encerra a assinatura; nas seguintes, você suspende e usa o plano até o fim do período já cobrado. Depois desse prazo, não há devolução por desistência. O pedido é feito em Minha conta, em Meus pagamentos.</li>
+    <li>Na compra, pedimos nome civil, CPF e endereço, para identificar o pagamento e emitir a nota fiscal. A nota sai depois do prazo de arrependimento (na assinatura mensal, a da primeira cobrança; as seguintes saem logo depois de cada pagamento), e quem desiste dentro do prazo não recebe nota. A EndoAfetos não guarda dados de cartão nem bancários.</li>
     <li>Na descrição da cobrança e da nota fiscal não aparece nenhuma palavra sobre saúde.</li>
   </ul>
   <p>Empresas, prefeituras e outras instituições podem contratar o acesso para um grupo de pessoas. <a href="../../#contato" data-site>Fale com a equipe</a>.</p>
@@ -101,14 +102,29 @@
     });
   });
   var estado = document.getElementById("estado-do-pagamento");
-  // Inscrição e pagamento: o servidor diz se estão abertos. Sem API ou com tudo desligado, fica o "em breve".
-  C.saude().then(function (saude) {
-    if (saude && saude.inscricao === true && saude.pagamento === true) {
+  // 03/12 (abertura): quem já entrou nesta aba vai direto ao pagamento de Minha conta; quem não entrou passa pela
+  // inscrição, que abre a conta (ou diz para entrar, se o e-mail já tem conta) e depois leva ao pagamento.
+  if (typeof C.tokenGuardado === "function" && C.tokenGuardado()) {
+    ["essencial", "completo"].forEach(function (plano) {
+      var botao = document.querySelector('[data-assinar="' + plano + '"]');
+      if (botao) botao.setAttribute("href", "../conta/pagamento/?plano=" + plano);
+    });
+  }
+  // Inscrição e pagamento: o servidor diz se estão abertos. O "em breve" quando ele responde que estão fechados (ou
+  // quando a página não tem API); sem resposta (internet, servidor fora do ar), fica o texto do HTML, o da venda aberta.
+  C.consultarSaude().then(function (resultado) {
+    if (resultado.erro === "rede" || resultado.erro === "indisponivel") return;
+    var saude = resultado.saude || {};
+    if (saude.inscricao === true && saude.pagamento === true) {
       // 03/12 (venda aberta): o caminho é Minha conta e o pagamento dentro do site, nunca o app do Mercado Pago.
       estado.textContent = "As assinaturas estão abertas. Para assinar, entre na sua conta (ou crie a sua, gratuita) e escolha o plano: o pagamento é feito aqui mesmo no site, por Pix ou cartão de crédito.";
       estado.className = "aviso aviso--ok";
-    } else if (saude && saude.inscricao === true) {
+    } else if (saude.inscricao === true) {
       estado.textContent = "As inscrições estão abertas. O pagamento on-line abre em breve: sua inscrição fica guardada.";
+      estado.className = "aviso aviso--breve";
+    } else {
+      estado.textContent = "As assinaturas abrem em breve. Você já pode conhecer os planos.";
+      estado.className = "aviso aviso--breve";
     }
   });
 })();

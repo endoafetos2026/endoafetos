@@ -34,7 +34,7 @@
 
   <h2 id="titulo-reembolso">Pedir reembolso</h2>
   <form id="reembolso" class="cartao" novalidate aria-labelledby="titulo-reembolso">
-    <p>Em até 7 dias depois do pagamento, com ou sem uso da assistente, o reembolso é pedido na hora ao Mercado Pago: o valor volta pelo mesmo meio do pagamento, no prazo dele, e os dias de acesso desse pagamento são retirados. Depois desse prazo, não há reembolso.</p>
+    <p>Em até 7 dias depois do pagamento, com ou sem uso da assistente, o reembolso é pedido na hora ao Mercado Pago: o valor volta pelo mesmo meio do pagamento, no prazo dele, e os dias de acesso desse pagamento são retirados. Na assinatura mensal, isso vale para a primeira cobrança, e o reembolso encerra a assinatura; nas cobranças seguintes, em vez de devolução, você suspende e usa o plano até o fim do período já cobrado. Depois desse prazo, não há devolução por desistência; continuam valendo os seus direitos em caso de falha do serviço.</p>
     <p class="dica">Quem tem conta pede também em Minha conta, em Meus pagamentos, sem o protocolo.</p>
     <div class="campo"><label for="re-protocolo">Protocolo</label><input id="re-protocolo" autocomplete="off" maxlength="12" placeholder="ABCD-EFGH"></div>
     <div class="campo"><label for="re-email">E-mail da inscrição</label><input id="re-email" type="email" autocomplete="email" maxlength="254"></div>
@@ -102,6 +102,9 @@
     em_analise: ["Seu pedido está com a equipe para análise. A resposta chega por e-mail.", "breve"],
     manual: ["A equipe vai concluir o reembolso por fora e avisa por e-mail.", "breve"]
   };
+  // Abertura (03/12): na cobrança seguinte do mensal, o servidor responde reembolso_fora_do_prazo sem data
+  // (prazo_terminou_em null, rota-reembolso.mjs). Ali nunca houve prazo (Termo 1.0, 10.5): a frase diz o que fazer.
+  var COBRANCA_SEGUINTE_DO_MENSAL = "Na assinatura mensal, a devolução por desistência vale só para a primeira cobrança. Para não ser cobrada de novo, suspenda a assinatura em Minha conta: o plano continua até o fim do período já cobrado.";
   document.getElementById("reembolso").addEventListener("submit", function (evento) {
     evento.preventDefault();
     var status = document.getElementById("re-status");
@@ -116,7 +119,7 @@
     }, function () { return { ok: false, json: { erro: "turnstile_invalido" } }; }).then(function (resposta) {
       botao.disabled = false;
       if (resposta.json.erro === "pagamento_desligado") return C.anunciar(status, C.frase("pagamento_desligado"), "breve");
-      if (!resposta.ok) return C.anunciar(status, C.frase(resposta.json.erro), "");
+      if (!resposta.ok) return C.anunciar(status, resposta.json.erro === "reembolso_fora_do_prazo" && resposta.json.prazo_terminou_em === null ? COBRANCA_SEGUINTE_DO_MENSAL : C.frase(resposta.json.erro), "");
       var estado = ESTADOS_DO_REEMBOLSO[resposta.json.estado] || ESTADOS_DO_REEMBOLSO.em_analise;
       C.anunciar(status, estado[0], estado[1]);
     });
