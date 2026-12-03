@@ -463,6 +463,9 @@ main > .rodape-documentos { max-width: none; margin-left: 0; margin-right: 0; }
 .documento .btn-mini[disabled] { opacity: .6; cursor: default; }
 .documento a.btn-mini { text-decoration: none; }
 .documento__aviso { font-weight: 700; color: var(--rose-dark); }
+.documento__mudou { margin: 0 0 .35em; font-weight: 700; color: var(--ink); }
+.documento__mudancas { margin: 0 0 .85em; padding-left: 1.25rem; }
+.documento__mudancas li { margin: 0 0 .35em; }
 .cadastro__nota { margin: 0 0 1rem; }
 .btn[disabled] { opacity: .65; cursor: default; transform: none; }
 
@@ -934,8 +937,8 @@ const CONFIG = {
   // sem conta desta pagina (aceite, Comecar, temas e texto livre) fica no codigo, desligada, ate depois do BTX. Quem
   // fecha a porta de verdade e o servidor (TEXTO_LIVRE desligado na producao).
   conversa_sem_conta: false,
-  // Termo de Uso e Politica de Privacidade em versao beta 1 (termo-beta-1 e politica-beta-1), publicados em 26/11 pelo
-  // Carlos: o PDF de cada um fica neste caminho. Versao nova troca o arquivo aqui e a versao no servidor, juntos.
+  // Termo de Uso e Politica de Privacidade em versao 1.0 (termo-1.0 e politica-1.0), de 03/12/2026: o PDF de cada um
+  // fica neste caminho. Versao nova troca o arquivo aqui, a versao no servidor e o resumo em TEXTOS.novo_aceite.mudancas.
   documentos: {
     termo: "../assets/documentos/termo-de-uso.pdf",
     privacidade: "../assets/documentos/politica-de-privacidade.pdf"
@@ -1064,7 +1067,31 @@ const TEXTOS = {
   // CONFIG.documentos; o consentimento de dado de saude nao tem PDF: o texto dele aparece inteiro no cartao.
   novo_aceite: {
     titulo: "Antes de continuar",
-    intro: "Para conversar com a {assistente}, leia e aceite os documentos abaixo. Sempre que um deles mudar, pedimos o seu aceite de novo.",
+    intro: "Para conversar com a {assistente}, leia e aceite os documentos abaixo. Quando um deles muda em pontos importantes, pedimos o seu aceite de novo e mostramos o que mudou.",
+    // Resumo do que mudou em cada versao, mostrado so na tela do novo aceite (o Termo promete: "mostraremos um resumo
+    // do que mudou"). A chave e a versao em vigor que o servidor informa; versao sem resumo aqui nao mostra o bloco.
+    // O texto vem de _documentos/EndoAfetos-Termo-e-Politica-v1.0-resumo-e-pendencias.md (privado).
+    o_que_mudou: "O que mudou nesta versão",
+    mudancas: {
+      "termo-1.0": [
+        "Os planos pagos estão descritos, com preço e limite: Essencial, até 70 perguntas por semana; Completo, até 105, com o diário e o relatório para a consulta. O gratuito segue com 3 perguntas por semana.",
+        "O pagamento e o reembolso são feitos pelo Mercado Pago, por Pix ou cartão de crédito, e a nota fiscal é emitida pelo Asaas. A EndoAfetos não armazena dados bancários nem de cartão.",
+        "Você pode desistir da compra em até 7 dias, com devolução integral. Na assinatura mensal, isso vale para a primeira cobrança.",
+        "A compra por período não se renova sozinha. A assinatura mensal no cartão de crédito, quando disponível, pode ser suspensa quando você quiser.",
+        "Entraram o diário, o relatório para a consulta e o teste rápido de sintomas, que não usam inteligência artificial.",
+        "Nos planos pagos, quando a função estiver disponível e com a sua autorização, a assistente guarda uma memória da conversa, cifrada e privada.",
+        "Daqui em diante, pedimos novo aceite só quando a mudança for importante."
+      ],
+      "politica-1.0": [
+        "Na compra de um plano pago, pedimos nome civil, CPF e endereço, para a nota fiscal. O CPF fica cifrado.",
+        "Não armazenamos dados bancários nem de cartão. O Mercado Pago, o Asaas e a consulta de CEP entraram na lista de fornecedores.",
+        "O diário fica guardado cifrado, e você apaga quando quiser. O relatório é gerado no seu aparelho.",
+        "A memória da conversa dos planos pagos, quando existir, fica cifrada, pede autorização própria e é apagada a pedido ou até 30 dias depois do fim do plano.",
+        "Registramos, de forma anônima, os temas consultados, para estatísticas de uso e estudo de interesse. Esses registros não dizem quem perguntou.",
+        "As respostas do teste rápido de sintomas ficam só no seu aparelho.",
+        "Os dados da compra e da nota fiscal ficam guardados por 5 anos, por exigência da lei."
+      ]
+    },
     documentos: {
       termo_de_uso: { arquivo: "termo", titulo: "Termo de Uso", aceite: "Li e aceito o Termo de Uso e declaro que tenho 18 anos ou mais" },
       politica_de_privacidade: { arquivo: "privacidade", titulo: "Política de Privacidade", aceite: "Li e concordo com a Política de Privacidade" },
@@ -3249,7 +3276,7 @@ var EndoAfetosV1 = (function () {
   // propria. O PDF de cada um esta em CONFIG.documentos.
   // Cartao de um documento do aceite por versao: titulo, os dois links para o PDF do proprio site (um abre em outra
   // aba, o outro baixa) ou, sem PDF, o texto inteiro, e a caixa de aceite. Serve ao dialogo do aceite e ao Criar conta.
-  function cartaoDoDocumento(pendencia, prefixo, idDoStatus) {
+  function cartaoDoDocumento(pendencia, prefixo, idDoStatus, comResumo) {
     const textos = TEXTOS.novo_aceite;
     const documento = textos.documentos[pendencia.documento];
     const cartao = no("div", "documento");
@@ -3269,6 +3296,17 @@ var EndoAfetosV1 = (function () {
     }
     cartao.appendChild(cabeca);
     (documento.texto || []).forEach(function (paragrafo) { cartao.appendChild(no("p", "aceite__texto", paragrafo)); });
+    // So na tela do novo aceite (quem ja tinha conta): o resumo do que mudou na versao em vigor, antes da caixa. No
+    // Criar conta nao aparece: quem chega agora nao aceitou versao anterior nenhuma.
+    const mudancas = comResumo === true && Object.prototype.hasOwnProperty.call(textos.mudancas, pendencia.versao)
+      ? textos.mudancas[pendencia.versao]
+      : null;
+    if (Array.isArray(mudancas) && mudancas.length > 0) {
+      cartao.appendChild(no("p", "documento__mudou", textos.o_que_mudou));
+      const lista = no("ul", "documento__mudancas");
+      mudancas.forEach(function (item) { lista.appendChild(no("li", null, item)); });
+      cartao.appendChild(lista);
+    }
     const caixa = caixaDeMarcar(prefixo + pendencia.documento, documento.aceite);
     caixa.entrada.setAttribute("aria-describedby", idDoStatus);
     cartao.appendChild(caixa.rotulo);
@@ -3441,7 +3479,7 @@ var EndoAfetosV1 = (function () {
     formulario.noValidate = true;
     const marcas = [];
     pendencias.forEach(function (pendencia) {
-      const peca = cartaoDoDocumento(pendencia, "novo-aceite-", "status-novo-aceite");
+      const peca = cartaoDoDocumento(pendencia, "novo-aceite-", "status-novo-aceite", true);
       marcas.push(peca.marca);
       formulario.appendChild(peca.cartao);
     });
