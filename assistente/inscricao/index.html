@@ -34,7 +34,7 @@
       <label><input type="radio" name="plano" value="essencial"> <span><strong>Essencial</strong>: <span data-preco="essencial">R$ 14,90</span> por mês, 70 perguntas escritas por semana, todas liberadas desde o começo da semana</span></label>
       <label><input type="radio" name="plano" value="completo"> <span><strong>Completo</strong>: <span data-preco="completo">R$ 24,90</span> por mês, 105 perguntas escritas por semana, diário e até 4 relatórios por mês, um por semana</span></label>
     </fieldset>
-    <p class="dica">Toda inscrição já abre a sua conta no plano gratuito. Nos planos pagos, o período (mensal ou anual, que vale 10 mensalidades) você escolhe na hora do pagamento, e o plano passa a valer quando o pagamento for aprovado.</p>
+    <p class="dica">Toda inscrição já abre a sua conta no plano gratuito. Nos planos pagos, você escolhe na hora do pagamento: a compra por período, de 30 ou de 365 dias (o anual vale 10 mensalidades), sem renovação automática, ou a assinatura mensal no cartão, que se renova a cada 30 dias até você suspender. O plano passa a valer quando o pagamento for aprovado.</p>
     <div class="campo">
       <label for="campo-nome">Nome completo</label>
       <input id="campo-nome" name="nome" autocomplete="name" maxlength="120" required>
@@ -60,10 +60,10 @@
 
   <section id="feita" class="cartao" hidden tabindex="-1" aria-labelledby="titulo-feita">
     <h2 id="titulo-feita">Inscrição recebida</h2>
-    <p id="conta-aberta">Sua conta já está aberta no plano gratuito. Se este e-mail ainda não tinha conta, chega nele o link para criar a senha (confira também a caixa de spam). Se já tinha, entre em <a href="../conta/">Minha conta</a>.</p>
+    <p id="conta-aberta">Se este e-mail ainda não tinha conta, chega nele o link para criar a senha (confira também a caixa de spam), e a conta começa no plano gratuito. Se já tinha, entre em <a href="../conta/">Minha conta</a>: o seu plano continua como está.</p>
     <p id="linha-protocolo">Seu protocolo é <strong id="protocolo"></strong>. Ele também vai para o seu e-mail.</p>
     <p id="proximo-passo" class="aviso aviso--breve">O pagamento on-line abre em breve. Sua inscrição fica guardada, e avisaremos por e-mail.</p>
-    <a id="ir-pagar" class="btn" href="../pagamento/" hidden>Ir para o pagamento</a>
+    <a id="ir-pagar" class="btn" href="../conta/pagamento/" hidden>Ir para o pagamento</a>
   </section>
   <!-- ==== CANAIS:INICIO ==== -->
   <section class="rodape-canais" aria-labelledby="titulo-canais">
@@ -130,7 +130,9 @@
   var formulario = document.getElementById("formulario");
   var status = document.getElementById("status");
   var fechada = document.getElementById("fechada");
-  var pagamentoAberto = false;
+  // 03/12 (abertura): null enquanto o servidor não disse; só false (ele respondeu que o pagamento está fechado) mantém o
+  // "em breve" do HTML. Sem resposta (internet, servidor fora do ar), vale o caminho da venda aberta: Minha conta diz o resto.
+  var pagamentoAberto = null;
 
   ["essencial", "completo"].forEach(function (plano) {
     var alvo = document.querySelector('[data-preco="' + plano + '"]');
@@ -199,10 +201,14 @@
         document.getElementById("titulo-feita").textContent = "Conta aberta";
         document.getElementById("linha-protocolo").hidden = true;
         document.getElementById("proximo-passo").hidden = true;
-      } else if (pagamentoAberto) {
-        document.getElementById("proximo-passo").textContent = "Agora é só pagar. O acesso é liberado assim que o pagamento for aprovado.";
+      } else if (pagamentoAberto !== false) {
+        // 03/12 (venda aberta): o pagamento é dentro do site, em Minha conta, com o plano já marcado; o protocolo não
+        // é pedido para pagar. Abertura (03/12): a linha do protocolo sai, porque na inscrição repetida o servidor não diz
+        // o protocolo de verdade (ele vai só no e-mail).
+        document.getElementById("linha-protocolo").hidden = true;
+        document.getElementById("proximo-passo").textContent = "Para pagar, entre em Minha conta (se a conta é nova, crie antes a senha pelo link do e-mail). O pagamento é feito aqui mesmo no site, por Pix ou cartão de crédito, e o acesso é liberado assim que ele for aprovado.";
         var ir = document.getElementById("ir-pagar");
-        ir.href = "../pagamento/?protocolo=" + encodeURIComponent(String(resposta.json.protocolo || ""));
+        ir.href = "../conta/pagamento/?plano=" + encodeURIComponent(plano.value);
         ir.hidden = false;
       }
       feita.hidden = false;
