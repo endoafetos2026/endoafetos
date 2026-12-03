@@ -63,7 +63,7 @@
     <p id="conta-aberta">Sua conta já está aberta no plano gratuito. Se este e-mail ainda não tinha conta, chega nele o link para criar a senha (confira também a caixa de spam). Se já tinha, entre em <a href="../conta/">Minha conta</a>.</p>
     <p id="linha-protocolo">Seu protocolo é <strong id="protocolo"></strong>. Ele também vai para o seu e-mail.</p>
     <p id="proximo-passo" class="aviso aviso--breve">O pagamento on-line abre em breve. Sua inscrição fica guardada, e avisaremos por e-mail.</p>
-    <a id="ir-pagar" class="btn" href="../pagamento/" hidden>Ir para o pagamento</a>
+    <a id="ir-pagar" class="btn" href="../conta/pagamento/" hidden>Ir para o pagamento</a>
   </section>
   <!-- ==== CANAIS:INICIO ==== -->
   <section class="rodape-canais" aria-labelledby="titulo-canais">
@@ -200,9 +200,11 @@
         document.getElementById("linha-protocolo").hidden = true;
         document.getElementById("proximo-passo").hidden = true;
       } else if (pagamentoAberto) {
-        document.getElementById("proximo-passo").textContent = "Agora é só pagar. O acesso é liberado assim que o pagamento for aprovado.";
+        // 03/12 (venda aberta): o pagamento é dentro do site, em Minha conta, com o plano já marcado; o protocolo não
+        // é pedido para pagar.
+        document.getElementById("proximo-passo").textContent = "Para pagar, entre em Minha conta (se a conta é nova, crie antes a senha pelo link do e-mail). O pagamento é feito aqui mesmo no site, por Pix ou cartão de crédito, e o acesso é liberado assim que ele for aprovado.";
         var ir = document.getElementById("ir-pagar");
-        ir.href = "../pagamento/?protocolo=" + encodeURIComponent(String(resposta.json.protocolo || ""));
+        ir.href = "../conta/pagamento/?plano=" + encodeURIComponent(plano.value);
         ir.hidden = false;
       }
       feita.hidden = false;
