@@ -19,6 +19,7 @@
 .cancelar summary { min-height: 44px; padding: .55rem 0; font-size: .95rem; color: var(--rose-dark); cursor: pointer; }
 .cancelar .cancelar__texto { margin: 0 0 .75rem; }
 .discreta { display: inline-flex; align-items: center; min-height: 44px; font-size: .95rem; }
+.assinatura__acoes > .btn { margin: 0 .5rem .5rem 0; }
 </style>
 </head>
 <body>
@@ -95,6 +96,28 @@
       <p id="texto-relatorio">Até 4 relatórios por mês, um por semana, montados com o que você registrar no diário.</p>
       <a id="ir-relatorio" class="btn btn--contorno" href="./conversa/#relatorio" hidden>Abrir os relatórios</a>
     </div>
+    <!-- A assinatura mensal que renova sozinha (02/12/2026, DESENHO-PAGAMENTO-NO-SITE.md, seção 11): a situação, a próxima cobrança,
+         trocar o cartão, resolver um pagamento e suspender, em dois toques. -->
+    <div class="cartao" id="bloco-assinatura" hidden>
+      <h2 id="titulo-assinatura" tabindex="-1">Assinatura mensal</h2>
+      <p id="assinatura-texto" class="aviso" role="status"></p>
+      <dl class="dados">
+        <dt id="assinatura-rotulo-proxima">Próxima cobrança</dt><dd id="assinatura-proxima"></dd>
+      </dl>
+      <p class="assinatura__acoes">
+        <a id="assinatura-resolver" class="btn" href="./pagamento/" hidden>Resolver pagamento</a>
+        <a id="assinatura-cartao" class="btn btn--contorno" href="./pagamento/?assinatura=cartao" hidden>Trocar o cartão</a>
+      </p>
+      <div id="assinatura-suspender" hidden>
+        <button id="suspender" class="btn btn--contorno" type="button" aria-controls="suspender-confirma">Suspender a assinatura</button>
+        <div id="suspender-confirma" hidden>
+          <p id="suspender-pergunta" class="aviso" tabindex="-1"></p>
+          <button id="suspender-sim" class="btn" type="button">Sim, suspender</button>
+          <button id="suspender-nao" class="btn btn--contorno" type="button">Não, voltar</button>
+        </div>
+        <p id="suspender-status" class="status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
     <div class="cartao" id="bloco-pagamentos" hidden>
       <h2 id="titulo-pagamentos" tabindex="-1">Meus pagamentos</h2>
       <p id="pagamentos-status" class="dica" role="status" aria-live="polite"></p>
@@ -130,7 +153,7 @@
   <!-- ==== CANAIS:FIM ==== -->
 </main>
 <p class="rodape">EndoAfetos, Salvador, Bahia</p>
-<script src="../comum/conta.js?v=e5a2704057"></script>
+<script src="../comum/conta.js?v=2b0a0a5007"></script>
 <script>
 (function () {
   "use strict";
@@ -146,11 +169,13 @@
   }
 
   var TEXTOS_DA_BITACORA = {
+    leitura: "O plano Completo terminou. O que você registrou continua aqui, para ler e, se quiser, apagar. Para registrar de novo, assine o Completo.",
     disponivel: "Um registro guiado de como você está no dia a dia. Fica guardado cifrado, ligado à sua conta.",
     em_breve: "Um registro guiado de como você está no dia a dia. Chega em breve no plano Completo.",
     fora_do_plano: "Um registro guiado de como você está no dia a dia. Faz parte do plano Completo."
   };
   var TEXTOS_DO_RELATORIO = {
+    leitura: "Os relatórios que você já gerou continuam aqui, para abrir e baixar. Relatório novo, só no plano Completo.",
     disponivel: "Até 4 relatórios por mês, um por semana, montados com o que você registrar no diário, para levar à consulta.",
     em_breve: "Até 4 relatórios por mês, um por semana, montados com o diário. Chegam em breve no plano Completo.",
     fora_do_plano: "No plano Completo, até 4 relatórios por mês, um por semana, montados com o diário."
@@ -276,6 +301,184 @@
     return nota.estado === "em_preparacao" ? "Nota fiscal em preparação" : "";
   }
 
+  // ----- Assinatura mensal (02/12/2026, seção 11 do desenho)
+
+  var blocoDaAssinatura = document.getElementById("bloco-assinatura");
+  var suspender = document.getElementById("suspender");
+  var suspenderConfirma = document.getElementById("suspender-confirma");
+  var suspenderSim = document.getElementById("suspender-sim");
+  var suspenderNao = document.getElementById("suspender-nao");
+  var suspenderStatus = document.getElementById("suspender-status");
+  var SITUACOES_DA_ASSINATURA = ["confirmando", "aguardando_cobranca", "ativa", "em_atraso", "recusada", "cancelamento_pedido"];
+  // O cancelamento fala com o Mercado Pago antes de responder.
+  var PRAZO_DA_SUSPENSAO_MS = 40000;
+  // Muda a cada abertura e a cada saída, como a lista dos pagamentos.
+  var aberturaDaAssinatura = 0;
+  var assinaturaNaTela = null;
+  var suspendendo = false;
+
+  function limparAssinatura() {
+    aberturaDaAssinatura += 1;
+    travarSuspensao(false);
+    assinaturaNaTela = null;
+    blocoDaAssinatura.hidden = true;
+    fecharSuspensao();
+    C.anunciar(suspenderStatus, "", "");
+  }
+  // A assinatura como a conta ou a rota dela a mandam (na conta, o estado para a pessoa vem em `situacao`), ou null.
+  function lerAssinatura(dados) {
+    if (!dados || typeof dados !== "object") return null;
+    var situacao = typeof dados.situacao === "string" ? dados.situacao : dados.estado;
+    if (SITUACOES_DA_ASSINATURA.indexOf(situacao) === -1) return null;
+    return {
+      situacao: situacao, nome: C.CONFIG.planos[dados.plano] ? C.CONFIG.planos[dados.plano].nome : "", proxima_em: texto(dados.proxima_cobranca_em),
+      proximo_valor: dados.proximo_valor_centavos, pagas: typeof dados.cobrancas_pagas === "number" ? dados.cobrancas_pagas : 0,
+      valida_ate: texto(dados.valida_ate), acesso_ate: texto(dados.acesso_ate), pode_pagar: dados.pagamento_aberto !== false
+    };
+  }
+  // O que a conta diz aparece na hora; a rota da assinatura confirma em seguida (ela consulta o Mercado Pago enquanto a 1ª
+  // cobrança não vem, e conta também a que foi recusada). Uma falha dela deixa o que a conta disse.
+  function carregarAssinatura(conta, token) {
+    limparAssinatura();
+    var abertura = aberturaDaAssinatura;
+    escreverAssinatura(lerAssinatura(conta.assinatura_mensal), token);
+    C.pedir("GET", "/api/conta/assinatura", undefined, token).then(function (resposta) {
+      if (abertura !== aberturaDaAssinatura || suspendendo || !suspenderConfirma.hidden) return;
+      if (!resposta.ok) return;
+      var lida = lerAssinatura(resposta.json.assinatura);
+      var deAntes = assinaturaNaTela === null ? "" : assinaturaNaTela.dados.situacao;
+      escreverAssinatura(lida, token);
+      // A rota viu mais que a conta (a 1ª cobrança passou, ou a assinatura saiu): o alto da página e os pagamentos se refazem. A
+      // recusada só ela conta, e não muda o plano.
+      var deAgora = lida === null ? "" : lida.situacao;
+      if (deAgora === deAntes || (deAntes === "" && deAgora === "recusada")) return;
+      C.pedir("GET", "/api/conta", undefined, token).then(function (atual) {
+        if (!atual.ok || abertura !== aberturaDaAssinatura) return;
+        escreverConta(atual.json);
+        carregarPagamentos(atual.json, token);
+      });
+    });
+  }
+  function escreverAssinatura(dados, token) {
+    var mudou = assinaturaNaTela === null || dados === null || JSON.stringify(dados) !== JSON.stringify(assinaturaNaTela.dados);
+    assinaturaNaTela = dados === null ? null : { dados: dados, token: token };
+    blocoDaAssinatura.hidden = dados === null;
+    // Com a assinatura viva, nenhuma compra avulsa: o "Renovar" sai.
+    if (dados !== null && dados.situacao !== "recusada") document.getElementById("renovar").hidden = true;
+    if (dados === null || !mudou) return;
+    var viva = dados.situacao !== "recusada" && dados.situacao !== "cancelamento_pedido";
+    var atraso = dados.situacao === "em_atraso";
+    var validade = C.data(dados.valida_ate);
+    var prazo = C.data(dados.acesso_ate);
+    var aviso = document.getElementById("assinatura-texto");
+    aviso.textContent = textoDaAssinatura(dados, validade, prazo);
+    aviso.className = "aviso" + (dados.situacao === "ativa" ? " aviso--ok" : atraso || dados.situacao === "recusada" ? "" : " aviso--breve");
+    var proxima = viva && !atraso ? C.data(dados.proxima_em) : "";
+    var valor = C.dinheiro(dados.proximo_valor);
+    document.getElementById("assinatura-rotulo-proxima").hidden = !proxima;
+    document.getElementById("assinatura-proxima").hidden = !proxima;
+    document.getElementById("assinatura-proxima").textContent = proxima ? proxima + (valor ? ", " + valor : "") : "";
+    // Com o pagamento fechado no servidor, só se suspende.
+    document.getElementById("assinatura-resolver").hidden = !atraso || !dados.pode_pagar;
+    document.getElementById("assinatura-cartao").hidden = dados.situacao !== "ativa" || !dados.pode_pagar;
+    document.getElementById("assinatura-suspender").hidden = !viva;
+    document.getElementById("suspender-pergunta").textContent = perguntaDaSuspensao(dados, validade);
+    fecharSuspensao();
+  }
+  function textoDaAssinatura(dados, validade, prazo) {
+    var plano = dados.nome ? "Plano " + dados.nome + ", renova sozinho no cartão. " : "";
+    if (dados.situacao === "ativa") return plano + "Sua assinatura está em dia" + (validade ? ", com o plano pago até " + validade : "") + ".";
+    // A conta não consulta o Mercado Pago: sem saber se houve recusa, ela diz o que sabe; o motivo, quando há, fica em "Resolver".
+    if (dados.situacao === "em_atraso") return "A renovação deste mês ainda não foi confirmada." + (prazo ? " Seu plano continua inteiro até " + prazo + ". Se a cobrança não passou, dá tempo de resolver." : "");
+    if (dados.situacao === "aguardando_cobranca") {
+      return plano + "A primeira cobrança sai em cerca de 1 hora" + (jaVale(dados) ? "; até lá, vale o plano que você já pagou, até " + validade + "." : ", e o plano abre quando ela passar.");
+    }
+    if (dados.situacao === "confirmando") return plano + "Estamos confirmando com o Mercado Pago. Não assine de novo.";
+    if (dados.situacao === "recusada") return "A cobrança da sua assinatura não passou, e ela foi encerrada. Nada mais será cobrado.";
+    return "O pedido de suspensão foi recebido, e a confirmação do Mercado Pago está a caminho.";
+  }
+  function perguntaDaSuspensao(dados, validade) {
+    var fim = dados.situacao === "em_atraso" ? "Nada mais é cobrado, e a conta volta ao plano gratuito agora."
+      : dados.situacao === "ativa" || jaVale(dados) ? "Nada mais é cobrado" + (validade ? ", e o plano vale até " + validade : "") + "."
+        : dados.pagas > 0 ? "Nada mais é cobrado, e o mês que você já pagou continua valendo."
+          : "A assinatura é encerrada antes da primeira cobrança, e o plano não abre.";
+    return "Confirma a suspensão? " + fim + " Para voltar, é preciso assinar de novo.";
+  }
+  // Um período pago ainda valendo (quem assinou nos últimos dias dele).
+  function jaVale(dados) { return dados.valida_ate !== "" && Date.parse(dados.valida_ate) > Date.now(); }
+  function fecharSuspensao() {
+    suspenderConfirma.hidden = true;
+    suspender.hidden = false;
+  }
+  function travarSuspensao(travada) {
+    suspendendo = travada;
+    suspenderSim.disabled = travada;
+    suspenderNao.disabled = travada;
+  }
+  suspender.addEventListener("click", function () {
+    suspender.hidden = true;
+    suspenderConfirma.hidden = false;
+    C.anunciar(suspenderStatus, "", "");
+    document.getElementById("suspender-pergunta").focus();
+  });
+  suspenderNao.addEventListener("click", function () {
+    if (suspendendo) return;
+    fecharSuspensao();
+    suspender.focus();
+  });
+  suspenderSim.addEventListener("click", function () {
+    if (suspendendo || assinaturaNaTela === null) return;
+    var abertura = aberturaDaAssinatura;
+    var token = assinaturaNaTela.token;
+    var dados = assinaturaNaTela.dados;
+    travarSuspensao(true);
+    C.anunciar(suspenderStatus, "Suspendendo a assinatura.", "");
+    C.pedir("POST", "/api/conta/assinatura/cancelar", {}, token, PRAZO_DA_SUSPENSAO_MS).then(function (resposta) {
+      // Saiu, ou entrou outra conta, no meio: a trava de agora é da outra.
+      if (abertura !== aberturaDaAssinatura) return;
+      travarSuspensao(false);
+      if (!resposta.ok) {
+        var erro = resposta.json.erro;
+        if (erro === "token_invalido" && !contasFechadas) return acessoTerminou();
+        return C.anunciar(suspenderStatus, erro === "estado_invalido" ? "Não há assinatura para suspender nesta conta."
+          : erro === "token_invalido" ? "Seu acesso terminou. Para suspender, fale" + DA_EQUIPE
+            : erro === "pagamento_desligado" ? "Não dá para suspender por aqui agora. Se você tem uma assinatura, fale" + DA_EQUIPE
+          : erro === "rede" ? "Não tivemos a resposta do servidor. Suspender de novo é seguro: tente mais uma vez." : C.frase(erro), "");
+      }
+      suspensa(resposta.json.estado, dados, token);
+    });
+  });
+  // Suspensa: a frase no lugar do bloco de ações, e o alto da página se atualiza, sem mexer no foco.
+  function suspensa(estado, dados, token) {
+    // Uma leitura da assinatura que ainda venha é de antes da suspensão: não entra.
+    aberturaDaAssinatura += 1;
+    var abertura = aberturaDaAssinatura;
+    var validade = dados.situacao === "ativa" || jaVale(dados) ? C.data(dados.valida_ate) : "";
+    var aviso = document.getElementById("assinatura-texto");
+    aviso.textContent = (estado === "cancelada" ? "Assinatura suspensa. Nada mais será cobrado." : "Pedido recebido. A confirmação do Mercado Pago está a caminho.") +
+      (validade ? " Seu plano vale até " + validade + "." : "");
+    aviso.className = "aviso aviso--ok";
+    ["assinatura-rotulo-proxima", "assinatura-proxima", "assinatura-resolver", "assinatura-cartao", "assinatura-suspender"].forEach(function (id) { document.getElementById(id).hidden = true; });
+    fecharSuspensao();
+    C.anunciar(suspenderStatus, "", "");
+    document.getElementById("titulo-assinatura").focus();
+    if (contasFechadas) return;
+    C.pedir("GET", "/api/conta", undefined, token).then(function (atual) {
+      if (atual.ok && abertura === aberturaDaAssinatura) escreverConta(atual.json);
+    });
+  }
+  // As contas fechadas no servidor: sem como ler a situação, fica o caminho de suspender, que não depende delas.
+  function mostrarSoASuspensao(token) {
+    limparAssinatura();
+    assinaturaNaTela = { dados: { situacao: "", nome: "", proxima_em: "", proximo_valor: null, pagas: 0, valida_ate: "", acesso_ate: "", pode_pagar: false }, token: token };
+    document.getElementById("assinatura-texto").textContent = "Se você tem uma assinatura mensal no cartão, pode suspendê-la aqui.";
+    document.getElementById("assinatura-texto").className = "aviso aviso--breve";
+    document.getElementById("suspender-pergunta").textContent = "Confirma a suspensão? Nada mais é cobrado, e o período já pago vale até o fim.";
+    ["assinatura-rotulo-proxima", "assinatura-proxima", "assinatura-resolver", "assinatura-cartao"].forEach(function (id) { document.getElementById(id).hidden = true; });
+    document.getElementById("assinatura-suspender").hidden = false;
+    blocoDaAssinatura.hidden = false;
+  }
+
   function botao(classe, nome) {
     var no = C.no("button", classe, nome);
     no.setAttribute("type", "button");
@@ -348,7 +551,10 @@
         // alto não está à vista, e o servidor não responde a conta.
         if (contasFechadas) return;
         C.pedir("GET", "/api/conta", undefined, token).then(function (atual) {
-          if (atual.ok && abertura === aberturaDosPagamentos) escreverConta(atual.json);
+          if (!atual.ok || abertura !== aberturaDosPagamentos) return;
+          escreverConta(atual.json);
+          // O reembolso de um mês encerra a assinatura: o bloco dela também se refaz.
+          carregarAssinatura(atual.json, token);
         });
       });
     });
@@ -368,6 +574,7 @@
     return resposta.status === 0 || resposta.status >= 500 ? SEM_RESPOSTA_DO_REEMBOLSO : C.frase(erro);
   }
   function acessoTerminou() {
+    limparAssinatura();
     limparPagamentos();
     C.esquecerToken();
     mostrar(formEntrar);
@@ -376,6 +583,7 @@
 
   function preencherPainel(conta, token) {
     escreverConta(conta);
+    carregarAssinatura(conta, token);
     carregarPagamentos(conta, token);
     mostrar(painel);
   }
@@ -386,6 +594,7 @@
     // Quem já tem conta e pagou não lê "as contas abrem em breve".
     document.getElementById("em-breve").textContent = "O acesso às contas está fechado agora.";
     ["bloco-plano", "bloco-planos", "bloco-bitacora", "bloco-equipe", "renovar"].forEach(function (id) { document.getElementById(id).hidden = true; });
+    mostrarSoASuspensao(token);
     carregarPagamentos(null, token);
     mostrar(painel);
   }
@@ -401,9 +610,12 @@
         : "Plano " + conta.nome_do_plano + (conta.institucional ? " (pela sua instituição)" : "");
     document.getElementById("nome-do-plano").textContent = nome;
     // Conta sem prazo (a gratuita e a de administração): a linha da validade não aparece.
-    document.getElementById("valida-ate").textContent = conta.valida_ate
-      ? C.data(conta.valida_ate) + " (faltam " + conta.dias_restantes + " dias)"
-      : "";
+    // Em atraso, a validade paga já passou, e o plano ainda vale até o fim do prazo.
+    var mensal = lerAssinatura(conta.assinatura_mensal);
+    var noPrazo = mensal !== null && mensal.situacao === "em_atraso" && C.data(mensal.acesso_ate) !== "";
+    document.getElementById("valida-ate").textContent = noPrazo ? C.data(mensal.acesso_ate) + " (prazo para resolver o pagamento)"
+      : conta.valida_ate ? C.data(conta.valida_ate) + " (faltam " + conta.dias_restantes + " dias)"
+        : "";
     document.getElementById("rotulo-valida").hidden = !conta.valida_ate;
     document.getElementById("valida-ate").hidden = !conta.valida_ate;
     // O mesmo contador do painel (comum/conta.js, 27/11): a semana renova na sexta às 00h01; desde 01/12, nos planos
@@ -411,29 +623,32 @@
     document.getElementById("rotulo-uso").textContent = uso.janela === "dia" ? "Perguntas escritas hoje" : "Perguntas escritas nesta semana";
     document.getElementById("uso-hoje").textContent = C.textoDoUso(uso);
     document.getElementById("bloco-planos").hidden = !gratuito;
-    document.getElementById("bloco-bitacora").hidden = gratuito;
+    // Na leitura (o plano acabou, e a pessoa tem o que reler), o bloco fica também no gratuito.
+    document.getElementById("bloco-bitacora").hidden = gratuito && conta.bitacora !== "leitura";
     // Renovar: só com o plano próprio valendo, no pagamento de dentro da conta, com o plano de agora.
     var renovar = document.getElementById("renovar");
     var renovavel = planoProprio(conta) && (conta.plano === "essencial" || conta.plano === "completo");
-    renovar.hidden = !renovavel;
+    renovar.hidden = !renovavel || lerAssinatura(conta.assinatura_mensal) !== null;
     renovar.href = renovavel ? "./pagamento/?plano=" + conta.plano : "./pagamento/";
     // 27/11 (Carlos): o acesso ao painel da equipe saiu da página pública e aparece só aqui, nas contas de
     // administração. Quem diz que a conta é de admin é o servidor (/api/conta); o endereço sai de CONFIG.api.
     document.getElementById("bloco-equipe").hidden = !admin;
     if (admin) document.getElementById("ir-painel").href = C.CONFIG.api + "/admin";
     // Diário e relatório (27/11; "bitácora" até 01/12): o servidor diz o que cada um é nesta conta ("disponivel",
-    // "em_breve" ou "fora_do_plano"). Disponível, o botão abre a aba no painel; fora do plano, o diário leva à aba Plano.
+    // "em_breve", "leitura" ou "fora_do_plano"). Disponível ou em leitura, o botão abre a aba no painel; fora do plano, o
+    // diário leva à aba Plano.
     var bitacora = TEXTOS_DA_BITACORA.hasOwnProperty(conta.bitacora) ? conta.bitacora : conta.relatorios_por_mes > 0 ? "em_breve" : "fora_do_plano";
     var relatorio = TEXTOS_DO_RELATORIO.hasOwnProperty(conta.relatorio) ? conta.relatorio : conta.relatorios_por_mes > 0 ? "em_breve" : "fora_do_plano";
     document.getElementById("selo-bitacora").hidden = bitacora !== "em_breve";
     document.getElementById("texto-bitacora").textContent = TEXTOS_DA_BITACORA[bitacora];
     var irBitacora = document.getElementById("ir-bitacora");
     irBitacora.hidden = bitacora === "em_breve";
-    irBitacora.textContent = bitacora === "disponivel" ? "Abrir o diário" : "Ver o plano Completo";
-    irBitacora.href = bitacora === "disponivel" ? "./conversa/#diario" : "./conversa/#plano";
+    var abreODiario = bitacora === "disponivel" || bitacora === "leitura";
+    irBitacora.textContent = bitacora === "leitura" ? "Ler o diário" : abreODiario ? "Abrir o diário" : "Ver o plano Completo";
+    irBitacora.href = abreODiario ? "./conversa/#diario" : "./conversa/#plano";
     document.getElementById("selo-relatorio").hidden = relatorio !== "em_breve";
     document.getElementById("texto-relatorio").textContent = TEXTOS_DO_RELATORIO[relatorio];
-    document.getElementById("ir-relatorio").hidden = relatorio !== "disponivel";
+    document.getElementById("ir-relatorio").hidden = relatorio !== "disponivel" && relatorio !== "leitura";
   }
 
   var carregando = document.getElementById("carregando");
@@ -578,6 +793,7 @@
   });
 
   document.getElementById("sair").addEventListener("click", function () {
+    limparAssinatura();
     limparPagamentos();
     C.esquecerToken();
     // Com as contas fechadas, não há Entrar: fica o "em breve".

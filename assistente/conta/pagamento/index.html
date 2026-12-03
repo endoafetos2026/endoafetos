@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin">
-<!-- Sem CSP por meta nesta fase (02/12/2026): a lista de domínios que o Card Payment Brick e a confirmação do banco
-     (3DS) usam não está confirmada, e uma lista incompleta quebraria o cartão. Entra depois do primeiro teste no
-     ensaio (DESENHO-PAGAMENTO-NO-SITE.md, seções 5 e 9.1, item 9). -->
+<!-- A proteção desta página (CSP, 02/12/2026): só o nosso script, o da verificação de segurança e os do Mercado Pago rodam
+     aqui. Vem de gravar-pagina.mjs, com o porquê de cada parte. -->
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://*.mercadopago.com https://*.mercadopago.com.br https://*.mercadolibre.com https://*.mercadolivre.com https://*.mercadolivre.com.br https://*.mlstatic.com; worker-src 'self' blob: https:; frame-src https:; form-action 'self' https:; object-src 'none'; base-uri 'none'">
 <!-- ==== TITULO:INICIO ==== -->
 <title>Pagamento | Maria FlorIA | EndoAfetos</title>
 <!-- ==== TITULO:FIM ==== -->
@@ -30,6 +30,12 @@
 
 /* A cobrança "em breve" (o mensal que renova sozinho no cartão, fase 2): fica à vista, sem poder ser escolhida. */
 .opcoes .opcao--em-breve { cursor: not-allowed; border-style: dashed; }
+
+/* As 4 primeiras cobranças e as condições da renovação automática. */
+.datas { margin: .25rem 0 1rem; padding-left: 1.4rem; }
+.datas li { margin: 0 0 .2rem; }
+.condicoes { margin: 0 0 1rem; padding-left: 1.2rem; }
+.condicoes li { margin: 0 0 .4rem; }
 
 /* Os meios lado a lado, cada um com o preço dele (Lei 10.962), o Pix em destaque. */
 .meios { display: flex; flex-wrap: wrap; margin: 0 -.25rem; }
@@ -134,9 +140,10 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
         <legend class="legenda">Cobrança</legend>
         <label><input type="radio" name="periodo" value="mensal" checked> <span>Mensal, uma vez (30 dias)</span></label>
         <label><input type="radio" name="periodo" value="anual"> <span>Anual: 12 meses pelo preço de 10</span></label>
-        <label class="opcao--em-breve"><input type="radio" name="periodo" value="recorrente" disabled> <span>Mensal, renova sozinho no cartão <span class="em-breve">em breve</span></span></label>
+        <!-- A renovação automática (02/12, PLANO-MENSAL-RECORRENTE.md): nunca vem marcada, e só abre com a oferta do servidor. -->
+        <label id="opcao-recorrente" class="opcao--em-breve"><input type="radio" name="periodo" value="recorrente" disabled> <span>Mensal, renova sozinho no cartão <span id="recorrente-selo" class="em-breve">em breve</span> <span id="recorrente-quando" class="dica" hidden></span></span></label>
       </fieldset>
-      <fieldset>
+      <fieldset id="bloco-meio">
         <legend class="legenda">Forma de pagamento</legend>
         <div class="meios">
           <label id="meio-pix" class="meio meio--destaque"><input type="radio" name="meio" value="pix" checked> <span class="meio__textos"><span class="meio__nome">Pix</span> <span id="preco-pix" class="meio__preco"></span></span></label>
@@ -146,6 +153,12 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
         <p id="cartao-pausado" class="aviso aviso--breve" hidden>O pagamento com cartão está pausado por alguns minutos, por segurança. Use o Pix ou volte mais tarde.</p>
       </fieldset>
       <p class="valor"><span class="valor__rotulo">Valor</span> <span id="valor" class="valor__numero"></span> <span id="valor-periodo" class="valor__periodo"></span></p>
+      <!-- O preço inteiro antes de qualquer dado: o de agora, o de depois e as datas. -->
+      <div id="recorrente-oferta" hidden>
+        <p id="recorrente-depois"></p>
+        <p id="recorrente-datas" class="dica"></p>
+        <p class="dica">Cobrança automática no cartão de crédito. Você suspende quando quiser, em Minha conta, sem multa, e o período já pago vale até o fim.</p>
+      </div>
     </div>
 
     <div class="cartao">
@@ -172,9 +185,38 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
     <p id="troca-aviso" class="aviso aviso--destaque" hidden></p>
     <!-- A informação do arrependimento vem antes da compra, discreta; o pedido fica em Minha conta (02/12). -->
     <p id="desistir" class="dica">Você pode desistir em até 7 dias e receber o valor de volta, pedindo em Minha conta. Veja os <a href="../../termos/" target="_blank" rel="noopener">Termos</a>.</p>
+    <p id="desistir-recorrente" class="dica" hidden>Na primeira cobrança, você pode desistir em até 7 dias e receber o valor de volta, pedindo em Minha conta. Depois, é só suspender: nada mais é cobrado. Veja os <a href="../../termos/" target="_blank" rel="noopener">Termos</a>.</p>
+    <!-- Quem oferece, com o CNPJ e o endereço (Decreto 7.962/2013, art. 2º), como no Termo de Uso. -->
+    <p id="fornecedor" class="dica">Oferecido por Liliane Carmen Souza dos Santos (EndoAfetos), CNPJ 63.056.011/0001-03, Avenida Luís Viana Filho, 7532, Condomínio Helbor Cosmopolitan Home Stay e Offices, torre 2, sala 207, Alphaville I, Salvador, BA, CEP 41701-005. Contato: endoafetos@endoafetos.com.br.</p>
     <div id="pg-desafio"></div>
     <p id="pg-status" class="status" role="status" aria-live="polite"></p>
     <button id="pagar" class="btn btn--grande" type="submit">Gerar o código Pix</button>
+  </form>
+
+  <!-- A renovação automática, antes do cartão: o sumário com as 4 primeiras cobranças e a autorização, que vem desmarcada. -->
+  <form id="passo-condicoes" class="passo" novalidate hidden aria-labelledby="titulo-condicoes">
+    <h2 id="titulo-condicoes" tabindex="-1">Confira a assinatura</h2>
+    <p id="condicoes-aviso" class="aviso aviso--destaque" role="status" hidden></p>
+    <div class="cartao">
+      <p id="condicoes-resumo" class="resumo"></p>
+      <p id="condicoes-preco"></p>
+      <p id="condicoes-titulo-datas" class="legenda">As 4 primeiras cobranças</p>
+      <ol id="condicoes-datas" class="datas" aria-labelledby="condicoes-titulo-datas"></ol>
+      <p id="condicoes-nota" class="dica"></p>
+      <ul class="condicoes">
+        <li>A primeira cobrança sai em cerca de 1 hora, e o plano abre quando ela passar. Se ela não passar, nada é cobrado e a assinatura não começa.</li>
+        <li>Você suspende quando quiser, em Minha conta, em dois toques. O período já pago vale até o fim.</li>
+        <li>Na primeira cobrança, você pode desistir em até 7 dias e receber o valor de volta.</li>
+        <li>Se uma cobrança seguinte não passar, o plano continua por até 7 dias para você resolver: outro cartão, o Pix do mês ou suspender.</li>
+        <li id="condicoes-uma-vez">O desconto vale uma vez por conta e por CPF.</li>
+      </ul>
+      <label class="caixa"><input id="condicoes-aceite" type="checkbox"> <span id="condicoes-autorizo">Autorizo a cobrança automática no cartão, a cada 30 dias, até eu suspender.</span></label>
+    </div>
+    <p id="condicoes-status" class="status" role="status" aria-live="polite"></p>
+    <p class="acoes">
+      <button id="condicoes-continuar" class="btn btn--grande" type="submit">Continuar para o cartão</button>
+      <button id="condicoes-voltar" class="btn btn--contorno" type="button">Mudar a escolha</button>
+    </p>
   </form>
 
   <!-- Pix: o botão de copiar primeiro (no celular, o caminho é o copia e cola); o QR vem depois, sempre à vista. -->
@@ -215,7 +257,7 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
     <h2 id="titulo-cartao" tabindex="-1">Pague com cartão de crédito</h2>
     <div class="cartao">
       <p id="cartao-resumo" class="resumo"></p>
-      <p class="dica">Os dados do cartão são digitados em campos seguros do Mercado Pago, aqui mesmo nesta página, e não passam pela EndoAfetos. À vista, em 1 parcela.</p>
+      <p class="dica">Os dados do cartão são digitados em campos seguros do Mercado Pago, aqui mesmo nesta página, e não passam pela EndoAfetos. <span id="cartao-explica">À vista, em 1 parcela.</span></p>
       <p id="cartao-carregando" class="dica" role="status" hidden>Abrindo os campos do cartão.</p>
       <div id="cartao-brick" class="cartao-brick"></div>
       <div id="pg-desafio-cartao"></div>
@@ -235,6 +277,58 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
     <!-- Depois de 2 minutos com o quadro aberto, a saída (o quadro continua). -->
     <p id="desafio-demora" class="status" role="status" aria-live="polite"></p>
     <p class="acoes"><a id="desafio-painel" class="btn btn--contorno" href="../conversa/" hidden>Voltar ao painel</a></p>
+  </section>
+
+  <!-- A assinatura que a conta já tem: a espera da 1ª cobrança, a em dia, a em atraso ("Resolver pagamento") e o pedido de suspensão. -->
+  <section id="passo-assinatura" class="passo" hidden aria-labelledby="titulo-assinatura">
+    <h2 id="titulo-assinatura" tabindex="-1">Sua assinatura</h2>
+    <div class="cartao">
+      <p id="assinatura-resumo" class="resumo"></p>
+      <p id="assinatura-texto" class="aviso" role="status" aria-live="polite"></p>
+      <dl id="assinatura-dados" class="dados" hidden>
+        <dt id="assinatura-rotulo-proxima">Próxima cobrança</dt><dd id="assinatura-proxima"></dd>
+        <dt id="assinatura-rotulo-validade">Plano pago até</dt><dd id="assinatura-validade"></dd>
+      </dl>
+    </div>
+    <div id="resolver" hidden>
+      <div id="resolver-bloco-cartao" class="cartao">
+        <h3>Usar outro cartão</h3>
+        <p>A mesma assinatura continua, com o cartão novo. <span id="resolver-desconto"></span></p>
+        <button id="resolver-cartao" class="btn btn--grande" type="button">Usar outro cartão</button>
+      </div>
+      <div id="resolver-bloco-pix" class="cartao">
+        <h3>Pagar este mês no Pix</h3>
+        <p id="resolver-pix-texto"></p>
+        <button id="resolver-pix" class="btn btn--contorno" type="button" aria-controls="resolver-pix-confirma">Pagar este mês no Pix</button>
+        <div id="resolver-pix-confirma" hidden>
+          <p id="resolver-pix-pergunta" class="aviso" tabindex="-1">A renovação automática é encerrada agora, antes de o código sair, para o cartão não cobrar o mesmo mês. Até o Pix ser pago, a conta fica no plano gratuito. Confirma?</p>
+          <p class="acoes">
+            <button id="resolver-pix-sim" class="btn" type="button">Sim, encerrar a renovação e gerar o Pix</button>
+            <button id="resolver-pix-nao" class="btn btn--contorno" type="button">Não, voltar</button>
+          </p>
+        </div>
+        <div id="pg-desafio-resolver"></div>
+        <p id="resolver-pix-status" class="status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="cartao">
+        <h3>Suspender a assinatura</h3>
+        <p>Nada mais é cobrado, e a conta volta ao plano gratuito agora. O que você já guardou continua com você.</p>
+        <button id="resolver-suspender" class="btn btn--contorno" type="button" aria-controls="resolver-suspender-confirma">Suspender a assinatura</button>
+        <div id="resolver-suspender-confirma" hidden>
+          <p id="resolver-suspender-pergunta" class="aviso" tabindex="-1">Confirma a suspensão? Para voltar, é preciso assinar de novo.</p>
+          <p class="acoes">
+            <button id="resolver-suspender-sim" class="btn" type="button">Sim, suspender</button>
+            <button id="resolver-suspender-nao" class="btn btn--contorno" type="button">Não, voltar</button>
+          </p>
+        </div>
+        <p id="resolver-suspender-status" class="status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+    <p class="acoes">
+      <button id="assinatura-trocar" class="btn" type="button" hidden>Trocar o cartão</button>
+      <a id="assinatura-conta" class="btn btn--contorno" href="../">Ir para Minha conta</a>
+      <a class="btn btn--contorno" href="../conversa/">Voltar ao painel</a>
+    </p>
   </section>
 
   <section id="passo-resultado" class="passo" hidden aria-labelledby="titulo-resultado">
@@ -264,7 +358,7 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
   </nav>
   <!-- ==== CANAIS:FIM ==== -->
 </main>
-<script src="../../comum/conta.js?v=e5a2704057"></script>
+<script src="../../comum/conta.js?v=2b0a0a5007"></script>
 <script>
 // Pagamento dentro da conta (02/12/2026, pedido do Carlos: "nunca saindo do site"; DESENHO-PAGAMENTO-NO-SITE.md,
 // seções 9 e 10, que é o contrato das rotas, com os acréscimos de 10.5). A pessoa escolhe o plano, a cobrança e o meio,
@@ -275,6 +369,9 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
 // Quem fixa o valor, as parcelas e o meio é o servidor: a página nunca manda valor. O resultado (pago, revisão,
 // recusado...) vem só das rotas do servidor; nenhuma mensagem de outra janela vale como pagamento. O prazo do Pix conta
 // pela hora do servidor (`agora`), e o código só sai da tela quando o servidor diz que venceu.
+// - a assinatura mensal que renova sozinha (02/12, seção 11): o preço inteiro antes, as condições e a autorização (que vem
+//   desmarcada), o mesmo Brick, e a espera da 1ª cobrança; com a assinatura viva, a página mostra a situação, troca o cartão
+//   e, em atraso, é o "Resolver pagamento" (outro cartão, o Pix do mês que encerra a renovação, ou suspender).
 // Depois de pago, o convite é usar a assistente; o pedido de desistência fica em Minha conta, com os pagamentos.
 // Todo passo de espera tem saída: o "Voltar ao painel" (com a cobrança guardada na aba), outro código, outro meio.
 // Todo texto vindo do servidor entra por textContent. Nada fica guardado no navegador além da entrada da conta (do
@@ -300,6 +397,11 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
   var PRAZO_SEM_ENVIO_MS = 20000;
   // Passado isto confirmando, ou com o quadro do banco aberto, a página diz que o banco está analisando e dá a saída.
   var DEMORA_DA_CONFIRMACAO_MS = 2 * 60 * 1000;
+  // A espera da 1ª cobrança da assinatura: o servidor consulta o Mercado Pago no máximo a cada 30 s.
+  var ESPERA_DA_ASSINATURA_MS = 30000;
+  // Depois de assinar sem resposta: uma consulta a cada 5 s, até o servidor dizer que ela existe ou que não chegou.
+  var ESPERA_DA_CONFIRMACAO_MS = 5000;
+  var UM_DIA_MS = 24 * 60 * 60 * 1000;
   var BASE64 = /^[A-Za-z0-9+\/=]+$/;
   var CHAVE_PUBLICA = /^[A-Za-z0-9_-]{8,200}$/;
   var PLANOS = ["essencial", "completo"];
@@ -331,16 +433,32 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
   var FRASE_DO_PIX_VENCIDO = "O código Pix venceu. Se você já pagou, aguarde aqui a confirmação; se não, gere outro código.";
   var FRASE_DO_ACESSO_COM_COBRANCA = "Seu acesso terminou. Se você já pagou, o plano será liberado mesmo assim; entre de novo e volte a esta página para ver a confirmação.";
   var NOME_DO_QUADRO = "endoafetos-confirmacao-do-banco";
+  // Erros de assinar que garantem que nada foi criado no Mercado Pago (como ERROS_SEM_ENVIO, no cartão avulso).
+  var ERROS_SEM_ASSINATURA = ["turnstile_invalido", "muitas_requisicoes", "dados_invalidos", "tentativas_esgotadas", "cartao_pausado", "troca_de_plano", "conta_preexistente", "periodo_em_curso", "assinatura_desligada", "estado_invalido", "cartao_recusado"];
+  // Os que tiram o cartão da tela (não adianta tentar de novo com ele).
+  var ERROS_QUE_FECHAM_O_CARTAO = ["tentativas_esgotadas", "cartao_pausado", "meio_indisponivel", "troca_de_plano", "conta_preexistente", "periodo_em_curso", "assinatura_desligada", "estado_invalido"];
+  var FRASE_SEM_ENVIO_DA_ASSINATURA = "A assinatura não chegou a ser enviada, e nada foi cobrado. Tente de novo.";
+  var FRASE_DO_CARTAO_RECUSADO = "Este cartão não foi aceito. Você pode tentar outro cartão ou pagar com Pix.";
+  var FRASE_SEM_OUTRO_CARTAO = "Este cartão não foi aceito, e não dá para tentar outro hoje.";
+  var FRASE_SEM_RESPOSTA_DO_PIX = "Não tivemos a resposta do servidor. Toque de novo: se a renovação já foi encerrada, o mesmo código volta.";
+  // O motivo do mês recusado, em linguagem simples, só aqui, com a conta aberta.
+  var MOTIVOS_DO_MES = {
+    limite: "O cartão estava sem limite. Se foi isso, uma nova tentativa é feita nos próximos dias, sem você fazer nada.",
+    validade: "O cartão pode estar vencido, ou a data dele mudou.",
+    bloqueado: "O cartão está bloqueado ou ainda não foi desbloqueado.",
+    banco: "O banco não autorizou a cobrança."
+  };
 
   var el = function (id) { return document.getElementById(id); };
   var carregando = el("carregando");
   var semResposta = el("sem-resposta");
   var passos = {
-    semConta: el("sem-conta"), aceite: el("aceite-pendente"), fechado: el("fechado"), escolha: el("escolha"),
-    pix: el("passo-pix"), cartao: el("passo-cartao"), desafio: el("passo-desafio"), resultado: el("passo-resultado")
+    semConta: el("sem-conta"), aceite: el("aceite-pendente"), fechado: el("fechado"), escolha: el("escolha"), condicoes: el("passo-condicoes"),
+    pix: el("passo-pix"), cartao: el("passo-cartao"), desafio: el("passo-desafio"), assinatura: el("passo-assinatura"), resultado: el("passo-resultado")
   };
   var titulos = {
-    escolha: el("titulo-escolha"), pix: el("titulo-pix"), cartao: el("titulo-cartao"), desafio: el("titulo-desafio"), resultado: el("titulo-resultado")
+    escolha: el("titulo-escolha"), condicoes: el("titulo-condicoes"), pix: el("titulo-pix"), cartao: el("titulo-cartao"), desafio: el("titulo-desafio"),
+    assinatura: el("titulo-assinatura"), resultado: el("titulo-resultado")
   };
   var formulario = passos.escolha;
   var botaoPagar = el("pagar");
@@ -368,6 +486,10 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
   var desafioCaixa = el("desafio-caixa");
   var desafioDemora = el("desafio-demora");
   var desafioPainel = el("desafio-painel");
+  var condicoesStatus = el("condicoes-status");
+  var condicoesAceite = el("condicoes-aceite");
+  var resolverPixStatus = el("resolver-pix-status");
+  var resolverSuspenderStatus = el("resolver-suspender-status");
   var resultadoTexto = el("resultado-texto");
   var resultadoUsar = el("resultado-usar");
   var resultadoPagamentos = el("resultado-pagamentos");
@@ -381,6 +503,16 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
   var opcoes = null;
   var atual = null;
   var enviando = false;
+  // O que o Brick vai fazer com o cartão: "compra" (a cobrança de `atual`), "assinar" (as condições vistas) ou "trocar" (o
+  // cartão da assinatura que a conta tem).
+  var modoDoCartao = "compra";
+  // As condições que o servidor mandou (o preço que a pessoa vê e autoriza) e a assinatura da conta, como ele a mostra.
+  var condicoes = null;
+  var assinatura = null;
+  // O plano que a pessoa estava comprando, para a escolha não voltar ao padrão quando as opções são relidas.
+  var planoDaVez = "";
+  // Quem veio de Minha conta para trocar o cartão (lido antes de o endereço perder os parâmetros).
+  var pedidoDaPagina = C.parametro("assinatura");
 
   function texto(valor) { return typeof valor === "string" ? valor : ""; }
   function numero(valor) { return typeof valor === "number" && isFinite(valor) ? valor : null; }
@@ -473,6 +605,10 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
       el("sem-conta-texto").textContent = cobrancaGuardada() ? FRASE_DO_ACESSO_COM_COBRANCA : "Entre na sua conta para pagar.";
       return mostrarPasso("semConta");
     }
+    recomecarDoZero = false;
+    modoDoCartao = "compra";
+    condicoes = null;
+    assinatura = null;
     carregando.textContent = "Carregando as opções de pagamento.";
     carregando.hidden = false;
     semResposta.hidden = true;
@@ -483,7 +619,14 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
       }
       opcoes = lerOpcoes(resposta.json);
       if (!opcoes.aberto) {
+        // O Pix do mês em atraso não depende da venda aberta para a conta: a cobrança guardada é retomada.
+        if (opcoes.motivo === "pagamento_desligado") {
+          var doMes = cobrancaGuardada();
+          if (doMes) return retomar(doMes);
+        }
         apagarCobranca();
+        // Com a assinatura viva, nada mais se compra: a página mostra a situação dela.
+        if (opcoes.motivo === "assinatura_ativa") return carregarAssinatura();
         // A conta já pagou e a liberação ainda não saiu: a frase do pagamento em andamento, e não o "abre em breve".
         if (opcoes.motivo === "pagamento_em_andamento") return emAndamento();
         return mostrarPasso("fechado");
@@ -495,7 +638,10 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
       mostrarPasso("escolha");
     });
   }
-  el("tentar").addEventListener("click", abrir);
+  el("tentar").addEventListener("click", function () {
+    voltouAsOpcoes = false;
+    abrir();
+  });
 
   function lerOpcoes(json) {
     var conta = json.conta && typeof json.conta === "object" ? json.conta : {};
@@ -507,9 +653,25 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
       precos: json.precos && typeof json.precos === "object" ? json.precos : {},
       conta: { email: texto(conta.email), tipo: texto(conta.tipo), plano: texto(conta.plano), valida_ate: texto(conta.valida_ate) },
       tomador: json.tomador && typeof json.tomador === "object" ? json.tomador : null,
+      recorrente: lerOferta(json.assinatura),
       // 02/12: o cartão pausado pelo disjuntor nesta hora. O servidor já tira o crédito de `meios`; a página explica.
       cartao_pausado: json.cartao_pausado === true
     };
+  }
+
+  // O preço da assinatura, como o servidor o manda: {valor_centavos, valor_cheio_centavos, cobrancas_com_desconto}, ou null.
+  function lerPreco(preco) {
+    if (!preco || typeof preco !== "object") return null;
+    var valor = numero(preco.valor_centavos);
+    var cheio = numero(preco.valor_cheio_centavos);
+    var vezes = numero(preco.cobrancas_com_desconto);
+    return valor !== null && valor > 0 && cheio !== null && cheio >= valor && vezes !== null && vezes >= 0 ? { valor_centavos: valor, valor_cheio_centavos: cheio, cobrancas_com_desconto: vezes } : null;
+  }
+  function lerCiclo(ciclo) { return numero(ciclo) !== null && ciclo >= 1 ? ciclo : 30; }
+  function lerOferta(oferta) {
+    var lida = oferta && typeof oferta === "object" ? oferta : {};
+    var planos = lida.planos && typeof lida.planos === "object" ? lida.planos : {};
+    return { aberta: lida.aberta === true, motivo: texto(lida.motivo), pode_em: texto(lida.pode_em), ciclo: lerCiclo(lida.ciclo_dias), precos: { essencial: lerPreco(planos.essencial), completo: lerPreco(planos.completo) } };
   }
 
   // ----- A escolha: plano, cobrança, meio e o valor
@@ -539,7 +701,8 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
     var pedido = C.parametro("plano");
     var plano = renova ? opcoes.conta.plano
       : PLANOS.indexOf(pedido) !== -1 ? pedido
-        : PLANOS.indexOf(opcoes.conta.plano) !== -1 ? opcoes.conta.plano : "essencial";
+        : PLANOS.indexOf(opcoes.conta.plano) !== -1 ? opcoes.conta.plano : planoDaVez || "essencial";
+    planoDaVez = "";
     marcar("plano", plano);
     el("opcao-essencial").hidden = renova && plano !== "essencial";
     el("opcao-completo").hidden = renova && plano !== "completo";
@@ -552,6 +715,7 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
     el("renovacao-troca").hidden = trocaPedida;
     el("troca-aviso").textContent = trocaPedida ? "A troca de plano ainda não está disponível. Aqui você renova o plano " + nomeDoPlano(plano) + "." : "";
     el("troca-aviso").hidden = !trocaPedida;
+    montarRecorrente();
     if (!escolhido("periodo")) marcar("periodo", "mensal");
     if (!escolhido("meio")) marcar("meio", "pix");
     notaTrocada = false;
@@ -559,9 +723,58 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
     atualizarValor();
   }
 
+  // A renovação automática só se escolhe com a oferta aberta e a chave do cartão; fora disso, fica à vista, com o porquê.
+  function recorrenteAberta() { return opcoes.recorrente.aberta && opcoes.chave_publica !== ""; }
+  function montarRecorrente() {
+    var aberta = recorrenteAberta();
+    var radio = formulario.querySelector('input[name="periodo"][value="recorrente"]');
+    radio.disabled = !aberta;
+    el("opcao-recorrente").classList.toggle("opcao--em-breve", !aberta);
+    var quando = aberta ? ""
+      : opcoes.recorrente.motivo === "periodo_em_curso" && C.data(opcoes.recorrente.pode_em) ? "Dá para ligar a partir de " + C.data(opcoes.recorrente.pode_em) + ", nos últimos dias do plano que já está pago."
+        : opcoes.recorrente.motivo === "cartao_pausado" ? "O cartão está pausado por alguns minutos." : "";
+    el("recorrente-quando").textContent = quando;
+    el("recorrente-quando").hidden = quando === "";
+    el("recorrente-selo").hidden = aberta || quando !== "";
+    if (!aberta && radio.checked) marcar("periodo", "mensal");
+  }
+  function aCada(ciclo) { return ciclo === 1 ? "a cada dia" : "a cada " + ciclo + " dias"; }
+  function temDesconto(preco) { return preco.cobrancas_com_desconto > 0 && preco.valor_centavos < preco.valor_cheio_centavos; }
+  function primeiras(preco) { return preco.cobrancas_com_desconto === 1 ? "na 1ª cobrança" : "nas " + preco.cobrancas_com_desconto + " primeiras cobranças"; }
+  function depoisDoDesconto(preco, ciclo) {
+    return "Da " + (preco.cobrancas_com_desconto + 1) + "ª cobrança em diante, " + C.dinheiro(preco.valor_cheio_centavos) + " " + aCada(ciclo) + ", até você suspender.";
+  }
+  // "R$ 13,41 a cada 30 dias, nas 3 primeiras cobranças. Da 4ª cobrança em diante, R$ 14,90 a cada 30 dias, até você suspender."
+  function precoPorExtenso(preco, ciclo) {
+    var inicio = C.dinheiro(preco.valor_centavos) + " " + aCada(ciclo);
+    return temDesconto(preco) ? inicio + ", " + primeiras(preco) + ". " + depoisDoDesconto(preco, ciclo) : inicio + ", até você suspender.";
+  }
+  function valorDaVez(preco, vez) { return vez < preco.cobrancas_com_desconto ? preco.valor_centavos : preco.valor_cheio_centavos; }
+
+  function atualizarRecorrente(plano, recorrente) {
+    var preco = recorrente ? opcoes.recorrente.precos[plano] || null : null;
+    el("bloco-meio").hidden = recorrente;
+    el("recorrente-oferta").hidden = preco === null;
+    el("desistir").hidden = recorrente;
+    el("desistir-recorrente").hidden = !recorrente;
+    if (!recorrente) return;
+    el("valor").textContent = preco === null ? "" : C.dinheiro(preco.valor_centavos);
+    el("valor-periodo").textContent = preco === null ? "Preço indisponível agora."
+      : aCada(opcoes.recorrente.ciclo) + (temDesconto(preco) ? ", " + primeiras(preco) : ", até você suspender");
+    el("recorrente-depois").textContent = preco !== null && temDesconto(preco) ? depoisDoDesconto(preco, opcoes.recorrente.ciclo) : "";
+    if (preco !== null) {
+      var datas = [0, 1, 2, 3].map(function (vez) { return C.data(new Date(Date.now() + vez * opcoes.recorrente.ciclo * UM_DIA_MS).toISOString()) + " (" + C.dinheiro(valorDaVez(preco, vez)) + ")"; });
+      el("recorrente-datas").textContent = "Começando hoje: " + datas.slice(0, 3).join(", ") + " e " + datas[3] + ".";
+    }
+    botaoPagar.textContent = "Continuar";
+    botaoPagar.disabled = preco === null || enviando;
+  }
+
   function atualizarValor() {
     var plano = escolhido("plano");
     var periodo = escolhido("periodo");
+    atualizarRecorrente(plano, periodo === "recorrente");
+    if (periodo === "recorrente") return;
     var pix = precoDe(plano, periodo, "pix");
     var credito = precoDe(plano, periodo, "credito");
     var comCredito = creditoLigado() && credito !== null;
@@ -702,6 +915,7 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
     if (enviando) return;
     var plano = fixo ? fixo.plano : escolhido("plano");
     var periodo = fixo ? fixo.periodo : escolhido("periodo");
+    if (periodo === "recorrente") return prepararAssinatura(plano);
     var meio = fixo ? fixo.meio : escolhido("meio") || "pix";
     var status = pgStatus;
     if (PLANOS.indexOf(plano) === -1 || !periodoValido(periodo)) return C.anunciar(status, "Escolha o plano e a cobrança.", "");
@@ -716,18 +930,8 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
     }, function () { return { ok: false, json: { erro: "turnstile_invalido" } }; }).then(function (resposta) {
       enviando = false;
       atualizarValor();
-      var campo = Object.prototype.hasOwnProperty.call(CAMPOS_DA_NOTA, resposta.json.campo) ? resposta.json.campo : null;
-      if (campo && opcoes.tomador && !notaTrocada) abrirTroca();
-      marcarCampos(campo);
-      if (!resposta.ok) {
-        if (falhaDaConta(resposta.json.erro)) return;
-        if (resposta.json.erro === "pagamento_em_andamento") return emAndamento();
-        if (campo) {
-          C.anunciar(status, "Confira o campo marcado.", "");
-          return focar(el(CAMPOS_DA_NOTA[campo]));
-        }
-        return C.anunciar(status, C.frase(resposta.json.erro), "");
-      }
+      if (!resposta.ok) return recusaDaEscolha(resposta.json);
+      marcarCampos(null);
       var dados = resposta.json;
       if (typeof dados.cobranca !== "string" || dados.cobranca === "" || typeof dados.chave !== "string" || dados.chave === "") {
         return C.anunciar(status, C.frase("indisponivel"), "");
@@ -749,6 +953,27 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
       if (atual.meio === "pix") return mostrarPix(dados.pix, dados.agora);
       abrirCartao();
     });
+  }
+
+  // A recusa do primeiro passo (a cobrança ou as condições): o campo marcado, ou a frase do erro.
+  function recusaDaEscolha(json) {
+    var campo = Object.prototype.hasOwnProperty.call(CAMPOS_DA_NOTA, json.campo) ? json.campo : null;
+    if (campo && opcoes.tomador && !notaTrocada) abrirTroca();
+    marcarCampos(campo);
+    if (falhaDaConta(json.erro)) return;
+    if (json.erro === "pagamento_em_andamento") return emAndamento();
+    // Outra aba já ligou a assinatura.
+    if (json.erro === "assinatura_ativa") return carregarAssinatura();
+    if (campo) {
+      C.anunciar(pgStatus, "Confira o campo marcado.", "");
+      return focar(el(CAMPOS_DA_NOTA[campo]));
+    }
+    C.anunciar(pgStatus, fraseDaAssinatura(json), "");
+  }
+  // A frase do erro, com a data de quem ainda tem período pago.
+  function fraseDaAssinatura(json) {
+    if (json.erro === "periodo_em_curso" && C.data(json.pode_em)) return "Você já tem um período pago. A renovação automática pode ser ligada a partir de " + C.data(json.pode_em) + ".";
+    return C.frase(json.erro);
   }
 
   function resumo() {
@@ -903,6 +1128,7 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
           return C.anunciar(pgStatus, FRASE_DO_QR_SEM_RENOVACAO, "");
         }
         if (erro === "pagamento_em_andamento") return emAndamento();
+        if (erro === "assinatura_ativa") return virouAssinatura();
         return C.anunciar(pixStatus, C.frase(erro), "");
       }
       // Um QR anterior já foi pago: no lugar do código novo, vem o estado.
@@ -1107,9 +1333,9 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
     esperarConfirmacao();
   }
   // Já há um pagamento vivo ou recém-recebido desta inscrição: a frase, o painel, e a página não pergunta mais.
-  function emAndamento() {
+  function emAndamento(complemento) {
     parar();
-    mostrarResultado("Pagamento em andamento", C.frase("pagamento_em_andamento"), "breve", "painel");
+    mostrarResultado("Pagamento em andamento", C.frase("pagamento_em_andamento") + (complemento || ""), "breve", "painel");
   }
   // Dois minutos confirmando, ou com o quadro do banco aberto: a saída aparece.
   function vigiarDemora() {
@@ -1149,6 +1375,7 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
   // Para tudo o que corre: a espera, o contador, o quadro do banco, o cartão e a vigia da demora.
   function parar() {
     pararEspera();
+    pararEsperaDaAssinatura();
     pararContagem();
     fecharDesafio();
     desmontarCartao();
@@ -1157,8 +1384,14 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
   }
   resultadoRecomecar.addEventListener("click", function () {
     atual = null;
+    modoDoCartao = "compra";
     apagarCobranca();
     C.anunciar(pgStatus, "", "");
+    // As opções de antes não valem mais depois de uma assinatura que não começou, ou que acabou.
+    if (!opcoes.aberto || recomecarDoZero) {
+      planoDaVez = planoDaVez || (opcoes.aberto ? escolhido("plano") : "");
+      return abrir();
+    }
     mostrarPasso("escolha");
   });
 
@@ -1177,7 +1410,7 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
         // Só a cobrança que o servidor não reconhece sai da aba; nas outras falhas, o "Tentar de novo" a retoma.
         if (erro !== "cobranca_invalida") return mostrarSemResposta(erro);
         apagarCobranca();
-        return mostrarPasso("escolha");
+        return mostrarPasso(opcoes.aberto ? "escolha" : "fechado");
       }
       aplicarEstado(resposta.json, "retomada");
     });
@@ -1230,9 +1463,29 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
     return sdk;
   }
 
+  function valorDoCartao() {
+    if (modoDoCartao === "assinar") return condicoes ? condicoes.preco.valor_centavos : null;
+    if (modoDoCartao === "trocar") return assinatura ? assinatura.proximo_valor_centavos || assinatura.valor_centavos : null;
+    return atual ? atual.valor_centavos : null;
+  }
+  function emailDoCartao() { return modoDoCartao === "compra" && atual ? atual.email : opcoes.conta.email; }
+  var EXPLICA_DO_CARTAO = {
+    compra: "À vista, em 1 parcela.",
+    assinar: "O Mercado Pago cobra sozinho, até você suspender.",
+    trocar: "O cartão novo vale a partir da próxima cobrança; nada é cobrado agora.",
+    trocarNoAtraso: "O cartão novo passa a valer para a cobrança deste mês, que ainda está em aberto, e para as próximas."
+  };
+  function resumoDoCartao() {
+    if (modoDoCartao === "assinar") return "Plano " + nomeDoPlano(condicoes.plano) + ", renova sozinho: " + precoPorExtenso(condicoes.preco, condicoes.ciclo);
+    if (modoDoCartao === "trocar") return "Trocar o cartão da assinatura: plano " + nomeDoPlano(assinatura.plano);
+    return resumo();
+  }
   function abrirCartao() {
     mostrarPasso("cartao");
-    el("cartao-resumo").textContent = resumo();
+    el("titulo-cartao").textContent = modoDoCartao === "trocar" ? "Trocar o cartão" : modoDoCartao === "assinar" ? "Cartão da assinatura" : "Pague com cartão de crédito";
+    el("cartao-resumo").textContent = resumoDoCartao();
+    el("cartao-explica").textContent = EXPLICA_DO_CARTAO[modoDoCartao === "trocar" && assinatura.estado === "em_atraso" ? "trocarNoAtraso" : modoDoCartao];
+    cartaoMudar.textContent = modoDoCartao === "trocar" ? "Voltar" : "Mudar a escolha";
     cartaoUsarPix.hidden = true;
     cartaoMudar.hidden = false;
     cartaoMudar.disabled = false;
@@ -1250,8 +1503,9 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
     });
   }
   function montarCartao(MercadoPago, geracao) {
+    var modo = modoDoCartao;
     var configuracao = {
-      initialization: { amount: atual.valor_centavos / 100, payer: { email: atual.email } },
+      initialization: { amount: valorDoCartao() / 100, payer: { email: emailDoCartao() } },
       customization: {
         paymentMethods: { minInstallments: 1, maxInstallments: 1, types: { excluded: ["debit_card", "prepaid_card"] } }
       },
@@ -1269,13 +1523,14 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
         // Uma Promise que resolve depois da resposta do servidor (o Brick espera por ela com o botão travado).
         onSubmit: function (dadosDoCartao) {
           return new Promise(function (resolver) {
-            enviarCartao(dadosDoCartao || {}).then(function () { resolver(); }, function () { resolver(); });
+            var enviar = modo === "assinar" ? enviarAssinatura : modo === "trocar" ? enviarTroca : enviarCartao;
+            enviar(dadosDoCartao || {}).then(function () { resolver(); }, function () { resolver(); });
           });
         }
       }
     };
     try {
-      if (numero(atual.valor_centavos) === null || !opcoes.chave_publica) throw new Error("cartao");
+      if (numero(valorDoCartao()) === null || !opcoes.chave_publica) throw new Error("cartao");
       if (!mercadoPago) mercadoPago = new MercadoPago(opcoes.chave_publica, { locale: "pt-BR" });
       Promise.resolve(mercadoPago.bricks().create("cardPayment", "cartao-brick", configuracao)).then(function (controle) {
         if (geracao !== geracaoDoCartao) {
@@ -1305,7 +1560,8 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
   }
   function falhaDoCartao() {
     desmontarCartao();
-    C.anunciar(cartaoStatus, "O pagamento com cartão não abriu. Use o Pix.", "");
+    if (modoDoCartao === "trocar") return C.anunciar(cartaoStatus, "Os campos do cartão não abriram. Recarregue esta página para tentar de novo.", "");
+    C.anunciar(cartaoStatus, modoDoCartao === "assinar" ? "Os campos do cartão não abriram. Recarregue esta página, ou pague só este mês com Pix." : "O pagamento com cartão não abriu. Use o Pix.", "");
     cartaoUsarPix.hidden = false;
   }
 
@@ -1347,6 +1603,8 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
   function erroDoCartao(erro) {
     if (falhaDaConta(erro)) return;
     if (erro === "pagamento_em_andamento") return emAndamento();
+    // Outra aba ligou a assinatura: nada foi enviado.
+    if (erro === "assinatura_ativa") return virouAssinatura();
     // Sem resposta, ou servidor fora do ar: o pagamento pode ter saído. Confirma pelo estado, nunca "tente outro cartão".
     if (ERROS_SEM_ENVIO.indexOf(erro) === -1) return confirmando();
     if (erro === "cobranca_invalida") return terminar("cancelada", {});
@@ -1395,9 +1653,10 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
   // Trocar para o Pix: uma cobrança nova, com o Pix, com o plano e a cobrança da que estava aberta (não os do
   // formulário, que na retomada está no padrão) e os mesmos dados da nota.
   function trocarParaPix() {
-    var base = atual;
+    var base = modoDoCartao === "assinar" ? condicoes : atual;
+    modoDoCartao = "compra";
     var plano = base && PLANOS.indexOf(base.plano) !== -1 ? base.plano : escolhido("plano");
-    var periodo = base && periodoValido(base.periodo) ? base.periodo : escolhido("periodo");
+    var periodo = base && periodoValido(base.periodo) ? base.periodo : periodoValido(escolhido("periodo")) ? escolhido("periodo") : "mensal";
     parar();
     apagarCobranca();
     atual = null;
@@ -1416,14 +1675,516 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
     parar();
     apagarCobranca();
     atual = null;
+    modoDoCartao = "compra";
     C.anunciar(cartaoStatus, "", "");
     C.anunciar(pgStatus, "", "");
+    // Sem a escolha montada (a página abriu com a assinatura, e a renovação acabou de ser encerrada): as opções de novo.
+    if (!opcoes.aberto) {
+      planoDaVez = base && PLANOS.indexOf(base.plano) !== -1 ? base.plano : "";
+      return abrir();
+    }
     escolherComo(base);
     mostrarPasso("escolha");
   }
   cartaoMudar.addEventListener("click", function () {
     if (pagandoCartao) return;
-    voltarAEscolha();
+    if (modoDoCartao !== "trocar") return voltarAEscolha();
+    modoDoCartao = "compra";
+    desmontarCartao();
+    C.anunciar(cartaoStatus, "", "");
+    mostrarAssinatura(assinatura, "");
+  });
+
+  // ----- A assinatura mensal que renova sozinha (seção 11 do desenho): as condições, o cartão, a espera e a situação
+
+  // O primeiro passo: o servidor grava os dados da nota e devolve o preço da conta, com as 4 primeiras datas. Nada nasce no
+  // Mercado Pago.
+  function prepararAssinatura(plano) {
+    if (PLANOS.indexOf(plano) === -1) return C.anunciar(pgStatus, "Escolha o plano e a cobrança.", "");
+    enviando = true;
+    botaoPagar.disabled = true;
+    C.anunciar(pgStatus, "Preparando a assinatura.", "");
+    C.fichaDoTurnstile(document.getElementById("pg-desafio"), pgStatus).then(function (ficha) {
+      var corpo = { plano: plano, turnstile: ficha };
+      if (!opcoes.tomador || notaTrocada) corpo.tomador = tomadorDoFormulario();
+      return C.pedir("POST", "/api/conta/assinatura/preparar", corpo, token);
+    }, function () { return { ok: false, json: { erro: "turnstile_invalido" } }; }).then(function (resposta) {
+      enviando = false;
+      atualizarValor();
+      if (!resposta.ok) return recusaDaEscolha(resposta.json);
+      marcarCampos(null);
+      C.anunciar(pgStatus, "", "");
+      abrirCondicoes(resposta.json, "");
+    });
+  }
+  // `aviso`: o que mudou (o preço), antes das condições. A autorização sempre volta desmarcada.
+  function abrirCondicoes(dados, aviso) {
+    var preco = lerPreco(dados);
+    if (preco === null || PLANOS.indexOf(dados.plano) === -1) {
+      C.anunciar(pgStatus, C.frase("indisponivel"), "");
+      return mostrarPasso("escolha");
+    }
+    condicoes = { plano: dados.plano, periodo: "mensal", preco: preco, ciclo: lerCiclo(dados.ciclo_dias) };
+    el("condicoes-aviso").textContent = aviso;
+    el("condicoes-aviso").hidden = aviso === "";
+    el("condicoes-resumo").textContent = "Plano " + nomeDoPlano(condicoes.plano) + ", mensal, renova sozinho no cartão de crédito";
+    el("condicoes-preco").textContent = precoPorExtenso(preco, condicoes.ciclo);
+    var lista = el("condicoes-datas");
+    limpar(lista);
+    (Array.isArray(dados.datas) ? dados.datas : []).slice(0, 4).forEach(function (dia, vez) {
+      if (C.data(dia)) lista.appendChild(C.no("li", "", C.data(dia) + ": " + C.dinheiro(valorDaVez(preco, vez))));
+    });
+    el("condicoes-titulo-datas").hidden = !lista.firstChild;
+    el("condicoes-nota").textContent = texto(dados.cpf) ? "Nota fiscal no CPF " + dados.cpf + "." : el("condicoes-nota").textContent;
+    el("condicoes-uma-vez").hidden = !temDesconto(preco);
+    el("condicoes-autorizo").textContent = "Autorizo a cobrança automática no cartão, " + aCada(condicoes.ciclo) + ", até eu suspender.";
+    condicoesAceite.checked = false;
+    C.anunciar(condicoesStatus, "", "");
+    mostrarPasso("condicoes");
+  }
+  passos.condicoes.addEventListener("submit", function (evento) {
+    evento.preventDefault();
+    if (!condicoesAceite.checked) {
+      C.anunciar(condicoesStatus, "Para continuar, marque a autorização da cobrança automática.", "");
+      return focar(condicoesAceite);
+    }
+    C.anunciar(condicoesStatus, "", "");
+    // As condições podem ter mudado (preço): os campos do cartão abrem com o valor de agora.
+    desmontarCartao();
+    modoDoCartao = "assinar";
+    abrirCartao();
+  });
+  el("condicoes-voltar").addEventListener("click", function () {
+    modoDoCartao = "compra";
+    mostrarPasso("escolha");
+  });
+
+  // O que vai do Brick para a assinatura: só o token de uso único, a bandeira e o aparelho. O preço é o que a pessoa viu, para o
+  // servidor conferir; quem cobra é ele.
+  function cartaoDoBrick(dados) {
+    var corpo = { token: String(dados.token || ""), payment_method_id: String(dados.payment_method_id || "") };
+    if (typeof window.MP_DEVICE_SESSION_ID === "string" && window.MP_DEVICE_SESSION_ID !== "") corpo.dispositivo = window.MP_DEVICE_SESSION_ID;
+    return corpo;
+  }
+  function pedirComCartao(caminho, corpo, aviso) {
+    pagandoCartao = true;
+    cartaoMudar.disabled = true;
+    cartaoUsarPix.hidden = true;
+    C.anunciar(cartaoStatus, aviso, "");
+    return C.fichaDoTurnstile(document.getElementById("pg-desafio-cartao"), cartaoStatus).then(function (ficha) {
+      corpo.turnstile = ficha;
+      envioDoCartao = Date.now();
+      return C.pedir("POST", caminho, corpo, token, PRAZO_DO_CARTAO_MS);
+    }, function () { return { ok: false, json: { erro: "turnstile_invalido" } }; }).then(function (resposta) {
+      pagandoCartao = false;
+      cartaoMudar.disabled = false;
+      return resposta;
+    });
+  }
+  function enviarAssinatura(dados) {
+    if (pagandoCartao || !condicoes) return Promise.resolve();
+    var pedido = condicoes;
+    var corpo = cartaoDoBrick(dados);
+    corpo.plano = pedido.plano;
+    corpo.preco_visto = { valor_centavos: pedido.preco.valor_centavos, valor_cheio_centavos: pedido.preco.valor_cheio_centavos, cobrancas_com_desconto: pedido.preco.cobrancas_com_desconto };
+    corpo.aceite = true;
+    return pedirComCartao("/api/conta/assinatura/assinar", corpo, "Enviando a assinatura.").then(function (resposta) {
+      if (pedido !== condicoes || modoDoCartao !== "assinar") return;
+      if (resposta.ok) {
+        desmontarCartao();
+        C.anunciar(cartaoStatus, "", "");
+        return mostrarAssinatura(lerAssinatura(resposta.json), "");
+      }
+      erroDaAssinatura(resposta.json);
+    });
+  }
+  function erroDaAssinatura(json) {
+    var erro = json.erro;
+    if (falhaDaConta(erro)) return;
+    if (erro === "pagamento_em_andamento") return emAndamento();
+    if (erro === "assinatura_ativa") {
+      desmontarCartao();
+      return carregarAssinatura();
+    }
+    if (erro === "preco_mudou") {
+      desmontarCartao();
+      modoDoCartao = "compra";
+      var antes = condicoes.preco;
+      var novo = lerPreco(json);
+      var semDesconto = novo !== null && temDesconto(antes) && !temDesconto(novo);
+      return abrirCondicoes(json, semDesconto
+        ? "O desconto já foi usado por este CPF ou por esta conta. Nada foi cobrado: confira o preço e autorize de novo, se quiser."
+        : "O preço mudou. Nada foi cobrado: confira e autorize de novo, se quiser.");
+    }
+    // Sem resposta, ou servidor fora do ar: a assinatura pode ter nascido. Confirma pelo estado, nunca "tente outro cartão".
+    if (ERROS_SEM_ASSINATURA.indexOf(erro) === -1) return confirmarAssinatura();
+    cartaoUsarPix.hidden = false;
+    if (erro === "cartao_recusado") {
+      if (numero(json.tentativas_restantes) === 0) {
+        desmontarCartao();
+        C.anunciar(cartaoStatus, FRASE_SEM_OUTRO_CARTAO + " Use o Pix.", "");
+        cartaoMudar.hidden = true;
+        return focar(cartaoUsarPix);
+      }
+      return C.anunciar(cartaoStatus, FRASE_DO_CARTAO_RECUSADO, "");
+    }
+    C.anunciar(cartaoStatus, fraseDaAssinatura(json), "");
+    if (ERROS_QUE_FECHAM_O_CARTAO.indexOf(erro) !== -1) desmontarCartao();
+    // Quem já tem período pago, ou outro plano, não compra nada agora.
+    if (erro === "periodo_em_curso" || erro === "troca_de_plano" || erro === "conta_preexistente") cartaoUsarPix.hidden = true;
+  }
+
+  // A resposta de assinar se perdeu: o estado diz se a assinatura nasceu. Duas respostas vazias, passados 20 s do envio: não
+  // chegou lá, e a página volta ao cartão.
+  var confirmacao = null;
+  var semAssinatura = 0;
+  function confirmarAssinatura() {
+    semAssinatura = 0;
+    el("assinatura-resumo").textContent = "Plano " + nomeDoPlano(condicoes.plano) + ", mensal, renova sozinho";
+    mostrarSituacao("Confirmando a assinatura", "Estamos confirmando a assinatura. Não feche esta página e não envie de novo.", "breve");
+    confirmacao = setTimeout(consultarConfirmacao, ESPERA_DA_CONFIRMACAO_MS);
+  }
+  function consultarConfirmacao() {
+    confirmacao = null;
+    C.pedir("GET", "/api/conta/assinatura", undefined, token).then(function (resposta) {
+      if (modoDoCartao !== "assinar" || passos.assinatura.hidden) return;
+      if (!resposta.ok && falhaDaConta(resposta.json.erro)) return;
+      var lida = resposta.ok ? lerAssinatura(resposta.json.assinatura) : null;
+      // Uma recusada aqui é a de antes (ela aparece por 1 dia): a 1ª cobrança da nova só sai em cerca de 1 hora.
+      if (lida && lida.estado !== "recusada") {
+        desmontarCartao();
+        return mostrarAssinatura(lida, "");
+      }
+      if (resposta.ok) semAssinatura += 1;
+      if (semAssinatura >= RESPOSTAS_SEM_ENVIO && Date.now() - envioDoCartao >= PRAZO_SEM_ENVIO_MS) {
+        abrirCartao();
+        C.anunciar(cartaoStatus, FRASE_SEM_ENVIO_DA_ASSINATURA, "");
+        cartaoUsarPix.hidden = false;
+        return;
+      }
+      confirmacao = setTimeout(consultarConfirmacao, ESPERA_DA_CONFIRMACAO_MS);
+    });
+  }
+
+  // A assinatura como o servidor a mostra (seção 11.4), ou null.
+  var ESTADOS_DA_ASSINATURA = ["confirmando", "aguardando_cobranca", "ativa", "em_atraso", "recusada", "cancelamento_pedido"];
+  function lerAssinatura(dados) {
+    if (!dados || typeof dados !== "object" || ESTADOS_DA_ASSINATURA.indexOf(dados.estado) === -1) return null;
+    return {
+      estado: dados.estado, plano: PLANOS.indexOf(dados.plano) !== -1 ? dados.plano : "", valor_centavos: numero(dados.valor_centavos),
+      valor_cheio_centavos: numero(dados.valor_cheio_centavos), cobrancas_com_desconto: numero(dados.cobrancas_com_desconto) || 0, cobrancas_pagas: numero(dados.cobrancas_pagas) || 0,
+      proxima_cobranca_em: texto(dados.proxima_cobranca_em), proximo_valor_centavos: numero(dados.proximo_valor_centavos),
+      valida_ate: texto(dados.valida_ate), acesso_ate: texto(dados.acesso_ate), motivo: texto(dados.motivo), ciclo: lerCiclo(dados.ciclo_dias)
+    };
+  }
+  var voltouAsOpcoes = false;
+  function virouAssinatura() {
+    parar();
+    apagarCobranca();
+    atual = null;
+    carregarAssinatura();
+  }
+  // A situação da assinatura da conta (a página abriu com ela viva, ou outra aba a ligou).
+  function carregarAssinatura(aviso) {
+    pararEsperaDaAssinatura();
+    carregando.textContent = "Carregando a sua assinatura.";
+    carregando.hidden = false;
+    semResposta.hidden = true;
+    C.pedir("GET", "/api/conta/assinatura?motivo=1", undefined, token).then(function (resposta) {
+      carregando.hidden = true;
+      if (!resposta.ok) {
+        if (falhaDaConta(resposta.json.erro)) return;
+        return mostrarSemResposta(resposta.json.erro);
+      }
+      var lida = lerAssinatura(resposta.json.assinatura);
+      if (!lida) {
+        // Sem assinatura (ela acabou de sair): as opções de compra de novo, uma vez só (com a gestão desligada no servidor, as
+        // duas rotas discordam sempre).
+        if (voltouAsOpcoes) return mostrarSemResposta("indisponivel");
+        voltouAsOpcoes = true;
+        return abrir();
+      }
+      voltouAsOpcoes = false;
+      // Quem veio de Minha conta para trocar o cartão cai direto nos campos dele.
+      if (pedidoDaPagina === "cartao" && (lida.estado === "ativa" || lida.estado === "em_atraso")) {
+        pedidoDaPagina = "";
+        assinatura = lida;
+        return abrirTrocaDoCartao();
+      }
+      mostrarAssinatura(lida, typeof aviso === "string" ? aviso : "");
+    });
+  }
+  function mostrarSituacao(titulo, frase, tipo) {
+    el("titulo-assinatura").textContent = titulo;
+    var no = el("assinatura-texto");
+    no.textContent = frase;
+    no.className = "aviso" + (tipo ? " aviso--" + tipo : "");
+    el("assinatura-dados").hidden = true;
+    el("resolver").hidden = true;
+    el("assinatura-trocar").hidden = true;
+    mostrarPasso("assinatura");
+  }
+  function mostrarDados(dados) {
+    var proxima = C.data(dados.proxima_cobranca_em);
+    var validade = C.data(dados.valida_ate);
+    el("assinatura-rotulo-proxima").hidden = !proxima;
+    el("assinatura-proxima").hidden = !proxima;
+    el("assinatura-proxima").textContent = proxima ? proxima + (dados.proximo_valor_centavos ? ", " + C.dinheiro(dados.proximo_valor_centavos) : "") : "";
+    el("assinatura-rotulo-validade").hidden = !validade;
+    el("assinatura-validade").hidden = !validade;
+    el("assinatura-validade").textContent = validade;
+    el("assinatura-dados").hidden = !proxima && !validade;
+  }
+  // `aviso`: o que acabou de acontecer (o cartão trocado), antes da situação.
+  function mostrarAssinatura(dados, aviso) {
+    if (!dados) return mostrarSemResposta("indisponivel");
+    assinatura = dados;
+    pararEsperaDaAssinatura();
+    var plano = nomeDoPlano(dados.plano);
+    var antes = aviso ? aviso + " " : "";
+    el("assinatura-resumo").textContent = "Plano " + plano + ", mensal, renova sozinho";
+    if (dados.estado === "recusada") return dados.cobrancas_pagas > 0 ? assinaturaAcabou() : assinaturaNaoComecou();
+    if (dados.estado === "cancelamento_pedido") {
+      return mostrarSituacao("Suspensão a caminho", antes + "O pedido de suspensão foi recebido, e a confirmação do Mercado Pago está a caminho. Para assinar ou pagar de novo, espere ela chegar.", "breve");
+    }
+    if (dados.estado === "aguardando_cobranca") {
+      mostrarSituacao("Assinatura autorizada", antes + "A primeira cobrança" + (dados.valor_centavos ? ", de " + C.dinheiro(dados.valor_centavos) + "," : "") + " sai em cerca de 1 hora, e o plano abre quando ela passar. Esta página avisa sozinha; você também pode fechar e ver em Minha conta.", "breve");
+      return esperarAssinatura();
+    }
+    if (dados.estado === "confirmando") {
+      mostrarSituacao("Confirmando a assinatura", antes + "Estamos confirmando com o Mercado Pago. Não assine de novo: esta página avisa sozinha.", "breve");
+      return esperarAssinatura();
+    }
+    if (dados.estado === "em_atraso") return mostrarAtraso(dados, antes);
+    mostrarSituacao("Sua assinatura", antes + "Sua assinatura está em dia.", "ok");
+    mostrarDados(dados);
+    el("assinatura-trocar").hidden = opcoes.chave_publica === "";
+  }
+  // A 1ª cobrança não passou: nada começou, e a página oferece começar de novo.
+  var recomecarDoZero = false;
+  function largarAssinatura() {
+    parar();
+    planoDaVez = assinatura ? assinatura.plano : "";
+    assinatura = null;
+    recomecarDoZero = true;
+  }
+  // O prazo dos 7 dias acabou, depois de meses pagos.
+  function assinaturaAcabou() {
+    largarAssinatura();
+    mostrarResultado("Assinatura encerrada", "O prazo para resolver o pagamento terminou, e a assinatura foi encerrada. Nada mais será cobrado. O que você já guardou continua com você.", "", "recomecar");
+  }
+  // Ela não está mais ligada, e esta página não sabe por quê (suspensa ou reembolsada em outra tela, ou não chegou ao Mercado
+  // Pago): nada se afirma sobre cobrança.
+  function assinaturaSaiu() {
+    largarAssinatura();
+    mostrarResultado("A assinatura não está mais ligada", "Veja a situação e os seus pagamentos em Minha conta.", "breve", "recomecar");
+    resultadoPagamentos.hidden = false;
+  }
+  function assinaturaNaoComecou() {
+    largarAssinatura();
+    mostrarResultado("A primeira cobrança não passou", "Nada foi cobrado, e a assinatura não começou. Você pode tentar com outro cartão ou pagar com Pix.", "", "recomecar");
+  }
+
+  // ----- A espera da 1ª cobrança
+
+  var esperaDaAssinatura = null;
+  var consultandoAssinatura = false;
+  function pararEsperaDaAssinatura() {
+    if (esperaDaAssinatura !== null) clearTimeout(esperaDaAssinatura);
+    esperaDaAssinatura = null;
+    if (confirmacao !== null) clearTimeout(confirmacao);
+    confirmacao = null;
+  }
+  function esperarAssinatura() {
+    if (esperaDaAssinatura !== null) clearTimeout(esperaDaAssinatura);
+    esperaDaAssinatura = setTimeout(consultarAssinatura, ESPERA_DA_ASSINATURA_MS);
+  }
+  function consultarAssinatura() {
+    esperaDaAssinatura = null;
+    if (consultandoAssinatura || !assinatura || passos.assinatura.hidden) return;
+    consultandoAssinatura = true;
+    var pedida = assinatura;
+    C.pedir("GET", "/api/conta/assinatura", undefined, token).then(function (resposta) {
+      consultandoAssinatura = false;
+      if (pedida !== assinatura || passos.assinatura.hidden) return;
+      if (!resposta.ok) {
+        if (falhaDaConta(resposta.json.erro)) return;
+        return esperarAssinatura();
+      }
+      var lida = lerAssinatura(resposta.json.assinatura);
+      if (!lida) return assinaturaSaiu();
+      if (lida.estado === "ativa") {
+        pararEsperaDaAssinatura();
+        assinatura = lida;
+        var validade = C.data(lida.valida_ate);
+        return mostrarResultado("Pagamento confirmado", "A primeira cobrança passou. O plano " + nomeDoPlano(lida.plano) + " já vale na sua conta" + (validade ? ", até " + validade : "") + ", e renova sozinho.", "ok", "usar");
+      }
+      // Ainda esperando: a tela não se refaz (o leitor de tela não ouve de novo), só a espera continua.
+      if (lida.estado === pedida.estado) {
+        assinatura = lida;
+        return esperarAssinatura();
+      }
+      mostrarAssinatura(lida, "");
+    });
+  }
+  function voltouAAssinatura() {
+    if (esperaDaAssinatura === null || passos.assinatura.hidden) return;
+    clearTimeout(esperaDaAssinatura);
+    esperaDaAssinatura = null;
+    consultarAssinatura();
+  }
+  if (typeof document.addEventListener === "function") {
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") voltouAAssinatura();
+    });
+  }
+
+  // ----- Trocar o cartão da assinatura
+
+  function abrirTrocaDoCartao() {
+    modoDoCartao = "trocar";
+    desmontarCartao();
+    C.anunciar(cartaoStatus, "", "");
+    abrirCartao();
+  }
+  el("assinatura-trocar").addEventListener("click", abrirTrocaDoCartao);
+  el("resolver-cartao").addEventListener("click", abrirTrocaDoCartao);
+  function enviarTroca(dados) {
+    if (pagandoCartao || !assinatura) return Promise.resolve();
+    var pedida = assinatura;
+    return pedirComCartao("/api/conta/assinatura/cartao", cartaoDoBrick(dados), "Enviando o cartão novo.").then(function (resposta) {
+      if (pedida !== assinatura || modoDoCartao !== "trocar") return;
+      if (resposta.ok) {
+        desmontarCartao();
+        C.anunciar(cartaoStatus, "", "");
+        modoDoCartao = "compra";
+        var lida = lerAssinatura(resposta.json);
+        return mostrarAssinatura(lida, lida && lida.estado === "em_atraso" ? "Cartão trocado. A cobrança deste mês é tentada de novo, no cartão novo, nos próximos dias." : "Cartão trocado.");
+      }
+      var erro = resposta.json.erro;
+      if (falhaDaConta(erro)) return;
+      if (erro === "cartao_recusado") {
+        var acabou = numero(resposta.json.tentativas_restantes) === 0;
+        if (acabou) desmontarCartao();
+        return C.anunciar(cartaoStatus, acabou ? FRASE_SEM_OUTRO_CARTAO + " Tente amanhã." : "Este cartão não foi aceito. Confira os dados ou use outro.", "");
+      }
+      // A assinatura saiu no meio (suspensa em outra aba, ou o prazo acabou).
+      if (erro === "estado_invalido") {
+        desmontarCartao();
+        modoDoCartao = "compra";
+        return carregarAssinatura();
+      }
+      if (erro === "tentativas_esgotadas") {
+        desmontarCartao();
+        return C.anunciar(cartaoStatus, "Muitas tentativas com cartão. Tente amanhã.", "");
+      }
+      if (erro === "cartao_pausado") return C.anunciar(cartaoStatus, "A troca do cartão está pausada por alguns minutos, por segurança. Tente mais tarde.", "");
+      C.anunciar(cartaoStatus, erro === "rede" ? "Não tivemos a resposta do servidor. Tentar de novo não cobra em dobro." : C.frase(erro), "");
+    });
+  }
+
+  // ----- Resolver pagamento: a assinatura em atraso, com as três saídas
+
+  function mostrarAtraso(dados, antes) {
+    var plano = nomeDoPlano(dados.plano);
+    // Só dentro do prazo o plano continua, e só nele há o Pix do mês (a pausada e a que já passou do prazo, não).
+    var noPrazo = isFinite(Date.parse(dados.acesso_ate)) && Date.parse(dados.acesso_ate) >= Date.now();
+    var prazo = noPrazo ? C.data(dados.acesso_ate) : "";
+    // Com o motivo, a recusa é certa; sem ele, o mês pode só não ter sido cobrado ainda.
+    var oQueHouve = Object.prototype.hasOwnProperty.call(MOTIVOS_DO_MES, dados.motivo) ? "A cobrança deste mês não passou. " + MOTIVOS_DO_MES[dados.motivo]
+      : "A renovação deste mês ainda não foi confirmada. Se a data acabou de passar, a cobrança pode sair nas próximas horas, sem você fazer nada.";
+    mostrarSituacao("Resolver pagamento", antes + oQueHouve + (prazo ? " Seu plano " + plano + " continua inteiro até " + prazo + ", para dar tempo de resolver." : ""), "");
+    mostrarDados({ proxima_cobranca_em: "", valida_ate: dados.valida_ate, proximo_valor_centavos: null });
+    var faltam = dados.cobrancas_com_desconto - dados.cobrancas_pagas;
+    el("resolver-desconto").textContent = faltam > 0 ? (faltam === 1 ? "O desconto ainda vale em 1 cobrança." : "O desconto ainda vale em " + faltam + " cobranças.") : "";
+    // No ensaio (ciclo diferente de 30 dias), o preço é o dele.
+    var avulso = dados.ciclo !== 30 ? dados.valor_cheio_centavos : C.CONFIG.planos[dados.plano] ? C.CONFIG.planos[dados.plano].mensal : null;
+    el("resolver-bloco-pix").hidden = !noPrazo;
+    el("resolver-pix-texto").textContent = "Resolve na hora" + (avulso ? ", por " + C.dinheiro(avulso) : "") + ", sem o desconto da renovação, e conta da data em que o mês venceu. A renovação automática é encerrada; para voltar a ela, assine de novo nos últimos 5 dias do plano.";
+    el("resolver-bloco-cartao").hidden = opcoes.chave_publica === "";
+    fecharConfirmacao("resolver-pix");
+    fecharConfirmacao("resolver-suspender");
+    C.anunciar(resolverPixStatus, "", "");
+    C.anunciar(resolverSuspenderStatus, "", "");
+    el("resolver").hidden = false;
+  }
+  // Dois toques: o botão abre a pergunta, e só o "sim" manda o pedido.
+  var resolvendo = false;
+  function fecharConfirmacao(nome) {
+    el(nome + "-confirma").hidden = true;
+    el(nome).hidden = false;
+  }
+  function travarResolver(travado) {
+    resolvendo = travado;
+    ["resolver-cartao", "resolver-pix", "resolver-pix-sim", "resolver-pix-nao", "resolver-suspender", "resolver-suspender-sim", "resolver-suspender-nao"].forEach(function (id) { el(id).disabled = travado; });
+  }
+  ["resolver-pix", "resolver-suspender"].forEach(function (nome) {
+    el(nome).addEventListener("click", function () {
+      if (resolvendo) return;
+      el(nome).hidden = true;
+      el(nome + "-confirma").hidden = false;
+      focar(el(nome + "-pergunta"));
+    });
+    el(nome + "-nao").addEventListener("click", function () {
+      if (resolvendo) return;
+      fecharConfirmacao(nome);
+      focar(el(nome));
+    });
+  });
+  el("resolver-pix-sim").addEventListener("click", function () {
+    if (resolvendo || !assinatura) return;
+    var pedida = assinatura;
+    travarResolver(true);
+    C.anunciar(resolverPixStatus, "Encerrando a renovação e gerando o código Pix.", "");
+    C.fichaDoTurnstile(document.getElementById("pg-desafio-resolver"), resolverPixStatus).then(function (ficha) {
+      return C.pedir("POST", "/api/conta/assinatura/pix", { turnstile: ficha }, token, PRAZO_DO_CARTAO_MS);
+    }, function () { return { ok: false, json: { erro: "turnstile_invalido" } }; }).then(function (resposta) {
+      travarResolver(false);
+      if (pedida !== assinatura) return;
+      var dados = resposta.json;
+      if (!resposta.ok) {
+        if (falhaDaConta(dados.erro)) return;
+        if (dados.erro === "pagamento_em_andamento") return emAndamento(dados.renovacao_encerrada === true ? " A renovação automática foi encerrada." : "");
+        // A assinatura pausada, ou o prazo que acabou e o servidor ainda vai encerrar.
+        if (dados.erro === "estado_invalido") return carregarAssinatura("O Pix deste mês não está mais disponível para esta assinatura.");
+        if (dados.encerramento_pedido === true) return C.anunciar(resolverPixStatus, "O pedido de encerrar a renovação foi registrado, mas ainda não confirmado, e o código Pix não saiu. Toque de novo em \"Sim\".", "");
+        if (dados.renovacao_encerrada === true) return C.anunciar(resolverPixStatus, "A renovação automática foi encerrada, mas o código Pix não saiu. Toque de novo em \"Sim\".", "");
+        return C.anunciar(resolverPixStatus, dados.erro === "rede" ? FRASE_SEM_RESPOSTA_DO_PIX : C.frase(dados.erro), "");
+      }
+      // O cartão passou no meio: o mês já está pago, e nenhum código nasceu.
+      if (dados.estado === "pago") {
+        var validade = C.data(dados.valida_ate);
+        assinatura = null;
+        recomecarDoZero = true;
+        return mostrarResultado("Pagamento confirmado", "A cobrança do cartão passou" + (validade ? ", e o plano vale até " + validade : "") + "." + (dados.renovacao_encerrada === true ? " A renovação automática foi encerrada." : ""), "ok", "usar");
+      }
+      if (texto(dados.cobranca) === "" || texto(dados.chave) === "") return C.anunciar(resolverPixStatus, C.frase("indisponivel"), "");
+      assinatura = null;
+      atual = {
+        cobranca: dados.cobranca, chave: dados.chave, meio: "pix", plano: PLANOS.indexOf(dados.plano) !== -1 ? dados.plano : pedida.plano, periodo: "mensal",
+        valor_centavos: numero(dados.valor_centavos), renovacao: true, email: opcoes.conta.email, criado: Date.now(), tentativa: 0, antesDoEnvio: null
+      };
+      guardarCobranca();
+      mostrarPix(dados.pix, dados.agora);
+    });
+  });
+  el("resolver-suspender-sim").addEventListener("click", function () {
+    if (resolvendo || !assinatura) return;
+    var pedida = assinatura;
+    travarResolver(true);
+    C.anunciar(resolverSuspenderStatus, "Suspendendo a assinatura.", "");
+    C.pedir("POST", "/api/conta/assinatura/cancelar", {}, token, PRAZO_DO_CARTAO_MS).then(function (resposta) {
+      travarResolver(false);
+      if (pedida !== assinatura) return;
+      if (!resposta.ok) {
+        if (falhaDaConta(resposta.json.erro)) return;
+        if (resposta.json.erro === "estado_invalido") return carregarAssinatura();
+        return C.anunciar(resolverSuspenderStatus, resposta.json.erro === "rede" ? "Não tivemos a resposta do servidor. Suspender de novo é seguro: tente mais uma vez." : C.frase(resposta.json.erro), "");
+      }
+      assinatura = null;
+      recomecarDoZero = true;
+      mostrarResultado("Assinatura suspensa", (resposta.json.estado === "cancelada" ? "Nada mais será cobrado." : "O pedido foi recebido, e a confirmação do Mercado Pago está a caminho.") + " Sua conta voltou ao plano gratuito.", "ok", "painel");
+    });
   });
 
   // ----- A confirmação do banco (3DS): o quadro e o formulário nesta página, no mesmo instante da resposta (o banco
