@@ -185,7 +185,7 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
     <p id="troca-aviso" class="aviso aviso--destaque" hidden></p>
     <!-- A informação do arrependimento vem antes da compra, discreta; o pedido fica em Minha conta (02/12). -->
     <p id="desistir" class="dica">Você pode desistir em até 7 dias e receber o valor de volta, pedindo em Minha conta. Veja os <a href="../../termos/" target="_blank" rel="noopener">Termos</a>.</p>
-    <p id="desistir-recorrente" class="dica" hidden>Na primeira cobrança, você pode desistir em até 7 dias e receber o valor de volta, pedindo em Minha conta. Depois, é só suspender: nada mais é cobrado. Veja os <a href="../../termos/" target="_blank" rel="noopener">Termos</a>.</p>
+    <p id="desistir-recorrente" class="dica" hidden>Na primeira cobrança, você pode desistir em até 7 dias e receber o valor de volta, pedindo em Minha conta; a desistência encerra a assinatura. Nas cobranças seguintes não há devolução: é só suspender, e nada mais é cobrado. Veja os <a href="../../termos/" target="_blank" rel="noopener">Termos</a>.</p>
     <!-- Quem oferece, com o CNPJ e o endereço (Decreto 7.962/2013, art. 2º), como no Termo de Uso. -->
     <p id="fornecedor" class="dica">Oferecido por Liliane Carmen Souza dos Santos (EndoAfetos), CNPJ 63.056.011/0001-03, Avenida Luís Viana Filho, 7532, Condomínio Helbor Cosmopolitan Home Stay e Offices, torre 2, sala 207, Alphaville I, Salvador, BA, CEP 41701-005. Contato: endoafetos@endoafetos.com.br.</p>
     <div id="pg-desafio"></div>
@@ -206,7 +206,7 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
       <ul class="condicoes">
         <li>A primeira cobrança sai em cerca de 1 hora, e o plano abre quando ela passar. Se ela não passar, nada é cobrado e a assinatura não começa.</li>
         <li>Você suspende quando quiser, em Minha conta, em dois toques. O período já pago vale até o fim.</li>
-        <li>Na primeira cobrança, você pode desistir em até 7 dias e receber o valor de volta.</li>
+        <li>Na primeira cobrança, você pode desistir em até 7 dias e receber o valor de volta; a desistência encerra a assinatura. Nas cobranças seguintes não há devolução por desistência: você suspende e usa o plano até o fim do período já pago. As condições completas estão nos <a href="../../termos/" target="_blank" rel="noopener">Termos</a>.</li>
         <li>Se uma cobrança seguinte não passar, o plano continua por até 7 dias para você resolver: outro cartão, o Pix do mês ou suspender.</li>
         <li id="condicoes-uma-vez">O desconto vale uma vez por conta e por CPF.</li>
       </ul>
@@ -732,7 +732,9 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
     el("opcao-recorrente").classList.toggle("opcao--em-breve", !aberta);
     var quando = aberta ? ""
       : opcoes.recorrente.motivo === "periodo_em_curso" && C.data(opcoes.recorrente.pode_em) ? "Dá para ligar a partir de " + C.data(opcoes.recorrente.pode_em) + ", nos últimos dias do plano que já está pago."
-        : opcoes.recorrente.motivo === "cartao_pausado" ? "O cartão está pausado por alguns minutos." : "";
+        : opcoes.recorrente.motivo === "cartao_pausado" ? "O cartão está pausado por alguns minutos."
+          // Revisão da E4: o acesso dado por instituição não tem renovação automática (o "em breve" dava a entender que teria).
+          : opcoes.recorrente.motivo === "estado_invalido" ? "A renovação automática não vale para o acesso dado pela instituição." : "";
     el("recorrente-quando").textContent = quando;
     el("recorrente-quando").hidden = quando === "";
     el("recorrente-selo").hidden = aberta || quando !== "";
@@ -1473,7 +1475,7 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
     compra: "À vista, em 1 parcela.",
     assinar: "O Mercado Pago cobra sozinho, até você suspender.",
     trocar: "O cartão novo vale a partir da próxima cobrança; nada é cobrado agora.",
-    trocarNoAtraso: "O cartão novo passa a valer para a cobrança deste mês, que ainda está em aberto, e para as próximas."
+    trocarNoAtraso: "O cartão novo vale para as próximas cobranças, e a cobrança deste mês, que ainda está em aberto, deve ser tentada de novo nele."
   };
   function resumoDoCartao() {
     if (modoDoCartao === "assinar") return "Plano " + nomeDoPlano(condicoes.plano) + ", renova sozinho: " + precoPorExtenso(condicoes.preco, condicoes.ciclo);
@@ -2059,7 +2061,11 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
         C.anunciar(cartaoStatus, "", "");
         modoDoCartao = "compra";
         var lida = lerAssinatura(resposta.json);
-        return mostrarAssinatura(lida, lida && lida.estado === "em_atraso" ? "Cartão trocado. A cobrança deste mês é tentada de novo, no cartão novo, nos próximos dias." : "Cartão trocado.");
+        // Revisão da E4: se o Mercado Pago tenta logo no cartão novo é coisa do ensaio (E5); o texto não promete, e diz o prazo.
+        var prazo = lida && lida.estado === "em_atraso" ? C.data(lida.acesso_ate) : "";
+        return mostrarAssinatura(lida, lida && lida.estado === "em_atraso"
+          ? "Cartão trocado. A cobrança deste mês deve ser tentada de novo, no cartão novo, nos próximos dias." + (prazo ? " Se ela não passar até " + prazo + ", às 23h59, a assinatura é encerrada. Para resolver já, use o Pix deste mês." : "")
+          : "Cartão trocado.");
       }
       var erro = resposta.json.erro;
       if (falhaDaConta(erro)) return;
@@ -2144,6 +2150,12 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
       var dados = resposta.json;
       if (!resposta.ok) {
         if (falhaDaConta(dados.erro)) return;
+        // Revisão da E4: nas primeiras 24 h depois do vencimento, sem recusa vista, não há pagamento nenhum em andamento: a
+        // cobrança do cartão ainda pode sair sozinha, nada foi encerrado, e o Pix do mês abre depois.
+        if (dados.erro === "pagamento_em_andamento" && dados.aguardando_cartao === true) {
+          var abre = C.data(dados.pode_em);
+          return C.anunciar(resolverPixStatus, "A cobrança deste mês ainda pode passar sozinha no cartão. Nada foi cobrado agora, e a renovação continua." + (abre ? " Se ela não passar, o Pix deste mês fica disponível aqui a partir de " + abre + ", 24 horas depois do vencimento." : ""), "");
+        }
         if (dados.erro === "pagamento_em_andamento") return emAndamento(dados.renovacao_encerrada === true ? " A renovação automática foi encerrada." : "");
         // A assinatura pausada, ou o prazo que acabou e o servidor ainda vai encerrar.
         if (dados.erro === "estado_invalido") return carregarAssinatura("O Pix deste mês não está mais disponível para esta assinatura.");
