@@ -46,6 +46,8 @@
 <!-- ==== TOPO:FIM ==== -->
 <main id="conteudo" tabindex="-1">
   <h1 id="titulo" tabindex="-1">Minha conta</h1>
+  <!-- A faixa do atraso (E3 do mensal recorrente, 02/12; plano, seção 11): discreta, no alto, com a assinatura mensal em atraso e ainda no prazo. O bloco "Assinatura mensal", mais abaixo, diz o resto. -->
+  <p id="faixa-atraso" class="aviso" hidden><span id="faixa-atraso-texto"></span> <a id="faixa-atraso-ligacao" href="./pagamento/">Resolver pagamento</a></p>
   <p id="carregando" class="dica" role="status">Carregando a sua conta.</p>
   <div id="sem-resposta" class="aviso" role="alert" hidden>
     <p id="sem-resposta-texto"></p>
@@ -309,6 +311,13 @@
   var suspenderSim = document.getElementById("suspender-sim");
   var suspenderNao = document.getElementById("suspender-nao");
   var suspenderStatus = document.getElementById("suspender-status");
+  // A faixa do atraso (E3, 02/12): o mesmo prazo do bloco, no alto da página. O motivo da recusa nunca aparece aqui.
+  var faixaDoAtraso = document.getElementById("faixa-atraso");
+  function escreverFaixa(prazo, podePagar) {
+    faixaDoAtraso.hidden = !prazo;
+    document.getElementById("faixa-atraso-texto").textContent = prazo ? "A renovação da sua assinatura ainda não foi confirmada. Seu plano continua inteiro até " + prazo + "." : "";
+    document.getElementById("faixa-atraso-ligacao").hidden = !prazo || !podePagar;
+  }
   var SITUACOES_DA_ASSINATURA = ["confirmando", "aguardando_cobranca", "ativa", "em_atraso", "recusada", "cancelamento_pedido"];
   // O cancelamento fala com o Mercado Pago antes de responder.
   var PRAZO_DA_SUSPENSAO_MS = 40000;
@@ -322,6 +331,7 @@
     travarSuspensao(false);
     assinaturaNaTela = null;
     blocoDaAssinatura.hidden = true;
+    escreverFaixa("", false);
     fecharSuspensao();
     C.anunciar(suspenderStatus, "", "");
   }
@@ -365,6 +375,7 @@
     blocoDaAssinatura.hidden = dados === null;
     // Com a assinatura viva, nenhuma compra avulsa: o "Renovar" sai.
     if (dados !== null && dados.situacao !== "recusada") document.getElementById("renovar").hidden = true;
+    if (dados === null) escreverFaixa("", false);
     if (dados === null || !mudou) return;
     var viva = dados.situacao !== "recusada" && dados.situacao !== "cancelamento_pedido";
     var atraso = dados.situacao === "em_atraso";
@@ -383,6 +394,8 @@
     document.getElementById("assinatura-cartao").hidden = dados.situacao !== "ativa" || !dados.pode_pagar;
     document.getElementById("assinatura-suspender").hidden = !viva;
     document.getElementById("suspender-pergunta").textContent = perguntaDaSuspensao(dados, validade);
+    // A faixa só com o prazo ainda pela frente: passadas as 23h59 do 7º dia, o acesso já acabou (revisão da E3).
+    escreverFaixa(atraso && Date.parse(dados.acesso_ate) > Date.now() ? prazo : "", dados.pode_pagar);
     fecharSuspensao();
   }
   function textoDaAssinatura(dados, validade, prazo) {
@@ -453,6 +466,8 @@
     // Uma leitura da assinatura que ainda venha é de antes da suspensão: não entra.
     aberturaDaAssinatura += 1;
     var abertura = aberturaDaAssinatura;
+    // Suspensa, não há o que resolver: a faixa do atraso sai junto (revisão da E3).
+    escreverFaixa("", false);
     var validade = dados.situacao === "ativa" || jaVale(dados) ? C.data(dados.valida_ate) : "";
     var aviso = document.getElementById("assinatura-texto");
     aviso.textContent = (estado === "cancelada" ? "Assinatura suspensa. Nada mais será cobrado." : "Pedido recebido. A confirmação do Mercado Pago está a caminho.") +
@@ -695,6 +710,9 @@
   }
   document.getElementById("tentar").addEventListener("click", abrir);
   abrir();
+  // A página que volta do cache do navegador (o Voltar depois de resolver o pagamento) é lida de novo: a faixa e o bloco
+  // da assinatura não ficam antigos (revisão da E3).
+  if (typeof window.addEventListener === "function") window.addEventListener("pageshow", function (evento) { if (evento.persisted) window.location.reload(); });
 
   // 27/11 (Carlos): a ordem da chegada também aqui (e-mail, senha, mostrar senha, o botão, a verificação de segurança
   // e a mensagem), e o botão diz o que está fazendo enquanto trava. Mostrar senha só troca o tipo do campo.
