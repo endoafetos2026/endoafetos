@@ -104,7 +104,7 @@
   };
   // Abertura (03/12): na cobrança seguinte do mensal, o servidor responde reembolso_fora_do_prazo sem data
   // (prazo_terminou_em null, rota-reembolso.mjs). Ali nunca houve prazo (Termo 1.0, 10.5): a frase diz o que fazer.
-  var COBRANCA_SEGUINTE_DO_MENSAL = "Na assinatura mensal, a devolução por desistência vale só para a primeira cobrança. Para não ser cobrada de novo, suspenda a assinatura em Minha conta: o plano continua até o fim do período já cobrado.";
+  var COBRANCA_SEGUINTE_DO_MENSAL = "Na assinatura mensal, a devolução por desistência vale só para a primeira cobrança. Para não ser cobrada de novo, suspenda a assinatura em Minha conta: o plano continua até o fim do período já cobrado. Se houve falha do serviço, fale com a equipe pelo e-mail endoafetos@endoafetos.com.br.";
   document.getElementById("reembolso").addEventListener("submit", function (evento) {
     evento.preventDefault();
     var status = document.getElementById("re-status");
