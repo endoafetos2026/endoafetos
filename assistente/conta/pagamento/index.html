@@ -856,6 +856,31 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
     if (tomador.complemento === "") delete tomador.complemento;
     return tomador;
   }
+  // Revisão da E4 (S11, 03/12): o SDK do Mercado Pago roda no contexto desta página. Antes de ele carregar, os campos da nota
+  // (o CPF inteiro, o nome e o endereço) saem da página. O tomador que o servidor acabou de gravar (a cobrança ou o preparo
+  // da assinatura gravam o do pedido) vira o resumo, como para quem já comprou: "Trocar dados" pede o CPF de novo, e a
+  // próxima cobrança sem ele usa o gravado. Sem nada gravado agora, os campos só se esvaziam.
+  var notaGravada = null;
+  function mascaraDoCpf(cpf) {
+    var digitos = String(cpf || "").replace(/\D/g, "");
+    return digitos.length === 11 ? "***.***." + digitos.slice(6, 9) + "-**" : "";
+  }
+  function tirarNotaDaPagina() {
+    if (notaGravada) {
+      var enviado = notaGravada;
+      opcoes.tomador = {
+        nome_civil: enviado.nome_civil, cpf_mascara: mascaraDoCpf(enviado.cpf), cep: enviado.cep, logradouro: enviado.logradouro, numero: enviado.numero,
+        complemento: enviado.complemento || null, bairro: enviado.bairro, cidade: enviado.cidade, uf: enviado.uf
+      };
+      notaGravada = null;
+      notaTrocada = false;
+    }
+    Object.keys(CAMPOS_DA_NOTA).forEach(function (chave) { el(CAMPOS_DA_NOTA[chave]).value = ""; });
+    automaticos = {};
+    cepPedido = "";
+    marcarCampos(null);
+    montarNota();
+  }
   // O erro com `campo` marca o campo, como na página de antes.
   function marcarCampos(errado) {
     Object.keys(CAMPOS_DA_NOTA).forEach(function (chave) {
@@ -924,15 +949,18 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
     enviando = true;
     botaoPagar.disabled = true;
     C.anunciar(status, "Preparando o pagamento.", "");
+    var enviado = null;
     C.fichaDoTurnstile(document.getElementById("pg-desafio"), status).then(function (ficha) {
       var corpo = { plano: plano, periodo: periodo, meio: meio, turnstile: ficha };
       // Com o tomador gravado e sem "trocar dados", ele não vai: o servidor reaproveita o que tem.
-      if (!opcoes.tomador || notaTrocada) corpo.tomador = tomadorDoFormulario();
+      if (!opcoes.tomador || notaTrocada) corpo.tomador = enviado = tomadorDoFormulario();
       return C.pedir("POST", "/api/conta/pagamento/cobranca", corpo, token);
     }, function () { return { ok: false, json: { erro: "turnstile_invalido" } }; }).then(function (resposta) {
       enviando = false;
       atualizarValor();
       if (!resposta.ok) return recusaDaEscolha(resposta.json);
+      // A cobrança nasceu: o servidor gravou o tomador do pedido (tomadorDaCompra).
+      if (enviado) notaGravada = enviado;
       marcarCampos(null);
       var dados = resposta.json;
       if (typeof dados.cobranca !== "string" || dados.cobranca === "" || typeof dados.chave !== "string" || dados.chave === "") {
@@ -1492,6 +1520,8 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
     cartaoMudar.hidden = false;
     cartaoMudar.disabled = false;
     C.anunciar(cartaoStatus, "", "");
+    // Antes do script de fora, os dados da nota saem da página (S11).
+    tirarNotaDaPagina();
     if (cartao || cartaoMontando) return;
     cartaoMontando = true;
     cartaoPronto = false;
@@ -1706,14 +1736,17 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
     enviando = true;
     botaoPagar.disabled = true;
     C.anunciar(pgStatus, "Preparando a assinatura.", "");
+    var enviado = null;
     C.fichaDoTurnstile(document.getElementById("pg-desafio"), pgStatus).then(function (ficha) {
       var corpo = { plano: plano, turnstile: ficha };
-      if (!opcoes.tomador || notaTrocada) corpo.tomador = tomadorDoFormulario();
+      if (!opcoes.tomador || notaTrocada) corpo.tomador = enviado = tomadorDoFormulario();
       return C.pedir("POST", "/api/conta/assinatura/preparar", corpo, token);
     }, function () { return { ok: false, json: { erro: "turnstile_invalido" } }; }).then(function (resposta) {
       enviando = false;
       atualizarValor();
       if (!resposta.ok) return recusaDaEscolha(resposta.json);
+      // O preparo gravou o tomador do pedido; o cartão só abre depois das condições.
+      if (enviado) notaGravada = enviado;
       marcarCampos(null);
       C.anunciar(pgStatus, "", "");
       abrirCondicoes(resposta.json, "");
