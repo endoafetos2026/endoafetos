@@ -202,6 +202,9 @@
   // Sem resposta, o pedido pode ter saído: a pessoa confere a situação antes de pedir de novo.
   var SEM_RESPOSTA_DO_REEMBOLSO = "Não tivemos a resposta do servidor. Recarregue esta página e confira a situação do pagamento antes de pedir de novo.";
   // As frases daqui no lugar das comuns (comum/conta.js), que nestes códigos falam do protocolo e da inscrição.
+  // Abertura (03/12): na cobrança seguinte do mensal, o servidor responde reembolso_fora_do_prazo sem data
+  // (prazo_terminou_em null, rota-reembolso.mjs). Ali nunca houve prazo (Termo 1.0, 10.5): a frase diz o que fazer.
+  var COBRANCA_SEGUINTE_DO_MENSAL = "Na assinatura mensal, a devolução por desistência vale só para a primeira cobrança. Para não ser cobrada de novo, suspenda a assinatura em Minha conta: o plano continua até o fim do período já cobrado. Se houve falha do serviço, fale" + DA_EQUIPE;
   var ERROS_DO_REEMBOLSO = {
     nao_encontrado: "Não encontramos este pagamento na sua conta. " + EQUIPE,
     reembolso_indisponivel: "Este pagamento não pode ser devolvido por aqui. " + EQUIPE,
@@ -587,6 +590,7 @@
     var erro = resposta.json.erro || "indisponivel";
     var daqui = doMapa(ERROS_DO_REEMBOLSO, erro);
     if (daqui) return daqui;
+    if (erro === "reembolso_fora_do_prazo" && resposta.json.prazo_terminou_em === null) return COBRANCA_SEGUINTE_DO_MENSAL;
     return resposta.status === 0 || resposta.status >= 500 ? SEM_RESPOSTA_DO_REEMBOLSO : C.frase(erro);
   }
   function acessoTerminou() {

@@ -25,38 +25,17 @@
 <main id="conteudo" tabindex="-1">
   <h1>Pagamento</h1>
   <p id="volta" role="status" aria-live="polite" hidden></p>
-  <p id="em-breve" class="aviso aviso--breve" hidden>O pagamento on-line abre em breve. Sua inscrição fica guardada, e avisaremos por e-mail quando abrir.</p>
-  <p id="plano-escolhido" class="aviso aviso--ok" hidden></p>
-  <p id="volta-painel" hidden><a class="btn btn--contorno" href="../conta/conversa/">Voltar ao painel</a></p>
 
-  <form id="pagar" class="cartao" novalidate>
-    <p>Informe o protocolo da inscrição e o mesmo e-mail que você usou nela. O pagamento é feito na página do Mercado Pago, com Pix ou cartão.</p>
-    <div class="campo"><label for="pg-protocolo">Protocolo</label><input id="pg-protocolo" autocomplete="off" maxlength="12" placeholder="ABCD-EFGH"></div>
-    <div class="campo"><label for="pg-email">E-mail da inscrição</label><input id="pg-email" type="email" autocomplete="email" maxlength="254"></div>
-    <fieldset class="opcoes">
-      <legend class="legenda">Período</legend>
-      <label><input type="radio" name="periodo" value="mensal" checked> <span>Mensal (30 dias)</span></label>
-      <label><input type="radio" name="periodo" value="anual"> <span>Anual (365 dias, vale 10 mensalidades)</span></label>
-    </fieldset>
-    <h2>Dados para a nota fiscal</h2>
-    <p class="dica">Usados para emitir a nota fiscal, que a lei exige, e para identificar quem paga junto ao Mercado Pago. O CPF é guardado cifrado e só aparece mascarado.</p>
-    <div class="campo"><label for="pg-nome">Nome civil completo</label><input id="pg-nome" autocomplete="name" maxlength="150"></div>
-    <div class="campo"><label for="pg-cpf">CPF</label><input id="pg-cpf" inputmode="numeric" autocomplete="off" maxlength="14"></div>
-    <div class="campo"><label for="pg-cep">CEP</label><input id="pg-cep" inputmode="numeric" autocomplete="postal-code" maxlength="9"></div>
-    <div class="campo"><label for="pg-logradouro">Rua ou avenida</label><input id="pg-logradouro" autocomplete="address-line1" maxlength="120"></div>
-    <div class="campo"><label for="pg-numero">Número</label><input id="pg-numero" maxlength="20"></div>
-    <div class="campo"><label for="pg-complemento">Complemento (opcional)</label><input id="pg-complemento" autocomplete="address-line2" maxlength="60"></div>
-    <div class="campo"><label for="pg-bairro">Bairro</label><input id="pg-bairro" maxlength="80"></div>
-    <div class="campo"><label for="pg-cidade">Cidade</label><input id="pg-cidade" autocomplete="address-level2" maxlength="80"></div>
-    <div class="campo"><label for="pg-uf">Estado (UF)</label><input id="pg-uf" autocomplete="address-level1" maxlength="2"></div>
-    <div id="pg-desafio"></div>
-    <p id="pg-status" class="status" role="status" aria-live="polite"></p>
-    <button class="btn" type="submit">Ir para o pagamento</button>
-  </form>
+  <section id="pagar" class="cartao" aria-labelledby="titulo-pagar">
+    <h2 id="titulo-pagar">Para pagar</h2>
+    <p>O pagamento é feito em Minha conta, aqui mesmo no site, por Pix ou cartão de crédito, sem precisar do protocolo. Entre na sua conta e escolha o plano.</p>
+    <a id="ir-pagar" class="btn" href="../conta/pagamento/">Ir para o pagamento</a>
+  </section>
 
   <h2 id="titulo-reembolso">Pedir reembolso</h2>
   <form id="reembolso" class="cartao" novalidate aria-labelledby="titulo-reembolso">
-    <p>Em até 7 dias depois do pagamento, com ou sem uso da assistente, o reembolso é pedido na hora ao Mercado Pago: o valor volta pelo mesmo meio do pagamento, no prazo dele, e os dias de acesso desse pagamento são retirados. Depois desse prazo, não há reembolso.</p>
+    <p>Em até 7 dias depois do pagamento, com ou sem uso da assistente, o reembolso é pedido na hora ao Mercado Pago: o valor volta pelo mesmo meio do pagamento, no prazo dele, e os dias de acesso desse pagamento são retirados. Na assinatura mensal, isso vale para a primeira cobrança, e o reembolso encerra a assinatura; nas cobranças seguintes, em vez de devolução, você suspende e usa o plano até o fim do período já cobrado. Depois desse prazo, não há devolução por desistência; continuam valendo os seus direitos em caso de falha do serviço.</p>
+    <p class="dica">Quem tem conta pede também em Minha conta, em Meus pagamentos, sem o protocolo.</p>
     <div class="campo"><label for="re-protocolo">Protocolo</label><input id="re-protocolo" autocomplete="off" maxlength="12" placeholder="ABCD-EFGH"></div>
     <div class="campo"><label for="re-email">E-mail da inscrição</label><input id="re-email" type="email" autocomplete="email" maxlength="254"></div>
     <div class="campo"><label for="re-motivo">Motivo (opcional)</label><textarea id="re-motivo" rows="3" maxlength="300"></textarea></div>
@@ -88,8 +67,13 @@
   "use strict";
   var C = window.EndoConta;
   var valor = function (id) { return document.getElementById(id).value.trim(); };
+  // 03/12 (venda aberta): o pagamento é só dentro do site, em Minha conta (assistente/conta/pagamento/), e a cobrança
+  // por protocolo (o link do Checkout Pro, que abria o app do Mercado Pago) fechou no servidor. Esta página ficou com a volta do
+  // Mercado Pago (links pagos antes e o link do painel da equipe) e o reembolso por protocolo.
   var protocolo = C.parametro("protocolo");
-  if (protocolo) { document.getElementById("pg-protocolo").value = protocolo; document.getElementById("re-protocolo").value = protocolo; }
+  if (protocolo) document.getElementById("re-protocolo").value = protocolo;
+  var planoPedido = C.parametro("plano");
+  if (planoPedido === "essencial" || planoPedido === "completo") document.getElementById("ir-pagar").href = "../conta/pagamento/?plano=" + planoPedido;
 
   // Volta do Mercado Pago (?retorno=aprovado|pendente|recusado): só a mensagem; quem libera é o aviso do Mercado Pago.
   var VOLTAS = {
@@ -105,90 +89,11 @@
     volta.hidden = false;
   }
 
-  var emBreve = document.getElementById("em-breve");
-  // 02/12: o reembolso tem chave própria no servidor (saude.reembolso, ligada também com PAGAMENTO=admin, em que
-  // saude.pagamento é false). Com o pagamento "em breve", o botão de reembolso continua valendo para quem já pagou; o
-  // de pagar fica travado.
-  var reembolsoAberto = false;
-  function mostrarEmBreve() {
-    emBreve.hidden = false;
-    document.querySelector("#pagar button").disabled = true;
-    document.querySelector("#reembolso button").disabled = !reembolsoAberto;
-  }
-  // "Em breve" só quando o servidor responde que o pagamento está fechado. Sem internet, a página diz isso.
-  // 27/11 (painel da usuária): com a conta aberta nesta aba e o plano no endereço (?plano=, vindo da aba Plano do
-  // painel), a página não pede o protocolo nem o e-mail. Com o pagamento aberto, ela busca a inscrição pendente da
-  // própria conta (cria ou reaproveita) e preenche os dois, só para leitura; com ele fechado, diz que a conversa segue
-  // no plano gratuito e oferece voltar ao painel. Sem conta aberta, a página fica como sempre.
-  var entradaDaConta = C.tokenGuardado();
-  var planoPedido = C.parametro("plano");
-  var vindoDoPainel = Boolean(entradaDaConta) && (planoPedido === "essencial" || planoPedido === "completo");
-  function mostrarEmBrevePeloPainel() {
-    mostrarEmBreve();
-    emBreve.textContent = "O pagamento on-line abre em breve. A sua escolha do plano " + C.CONFIG.planos[planoPedido].nome + " fica guardada. Enquanto isso, a conversa segue no seu plano de agora.";
-    document.getElementById("volta-painel").hidden = false;
-  }
-  function preencherPelaConta() {
-    var status = document.getElementById("pg-status");
-    C.anunciar(status, "Buscando a inscrição da sua conta.", "");
-    C.pedir("POST", "/api/conta/inscricao", { plano: planoPedido }, entradaDaConta).then(function (resposta) {
-      if (resposta.json.erro === "pagamento_desligado") {
-        C.anunciar(status, "", "");
-        return mostrarEmBrevePeloPainel();
-      }
-      if (!resposta.ok) return C.anunciar(status, C.frase(resposta.json.erro), "");
-      C.anunciar(status, "", "");
-      var protocoloDaConta = document.getElementById("pg-protocolo");
-      var emailDaConta = document.getElementById("pg-email");
-      protocoloDaConta.value = String(resposta.json.protocolo || "");
-      emailDaConta.value = String(resposta.json.email || "");
-      protocoloDaConta.readOnly = true;
-      emailDaConta.readOnly = true;
-      document.getElementById("re-protocolo").value = protocoloDaConta.value;
-      document.getElementById("re-email").value = emailDaConta.value;
-      var aviso = document.getElementById("plano-escolhido");
-      aviso.textContent = "Plano escolhido: " + C.CONFIG.planos[planoPedido].nome + ". O protocolo e o e-mail já vêm da sua conta.";
-      aviso.hidden = false;
-    });
-  }
+  // O reembolso tem chave própria no servidor (saude.reembolso, ligada também com PAGAMENTO=admin). Sem ela, o botão
+  // fica travado. Sem internet, a página diz isso.
   C.consultarSaude().then(function (resultado) {
-    if (resultado.erro === "rede" || resultado.erro === "indisponivel") return C.anunciar(document.getElementById("pg-status"), C.frase(resultado.erro), "");
-    reembolsoAberto = Boolean(resultado.saude) && resultado.saude.reembolso === true;
-    var aberto = Boolean(resultado.saude) && resultado.saude.inscricao === true && resultado.saude.pagamento === true;
-    if (!aberto) return vindoDoPainel ? mostrarEmBrevePeloPainel() : mostrarEmBreve();
-    if (vindoDoPainel) preencherPelaConta();
-  });
-
-  // Destino do link de pagamento: só o Mercado Pago.
-  var MERCADO_PAGO = /^https:\/\/(?:www\.)?(?:mercadopago\.com\.br|mercadopago\.com|sandbox\.mercadopago\.com\.br)\//;
-  var CAMPOS_DA_NOTA = { nome_civil: "pg-nome", cpf: "pg-cpf", cep: "pg-cep", logradouro: "pg-logradouro", numero: "pg-numero", complemento: "pg-complemento", bairro: "pg-bairro", cidade: "pg-cidade", uf: "pg-uf" };
-
-  document.getElementById("pagar").addEventListener("submit", function (evento) {
-    evento.preventDefault();
-    var status = document.getElementById("pg-status");
-    var botao = evento.target.querySelector("button");
-    var tomador = {};
-    Object.keys(CAMPOS_DA_NOTA).forEach(function (chave) { tomador[chave] = valor(CAMPOS_DA_NOTA[chave]); });
-    if (tomador.complemento === "") delete tomador.complemento;
-    var periodo = document.querySelector('input[name="periodo"]:checked').value;
-    botao.disabled = true;
-    C.anunciar(status, "Preparando o pagamento.", "");
-    C.fichaDoTurnstile(document.getElementById("pg-desafio"), status).then(function (ficha) {
-      return C.pedir("POST", "/api/cobrancas", { protocolo: valor("pg-protocolo"), email: valor("pg-email"), periodo: periodo, tomador: tomador, turnstile: ficha });
-    }, function () { return { ok: false, json: { erro: "turnstile_invalido" } }; }).then(function (resposta) {
-      botao.disabled = false;
-      Object.keys(CAMPOS_DA_NOTA).forEach(function (chave) {
-        var campo = document.getElementById(CAMPOS_DA_NOTA[chave]);
-        var errado = resposta.json.campo === chave;
-        campo.parentNode.classList.toggle("campo--erro", errado);
-        campo.setAttribute("aria-invalid", errado ? "true" : "false");
-      });
-      if (resposta.json.erro === "pagamento_desligado") { mostrarEmBreve(); return C.anunciar(status, C.frase("pagamento_desligado"), "breve"); }
-      if (!resposta.ok) return C.anunciar(status, resposta.json.campo ? "Confira o campo marcado." : C.frase(resposta.json.erro), "");
-      if (typeof resposta.json.link !== "string" || !MERCADO_PAGO.test(resposta.json.link)) return C.anunciar(status, C.frase("indisponivel"), "");
-      C.anunciar(status, "Abrindo o Mercado Pago (" + C.dinheiro(resposta.json.valor_centavos) + ").", "ok");
-      window.location.assign(resposta.json.link);
-    });
+    if (resultado.erro === "rede" || resultado.erro === "indisponivel") return C.anunciar(document.getElementById("re-status"), C.frase(resultado.erro), "");
+    document.querySelector("#reembolso button").disabled = !(Boolean(resultado.saude) && resultado.saude.reembolso === true);
   });
 
   var ESTADOS_DO_REEMBOLSO = {
@@ -197,6 +102,9 @@
     em_analise: ["Seu pedido está com a equipe para análise. A resposta chega por e-mail.", "breve"],
     manual: ["A equipe vai concluir o reembolso por fora e avisa por e-mail.", "breve"]
   };
+  // Abertura (03/12): na cobrança seguinte do mensal, o servidor responde reembolso_fora_do_prazo sem data
+  // (prazo_terminou_em null, rota-reembolso.mjs). Ali nunca houve prazo (Termo 1.0, 10.5): a frase diz o que fazer.
+  var COBRANCA_SEGUINTE_DO_MENSAL = "Na assinatura mensal, a devolução por desistência vale só para a primeira cobrança. Para não ser cobrada de novo, suspenda a assinatura em Minha conta: o plano continua até o fim do período já cobrado. Se houve falha do serviço, fale com a equipe pelo e-mail endoafetos@endoafetos.com.br.";
   document.getElementById("reembolso").addEventListener("submit", function (evento) {
     evento.preventDefault();
     var status = document.getElementById("re-status");
@@ -211,7 +119,7 @@
     }, function () { return { ok: false, json: { erro: "turnstile_invalido" } }; }).then(function (resposta) {
       botao.disabled = false;
       if (resposta.json.erro === "pagamento_desligado") return C.anunciar(status, C.frase("pagamento_desligado"), "breve");
-      if (!resposta.ok) return C.anunciar(status, C.frase(resposta.json.erro), "");
+      if (!resposta.ok) return C.anunciar(status, resposta.json.erro === "reembolso_fora_do_prazo" && resposta.json.prazo_terminou_em === null ? COBRANCA_SEGUINTE_DO_MENSAL : C.frase(resposta.json.erro), "");
       var estado = ESTADOS_DO_REEMBOLSO[resposta.json.estado] || ESTADOS_DO_REEMBOLSO.em_analise;
       C.anunciar(status, estado[0], estado[1]);
     });

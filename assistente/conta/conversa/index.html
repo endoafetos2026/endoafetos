@@ -939,7 +939,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     var linhaDoUso = document.getElementById("plano-uso");
     var agora = planoEmVigor();
     if (!conta) intro.textContent = "";
-    else if (primeiro) intro.textContent = "Comece pelo plano que combina com você. Dá para trocar depois, nesta mesma aba.";
+    else if (primeiro) intro.textContent = "Comece pelo plano que combina com você. No gratuito, dá para mudar depois, nesta mesma aba; durante um período pago, não há troca de plano.";
     else if (conta.tipo === "admin") intro.textContent = "Esta é uma conta de administração: ela tem todos os recursos do plano Completo.";
     else if (agora === "gratuito" || agora === null) intro.textContent = "Você está no plano gratuito.";
     else intro.textContent = "Você está no plano " + nomeDoPlano(agora) + (conta.institucional ? ", pela sua instituição." : ".");
