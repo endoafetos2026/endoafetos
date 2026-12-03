@@ -190,7 +190,7 @@
   var statusDosPagamentos = document.getElementById("pagamentos-status");
   var falhaDosPagamentos = document.getElementById("pagamentos-falha");
   var MEIOS_DO_PAGAMENTO = { pix: "Pix", cartao_credito: "Cartão de crédito", cartao_debito: "Cartão de débito", saldo: "Saldo do Mercado Pago", outro: "Outro meio" };
-  var PERIODOS_DO_PAGAMENTO = { mensal: "mensal (30 dias)", anual: "anual (12 meses)" };
+  var PERIODOS_DO_PAGAMENTO = { mensal: "mensal (30 dias)", anual: "anual (365 dias)" };
   var SITUACOES_DO_PAGAMENTO = { pago: "Pago", reembolsado: "Reembolsado", reembolso_em_andamento: "Reembolso em andamento", em_conferencia: "Em conferência" };
   // O reembolso fala com o Mercado Pago antes de responder: espera mais que os outros pedidos (15 s).
   var PRAZO_DO_REEMBOLSO_MS = 40000;
