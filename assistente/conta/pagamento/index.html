@@ -139,7 +139,7 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
       <fieldset class="opcoes">
         <legend class="legenda">Cobrança</legend>
         <label><input type="radio" name="periodo" value="mensal" checked> <span>Mensal, uma vez (30 dias)</span></label>
-        <label><input type="radio" name="periodo" value="anual"> <span>Anual: 12 meses pelo preço de 10</span></label>
+        <label><input type="radio" name="periodo" value="anual"> <span>Anual: 365 dias pelo preço de 10 meses</span></label>
         <!-- A renovação automática (02/12, PLANO-MENSAL-RECORRENTE.md): nunca vem marcada, e só abre com a oferta do servidor. -->
         <label id="opcao-recorrente" class="opcao--em-breve"><input type="radio" name="periodo" value="recorrente" disabled> <span>Mensal, renova sozinho no cartão <span id="recorrente-selo" class="em-breve">em breve</span> <span id="recorrente-quando" class="dica" hidden></span></span></label>
       </fieldset>
@@ -405,7 +405,7 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
   var BASE64 = /^[A-Za-z0-9+\/=]+$/;
   var CHAVE_PUBLICA = /^[A-Za-z0-9_-]{8,200}$/;
   var PLANOS = ["essencial", "completo"];
-  var PERIODOS = { mensal: "mensal, uma vez (30 dias)", anual: "anual (12 meses)" };
+  var PERIODOS = { mensal: "mensal, uma vez (30 dias)", anual: "anual (365 dias)" };
   // As frases da recusa do cartão, pelo motivo que o servidor manda. Genéricas de propósito: não dizem se o cartão é bom.
   // As saídas (outro cartão, o Pix) vêm na frase seguinte; a do tipo do cartão (pré-pago ou débito, que o servidor
   // estorna sozinho) já traz a dela e termina com ponto.
@@ -787,7 +787,7 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
     var meio = escolhido("meio") || "pix";
     var valor = meio === "credito" ? credito : pix;
     el("valor").textContent = valor === null ? "" : C.dinheiro(valor);
-    el("valor-periodo").textContent = valor === null ? "Preço indisponível agora." : periodo === "anual" ? "por 12 meses" : "por 30 dias";
+    el("valor-periodo").textContent = valor === null ? "Preço indisponível agora." : periodo === "anual" ? "por 365 dias" : "por 30 dias";
     botaoPagar.textContent = meio === "credito" ? "Continuar para o cartão" : "Gerar o código Pix";
     botaoPagar.disabled = valor === null || enviando;
   }
