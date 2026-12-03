@@ -558,6 +558,12 @@ var EndoAfetosV1 = (function () {
     pagamento_em_andamento: "Já há um pagamento seu em andamento ou recém-recebido. Aguarde a confirmação por e-mail ou confira o seu plano no painel.",
     // 02/12: o cartão do site pausado pelo disjuntor (recusas demais na hora). A equipe vê o aviso no painel.
     cartao_pausado: "O pagamento com cartão está pausado por alguns minutos, por segurança. Use o Pix ou volte mais tarde.",
+    // 02/12: a assinatura mensal que renova sozinha (DESENHO-PAGAMENTO-NO-SITE.md, seção 11).
+    assinatura_ativa: "Você já tem uma assinatura mensal. Veja a situação dela em Minha conta.",
+    assinatura_desligada: "A assinatura que renova sozinha abre em breve.",
+    periodo_em_curso: "Você já tem um período pago. A renovação automática pode ser ligada nos últimos 5 dias dele.",
+    preco_mudou: "O preço mudou. Confira antes de continuar.",
+    cartao_recusado: "Este cartão não foi aceito. Confira os dados ou use outro.",
     indisponivel: "O serviço está indisponível agora. Tente de novo daqui a pouco.",
     rede: "Não foi possível falar com o servidor. Confira a internet e tente de novo."
   };

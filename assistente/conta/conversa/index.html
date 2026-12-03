@@ -200,6 +200,12 @@ button.dia { cursor: pointer; }
       <button class="btn" type="submit">Começar o diário</button>
     </form>
 
+    <!-- Depois do plano (02/12/2026, PLANO-MENSAL-RECORRENTE.md, 11.4): quem já usou lê e apaga; nada novo. -->
+    <div id="bit-leitura" class="aviso aviso--breve" hidden>
+      <p>Seu diário está aberto para ler. O plano Completo terminou, então não dá para registrar nem corrigir; o que você escreveu continua aqui, e você pode apagar quando quiser. Use as setas para ver os meses anteriores.</p>
+      <a href="#plano">Ver o plano Completo</a>
+    </div>
+
     <div id="bit-aberta" hidden>
       <p id="bit-ilegiveis" class="aviso aviso--breve" hidden>Alguns registros não puderam ser abertos. Avise a equipe da EndoAfetos.</p>
       <form id="bit-form" class="cartao" novalidate aria-labelledby="bit-form-titulo">
@@ -258,7 +264,7 @@ button.dia { cursor: pointer; }
           <h2 id="bit-mes-titulo" aria-live="polite"></h2>
           <button id="bit-mes-seguinte" class="btn btn--contorno btn--icone" type="button" aria-label="Mês seguinte"><span aria-hidden="true">›</span></button>
         </div>
-        <p class="dica">O número é a dor que você mesma informou, de 0 a 10. Toque num dia dos últimos 60 para registrar ou corrigir.</p>
+        <p class="dica">O número é a dor que você mesma informou, de 0 a 10. <span id="bit-dica-tocar">Toque num dia dos últimos 60 para registrar ou corrigir.</span></p>
         <table class="calendario" aria-labelledby="bit-mes-titulo">
           <thead><tr><th scope="col"><abbr title="domingo">dom</abbr></th><th scope="col"><abbr title="segunda-feira">seg</abbr></th><th scope="col"><abbr title="terça-feira">ter</abbr></th><th scope="col"><abbr title="quarta-feira">qua</abbr></th><th scope="col"><abbr title="quinta-feira">qui</abbr></th><th scope="col"><abbr title="sexta-feira">sex</abbr></th><th scope="col"><abbr title="sábado">sáb</abbr></th></tr></thead>
           <tbody id="bit-calendario"></tbody>
@@ -329,6 +335,11 @@ button.dia { cursor: pointer; }
       <h2>Antes, o diário</h2>
       <p>O relatório é montado com o que você registra no diário. Para gerar relatórios, comece o diário e autorize o registro dos seus dados de saúde.</p>
       <a class="btn" href="#diario">Começar o diário</a>
+    </div>
+
+    <div id="rel-leitura" class="aviso aviso--breve" hidden>
+      <p>Os relatórios que você já gerou continuam aqui, para abrir e baixar quando quiser. O plano Completo terminou, então não dá para gerar um novo nem mudar as perguntas.</p>
+      <a href="#plano">Ver o plano Completo</a>
     </div>
 
     <div id="rel-aberto" hidden>
@@ -488,7 +499,7 @@ button.dia { cursor: pointer; }
   </nav>
   <!-- ==== CANAIS:FIM ==== -->
 </main>
-<script src="../../comum/conta.js?v=e5a2704057"></script>
+<script src="../../comum/conta.js?v=2b0a0a5007"></script>
 <script>
 /* ==== AUTOR:INICIO ==== */
 // Autor das falas da assistente. Gerado a partir da identidade: nao edite o que esta entre os marcadores.
@@ -511,7 +522,8 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
   var ANCORA_DO_DIARIO = "diario";
   var PLANOS = ["gratuito", "essencial", "completo"];
   var NOMES_DOS_PLANOS = { gratuito: "Gratuito", essencial: "Essencial", completo: "Completo" };
-  var ESTADOS = ["disponivel", "em_breve", "fora_do_plano"];
+  // "leitura" (02/12): o plano acabou, e a pessoa relê (e apaga) o que guardou, sem nada novo.
+  var ESTADOS = ["disponivel", "em_breve", "leitura", "fora_do_plano"];
   // A versão do texto da autorização da bitácora que esta página mostra. Se o servidor pedir outra, a página é antiga:
   // a pessoa recarrega para ler o texto novo antes de autorizar.
   var VERSAO_DO_CONSENTIMENTO = "consentimento-bitacora-beta-1";
@@ -922,7 +934,13 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     // pagamento dentro da conta com o mesmo plano.
     var podeRenovar = !primeiro && Boolean(conta) && conta.tipo === "assinatura" && !conta.institucional && (agora === "essencial" || agora === "completo");
     document.getElementById("plano-renovar").hidden = !podeRenovar;
-    document.getElementById("plano-validade").textContent = podeRenovar && conta.valida_ate ? "Válido até " + C.data(conta.valida_ate) + "." : "";
+    // Com a assinatura mensal viva, nada de "Renovar" (ela renova sozinha); em atraso, o prazo é o da tolerância.
+    var mensal = conta && conta.assinatura_mensal && typeof conta.assinatura_mensal === "object" ? conta.assinatura_mensal : null;
+    var prazoDoAtraso = mensal && mensal.situacao === "em_atraso" ? C.data(mensal.acesso_ate) : "";
+    document.getElementById("plano-validade").textContent = !podeRenovar ? ""
+      : prazoDoAtraso ? "Vale até " + prazoDoAtraso + ", o prazo para resolver o pagamento em Minha conta."
+        : conta.valida_ate ? "Válido até " + C.data(conta.valida_ate) + "." : "";
+    document.getElementById("plano-renovar-ligacao").hidden = mensal !== null;
     document.getElementById("plano-renovar-ligacao").setAttribute("href", podeRenovar ? "../pagamento/?plano=" + encodeURIComponent(agora) : "../pagamento/");
     PLANOS.forEach(function (plano) {
       var vale = !primeiro && plano === agora;
@@ -1009,7 +1027,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
   // registro de hoje à parte: `registros` tem só o mês na tela.
   function bitacoraNova() {
     return {
-      carregada: false, carregando: false, lidaEm: null, mes: null, hoje: null, registros: [], registroDeHoje: null, ilegiveis: 0,
+      carregada: false, carregando: false, lidaEm: null, modo: null, mes: null, hoje: null, registros: [], registroDeHoje: null, ilegiveis: 0,
       consentimento: null, diaDoFormulario: null, confirmarApagar: null, apagandoDia: false, gravando: false, rascunho: null, diaDoRascunho: null
     };
   }
@@ -1039,7 +1057,8 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     for (var i = 0; i < bit.registros.length; i += 1) if (bit.registros[i].dia === dia) return bit.registros[i];
     return null;
   }
-  function corrigivel(dia) { return dia <= bit.hoje && diasEntre(dia, bit.hoje) <= JANELA_DE_CORRECAO; }
+  function soLeitura() { return Boolean(conta) && conta.bitacora === "leitura"; }
+  function corrigivel(dia) { return !soLeitura() && dia <= bit.hoje && diasEntre(dia, bit.hoje) <= JANELA_DE_CORRECAO; }
 
   // Recusas das rotas da bitácora e dos relatórios: a entrada, o aceite, a porta da bitácora e a autorização.
   function recusaDaBitacora(resposta, saida) {
@@ -1089,10 +1108,13 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
       }
       var dados = resposta.json;
       C.anunciar(bitAviso, "", "");
-      if (dados.estado !== "disponivel") {
+      if (dados.estado !== "disponivel" && dados.estado !== "leitura") {
         if (conta) conta.bitacora = ESTADOS.indexOf(dados.estado) !== -1 ? dados.estado : "em_breve";
         return mostrarBitacora();
       }
+      // O plano pode ter acabado, ou voltado, com a página aberta: vale o que o servidor diz agora.
+      if (conta) conta.bitacora = dados.estado;
+      bit.modo = dados.estado;
       bit.carregada = true;
       bit.lidaEm = hojeEmSalvador();
       bit.consentimento = dados.consentimento && typeof dados.consentimento === "object"
@@ -1144,14 +1166,30 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
   }
   function desenharBitacora() {
     var estado = conta ? conta.bitacora : null;
-    var disponivel = estado === "disponivel";
+    var leitura = estado === "leitura";
+    var aberta = estado === "disponivel" || leitura;
     document.getElementById("bit-fora").hidden = estado !== "fora_do_plano";
-    document.getElementById("bit-em-breve").hidden = !(estado !== null && estado !== undefined && !disponivel && estado !== "fora_do_plano");
-    if (!disponivel || !bit.carregada) {
+    document.getElementById("bit-em-breve").hidden = !(estado !== null && estado !== undefined && !aberta && estado !== "fora_do_plano");
+    document.getElementById("bit-leitura").hidden = !(leitura && bit.carregada && bit.modo === estado);
+    bitForm.hidden = leitura;
+    document.getElementById("bit-dica-tocar").hidden = leitura;
+    // O plano acabou, ou voltou, depois da leitura: o mês é lido de novo (a leitura não depende da autorização).
+    if (aberta && bit.carregada && bit.modo !== estado) bit = bitacoraNova();
+    if (!aberta || !bit.carregada) {
       bitConsentimento.hidden = true;
       bitAberta.hidden = true;
-      if (disponivel) carregarBitacora(bit.mes);
+      if (aberta) carregarBitacora(bit.mes);
       return;
+    }
+    if (leitura) {
+      // Só ler e apagar: nem autorização nem formulário, e o que estava no formulário não volta.
+      bitConsentimento.hidden = true;
+      bitAberta.hidden = false;
+      bit.diaDoFormulario = null;
+      bit.rascunho = null;
+      bit.diaDoRascunho = null;
+      document.getElementById("bit-ilegiveis").hidden = !(bit.ilegiveis > 0);
+      return desenharMes();
     }
     var aceito = bit.consentimento.aceito === true;
     bitConsentimento.hidden = aceito;
@@ -1509,7 +1547,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
   var apagouSemAceite = false;
   function atualizarApagarTudo() {
     var cartao = document.getElementById("apagar-bitacora");
-    var aberta = Boolean(conta) && conta.bitacora === "disponivel";
+    var aberta = Boolean(conta) && (conta.bitacora === "disponivel" || conta.bitacora === "leitura");
     var mostrar = bloqueado
       ? semAceite && (aberta || bit.carregada || apagouSemAceite)
       : liberado && telaAtual === "bitacora" && aberta && bit.carregada;
@@ -1520,7 +1558,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
       return;
     }
     document.getElementById("apagar-bitacora-texto").textContent = bloqueado ? TEXTOS_DO_APAGAR.semAceite
-      : bit.consentimento && bit.consentimento.aceito === true ? TEXTOS_DO_APAGAR.aberta : TEXTOS_DO_APAGAR.semAutorizacao;
+      : soLeitura() || (bit.consentimento && bit.consentimento.aceito === true) ? TEXTOS_DO_APAGAR.aberta : TEXTOS_DO_APAGAR.semAutorizacao;
     // Sem o aceite, depois de apagar não há mais o que fazer aqui: fica só a confirmação.
     if (bloqueado && apagouSemAceite) {
       bitApagarTudo.hidden = true;
@@ -1561,6 +1599,18 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
         C.anunciar(bitTudoStatus, frase, "ok");
         atualizarApagarTudo();
         return document.getElementById("apagar-bitacora-titulo").focus();
+      }
+      // Na leitura, apagar tudo tira também o que havia para ler: a conta passa a ser a de quem nunca usou.
+      if (soLeitura()) {
+        conta.bitacora = "fora_do_plano";
+        conta.relatorio = "fora_do_plano";
+        // Uma leitura a caminho não volta mais a esconder estes avisos.
+        bitCarregando.hidden = true;
+        document.getElementById("rel-carregando").hidden = true;
+        C.anunciar(bitTudoStatus, "", "");
+        mostrarBitacora();
+        C.anunciar(bitAviso, frase, "ok");
+        return titulos.bitacora.focus();
       }
       C.anunciar(bitTudoStatus, frase + " Para usar de novo, é preciso autorizar outra vez.", "ok");
       titulos.bitacora.focus();
@@ -1614,7 +1664,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
   // Como a bitácora: `lidaEm` é o dia do aparelho em que a lista foi lida (o contador é do mês e a vaga, da semana),
   // e cada leitura leva um número, para a resposta velha não sobrescrever a nova.
   function relatoriosNovos() {
-    return { carregada: false, carregando: false, lidaEm: null, consentido: true, porMes: 4, usados: 0, restantes: 4, semana: null, podeGerar: false, automatico: null, lista: [], gerando: false, emitindo: false, relendo: false, releitura: null };
+    return { carregada: false, carregando: false, lidaEm: null, modo: null, consentido: true, porMes: 4, usados: 0, restantes: 4, semana: null, podeGerar: false, automatico: null, lista: [], gerando: false, emitindo: false, relendo: false, releitura: null };
   }
   var rel = relatoriosNovos();
   // Sobe a cada mudança nos dados da lista: só então a lista se refaz (o editor aberto não perde o que foi digitado).
@@ -1624,16 +1674,21 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
 
   function abrirRelatorio() {
     var estado = conta ? conta.relatorio : null;
-    var disponivel = estado === "disponivel";
+    var leitura = estado === "leitura";
+    var aberto = estado === "disponivel" || leitura;
     var semAutorizacao = document.getElementById("rel-sem-autorizacao");
     document.getElementById("rel-fora").hidden = estado !== "fora_do_plano";
-    document.getElementById("rel-em-breve").hidden = !(estado !== null && estado !== undefined && !disponivel && estado !== "fora_do_plano");
+    document.getElementById("rel-em-breve").hidden = !(estado !== null && estado !== undefined && !aberto && estado !== "fora_do_plano");
+    document.getElementById("rel-leitura").hidden = !(leitura && rel.carregada && rel.modo === estado && rel.lista.length > 0);
+    relForm.hidden = leitura;
     semAutorizacao.hidden = true;
-    if (!disponivel) {
+    if (!aberto) {
       relAberto.hidden = true;
       fecharVista();
       return;
     }
+    // O plano acabou, ou voltou, depois da leitura da lista: ela é lida de novo (na leitura, sem vaga nem perguntas a mudar).
+    if (rel.carregada && rel.modo !== estado) rel = relatoriosNovos();
     if (!rel.carregada) {
       relAberto.hidden = true;
       return carregarRelatorios();
@@ -1699,10 +1754,12 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
       C.anunciar(relAviso, "", "");
       var dados = resposta.json;
       rel.lidaEm = hojeEmSalvador();
-      if (dados.estado && dados.estado !== "disponivel") {
+      if (dados.estado && dados.estado !== "disponivel" && dados.estado !== "leitura") {
         if (conta) conta.relatorio = ESTADOS.indexOf(dados.estado) !== -1 ? dados.estado : "em_breve";
         return abrirRelatorio();
       }
+      if (conta && dados.estado) conta.relatorio = dados.estado;
+      rel.modo = conta ? conta.relatorio : "disponivel";
       rel.carregada = true;
       rel.porMes = numero(dados.por_mes) !== null ? dados.por_mes : 4;
       rel.usados = numero(dados.usados_no_mes) !== null ? dados.usados_no_mes : 0;
@@ -1718,7 +1775,8 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
         C.anunciar(relStatus, "O relatório foi guardado e está na lista abaixo. Toque em Gerar os PDFs nele.", "");
       }
       // A resposta traz a autorização da bitácora; sem ela (aceito: false), a lista vem vazia e os contadores, zerados.
-      rel.consentido = !(dados.consentimento && typeof dados.consentimento === "object" && dados.consentimento.aceito === false);
+      // Na leitura, a lista vem sem depender dela.
+      rel.consentido = dados.estado === "leitura" || !(dados.consentimento && typeof dados.consentimento === "object" && dados.consentimento.aceito === false);
       abrirRelatorio();
     });
   }
@@ -1809,8 +1867,11 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     mudar.setAttribute("aria-controls", idDoEditor);
     mudar.setAttribute("aria-label", "Mudar as perguntas" + doRelatorio);
     acoes.appendChild(gerar);
-    acoes.appendChild(mudar);
+    // Na leitura, o relatório só se abre de novo: nada de mudar as perguntas.
+    var leitura = Boolean(conta) && conta.relatorio === "leitura";
+    if (!leitura) acoes.appendChild(mudar);
     linha.appendChild(acoes);
+    if (leitura) return linha;
     // As perguntas deste relatório, para mudar antes de gerar o PDF de novo (ficam guardadas com ele).
     var editor = C.no("div", "rel-editor");
     editor.hidden = true;
@@ -1978,6 +2039,10 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     pedirSemLancar("POST", "/api/relatorios/abrir", corpo).then(function (resposta) {
       if (!resposta.ok) {
         rel.emitindo = false;
+        // Na leitura, "escolha outro período ou registre" não cabe: os dias daquele relatório foram apagados.
+        if (resposta.json.erro === "sem_registros" && conta && conta.relatorio === "leitura") {
+          return C.anunciar(relAviso, "Os registros deste período foram apagados, então este relatório não pode ser montado de novo.", "");
+        }
         return recusaDaBitacora(resposta, relAviso);
       }
       var guardado = resposta.json.relatorio;
