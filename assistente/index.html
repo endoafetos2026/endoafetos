@@ -934,8 +934,9 @@ const CONFIG = {
   chave_do_token: "endoafetos.assinante",
   senha_max: 200,
   // 26/11 (Carlos: "Ninguem pode conversar sem conta cadastrada"): a chegada so tem Entrar e Criar conta. A conversa
-  // sem conta desta pagina (aceite, Comecar, temas e texto livre) fica no codigo, desligada, ate depois do BTX. Quem
-  // fecha a porta de verdade e o servidor (TEXTO_LIVRE desligado na producao).
+  // sem conta desta pagina (aceite, Comecar, temas e texto livre) fica no codigo, desligada. O prazo antigo era "ate
+  // depois do BTX" (o evento acabou em 07/12/2026): religar so com o Carlos. Quem fecha a porta de verdade e o
+  // servidor (TEXTO_LIVRE desligado na producao).
   conversa_sem_conta: false,
   // Termo de Uso e Politica de Privacidade em versao 1.0 (termo-1.0 e politica-1.0), de 03/12/2026: o PDF de cada um
   // fica neste caminho. Versao nova troca o arquivo aqui, a versao no servidor e o resumo em TEXTOS.novo_aceite.mudancas.
@@ -954,8 +955,10 @@ const CONFIG = {
   // inscrever"): o formulario so aparece com esta chave E com o aceite por versao ligado no servidor
   // (documentos_do_aceite em /api/saude). Sem isso, a aba fica fechada, com os dois documentos para ler.
   cadastro_aberto: true,
-  // Mostra no cartao de conversao o bloco do brinde do estande (BTX Salvador).
-  evento_btx: true,
+  // Mostra no cartao de conversao o bloco do brinde do estande (BTX Salvador). Desligado em 08/12/2026, depois do BTX
+  // (05 a 07/12). O bloco fica no codigo para um proximo evento. Antes de religar, trocar evento_titulo,
+  // brinde_destaque e brinde em TEXTOS.cartao (ainda falam do BTX Salvador).
+  evento_btx: false,
   // Blocos de pre-lancamento, desligados por padrao. A pre-inscricao so aparece com coleta true em /api/saude.
   pre_inscricao: false,
   exemplo_diario: false,
