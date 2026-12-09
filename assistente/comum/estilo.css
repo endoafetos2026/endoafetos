@@ -553,9 +553,10 @@ html[data-cara="v1"][data-risco="sim"] .v1-chegada { display: none; }
   html[data-cara="v1"] .v1-chegada__nome em { background: none; -webkit-text-fill-color: currentColor; }
 }
 
-/* O movimento reduzido do aparelho desliga tudo, também sem o script (a cena também marca data-movimento="desligado"). */
+/* O movimento reduzido do aparelho desliga tudo, também sem o script (a cena também começa com data-movimento="desligado").
+   Desde 09/12, o botão Movimento vale mesmo assim: com data-movimento="ligado", escolha da pessoa, a regra não para nada. */
 @media (prefers-reduced-motion: reduce) {
-  html[data-cara="v1"] *, html[data-cara="v1"] *::before, html[data-cara="v1"] *::after { animation: none !important; transition: none !important; }
+  html[data-cara="v1"]:not([data-movimento="ligado"]) *, html[data-cara="v1"]:not([data-movimento="ligado"]) *::before, html[data-cara="v1"]:not([data-movimento="ligado"]) *::after { animation: none !important; transition: none !important; }
 }
 
 @media print {
