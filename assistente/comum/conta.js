@@ -151,7 +151,7 @@ var EndoAfetosV1 = (function () {
     luz_desligada: "Luz baixa: desligada",
     movimento_ligado: "Movimento: ligado",
     movimento_desligado: "Movimento: desligado",
-    movimento_do_aparelho: "Movimento: desligado pelo aparelho"
+    movimento_do_aparelho: "Movimento: desligado pelo aparelho. Toque para ligar"
   };
   var COR_DA_BARRA_BAIXA = "#17152a";
   var LIMITE_DE_PETALAS = 14;
@@ -303,22 +303,21 @@ var EndoAfetosV1 = (function () {
 
   /* -- Movimento -- */
 
+  // 09/12 (Carlos: "libere o botão"): o movimento reduzido do aparelho decide só o começo (parado). O botão continua
+  // valendo: quem pede o movimento vê a borboleta voar mesmo com o aparelho pedindo menos movimento, porque foi escolha
+  // dela. O estilo acompanha: a regra do aparelho só para o que não tem data-movimento="ligado".
   function podeMexer() {
-    return movimentoEscolhido && !confere(sistemaReduz) && !document.hidden &&
+    return movimentoEscolhido && !document.hidden &&
       cenaAtual !== "seguranca" && cenaAtual !== "apoio";
   }
   function aplicarMovimento() {
-    var ligado = movimentoEscolhido && !confere(sistemaReduz);
+    var ligado = movimentoEscolhido;
     raiz.setAttribute("data-movimento", ligado ? "ligado" : "desligado");
     botaoMovimento.setAttribute("aria-pressed", ligado ? "true" : "false");
-    // Com o movimento reduzido do aparelho, o botao nao liga nada: diz isso, em vez de parecer quebrado.
-    if (confere(sistemaReduz)) {
-      botaoMovimento.setAttribute("aria-disabled", "true");
-      botaoMovimento.setAttribute("title", TEXTOS_V1.movimento_do_aparelho);
-    } else {
-      botaoMovimento.removeAttribute("aria-disabled");
-      botaoMovimento.setAttribute("title", ligado ? TEXTOS_V1.movimento_ligado : TEXTOS_V1.movimento_desligado);
-    }
+    botaoMovimento.removeAttribute("aria-disabled");
+    // Desligado pelo aparelho, o título diz por que está parado e que dá para ligar.
+    botaoMovimento.setAttribute("title", ligado ? TEXTOS_V1.movimento_ligado
+      : confere(sistemaReduz) ? TEXTOS_V1.movimento_do_aparelho : TEXTOS_V1.movimento_desligado);
     if (!ligado) pararGestos();
   }
   botaoMovimento.addEventListener("click", function () {

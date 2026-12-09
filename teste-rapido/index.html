@@ -439,8 +439,10 @@ main > .rodape-canais { max-width: none; margin-left: 0; margin-right: 0; }
   .cartao { max-width: none; padding: 0; border: 0; box-shadow: none; }
   .secao, .resultado, .escala { break-inside: avoid; }
 }
+/* Movimento reduzido do aparelho: tudo parado, a não ser que a pessoa ligue o botão Movimento (data-movimento="ligado", 09/12). */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  html:not([data-movimento="ligado"]) *, html:not([data-movimento="ligado"]) *::before, html:not([data-movimento="ligado"]) *::after { animation: none !important; transition: none !important; }
+  *, *::before, *::after { scroll-behavior: auto !important; }
   .btn:hover, .alt:active { transform: none; }
 }
 /* ==== V1:INICIO ==== */
@@ -1302,7 +1304,10 @@ function dentroDaGuarda(agora, mudouEm, guarda) {
 
   function desenharFlor(petalas, fim) {
     if (!flor) return;
-    if (petalas > estado.petalas && !movimentoReduzido) flor.setAttribute("data-nova", String(petalas));
+    // Com o movimento reduzido do aparelho, a pétala nova só se mexe se a pessoa ligou o botão Movimento (09/12).
+    const raizDaPagina = document.documentElement;
+    const comMovimento = !movimentoReduzido || Boolean(raizDaPagina && raizDaPagina.getAttribute("data-movimento") === "ligado");
+    if (petalas > estado.petalas && comMovimento) flor.setAttribute("data-nova", String(petalas));
     else flor.removeAttribute("data-nova");
     estado.petalas = petalas;
     flor.setAttribute("data-petalas", String(petalas));
