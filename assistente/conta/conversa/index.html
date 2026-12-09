@@ -699,6 +699,25 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     if (!conta || !Object.prototype.hasOwnProperty.call(conta, "nome")) return;
     if (v1 && typeof v1.nome === "function") v1.nome(typeof conta.nome === "string" ? conta.nome : "");
   }
+  // O nome da pessoa nas respostas (09/12; Carlos: "está faltando chamar pelo nome à usuária. É um espaço de educação
+  // onde é chave o afeto e cuidado", e o nome tratado à parte, sem ir ao modelo). O nome é o mesmo da
+  // saudação e nunca sai do aparelho: o pedido leva só "chamar_pelo_nome", o modelo escreve a marca {nome}, e esta página
+  // a troca pelo nome na hora de mostrar. O histórico guarda o texto como veio, com a marca (é ele que o servidor assina).
+  function nomeParaChamar() {
+    return conta && typeof conta.nome === "string" ? conta.nome.replace(/\s+/g, " ").trim().slice(0, 40) : "";
+  }
+  function comONome(texto) {
+    if (typeof texto !== "string" || texto.indexOf("{nome}") < 0) return texto;
+    var nome = nomeParaChamar();
+    // split/join, e não replace: um "$" no nome não vira padrão de troca.
+    if (nome !== "") return texto.split("{nome}").join(nome);
+    // Sem nome (a conta perdeu o nome no meio da conversa), a marca sai com a vírgula que a acompanhava.
+    return texto
+      .replace(/(^|[.!?…]\s+|\n\s*)\{nome\}\s*,?\s*([A-Za-zÀ-ÿ])?/g, function (todo, antes, letra) { return antes + (letra ? letra.toUpperCase() : ""); })
+      .replace(/\s*,\s*\{nome\}/g, "")
+      .replace(/\s+\{nome\}/g, "")
+      .split("{nome}").join("");
+  }
   // A faixa do atraso na conversa (E3 do mensal recorrente, 02/12; plano, seção 11): com a assinatura mensal em atraso e
   // no prazo, o aviso discreto e o "Resolver pagamento" (que sai com o pagamento fechado no servidor). A conta lida de novo
   // (a pessoa que volta à aba) a apaga quando a cobrança passa. O motivo da recusa nunca aparece aqui.
@@ -857,7 +876,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
   }
 
   function mostrarResposta(dados) {
-    var caixa = mensagem("msg--assistente" + (dados.tipo === "seguranca" ? " msg--seguranca" : ""), AUTOR_DA_ASSISTENTE, String(dados.texto || FALHA));
+    var caixa = mensagem("msg--assistente" + (dados.tipo === "seguranca" ? " msg--seguranca" : ""), AUTOR_DA_ASSISTENTE, comONome(String(dados.texto || FALHA)));
     if (typeof dados.linha_apoio === "string" && dados.linha_apoio !== "") caixa.appendChild(C.no("p", "msg__apoio", dados.linha_apoio));
     if (dados.tipo === "resposta" && Array.isArray(dados.saber_mais) && dados.saber_mais.length > 0) {
       var detalhes = C.no("details", "saber-mais");
@@ -904,6 +923,8 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     ofertaBitacora.hidden = true;
     C.anunciar(status, "Um instante, estou preparando a resposta.", "");
     var corpo = { mensagem: texto, historico: historico() };
+    // Só o pedido de chamar pelo nome; o nome fica aqui (comONome).
+    if (nomeParaChamar() !== "") corpo.contexto = { chamar_pelo_nome: true };
     turnos.push({ papel: "pessoa", texto: texto, assinatura: null });
     mensagem("msg--pessoa", "Você", texto);
     campo.value = "";
