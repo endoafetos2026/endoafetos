@@ -718,12 +718,17 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     var nome = nomeParaChamar();
     // split/join, e não replace: um "$" no nome não vira padrão de troca.
     if (nome !== "") return texto.split("{nome}").join(nome);
-    // Sem nome, a marca sai com a vírgula ou a pontuação que a acompanhava.
+    // Sem nome, a marca sai com a vírgula ou a pontuação que a acompanhava, como no servidor (semMarcaDoNome, em
+    // src/contexto.mjs): no começo de frase, de linha (com marcador de lista ou sem ele), ou depois de aspas, parêntese
+    // ou travessão, a frase recomeça em maiúscula.
     return texto
-      .replace(/(^|[.!?…]\s+|\n\s*)\{nome\}\s*[,;:!.…?]*\s*([A-Za-zÀ-ÿ])?/g, function (todo, antes, letra) { return antes + (letra ? letra.toUpperCase() : ""); })
+      .replace(/(^|[.!?…]\s+|\n[ \t]*(?:(?:[-•*–—]|\d{1,3}[.)])[ \t]+)?|["“«(—–][ \t]*)\{nome\}\s*[,;:!.…?]*\s*([A-Za-zÀ-ÿ])?/g, function (todo, antes, letra) { return antes + (letra ? letra.toUpperCase() : ""); })
       .replace(/\s*,\s*\{nome\}/g, "")
       .replace(/\s+\{nome\}/g, "")
-      .split("{nome}").join("");
+      .split("{nome}").join("")
+      .replace(/(?:\(\s*\)|\*\*\s*\*\*|"\s*"|“\s*”)[ \t]*[,;:]?[ \t]*/g, "")
+      .replace(/[ \t]{2,}/g, " ")
+      .replace(/^[ \t]+/gm, "");
   }
   // A faixa do atraso na conversa (E3 do mensal recorrente, 02/12; plano, seção 11): com a assinatura mensal em atraso e
   // no prazo, o aviso discreto e o "Resolver pagamento" (que sai com o pagamento fechado no servidor). A conta lida de novo
