@@ -636,6 +636,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     TELAS.forEach(function (nome) { telas[nome].hidden = true; });
     // Com a entrada esquecida, nada da pessoa fica na tela: o nome sai da saudação (revisão de 28/11).
     var v1 = window.EndoAfetosV1;
+    nomeConhecido = "";
     if (v1 && typeof v1.nome === "function") v1.nome("");
     // O plano da conta também sai da barra (03/12).
     limparSeloDoPlano();
@@ -697,7 +698,42 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
   function nomeNaSaudacao() {
     var v1 = window.EndoAfetosV1;
     if (!conta || !Object.prototype.hasOwnProperty.call(conta, "nome")) return;
+    nomeConhecido = typeof conta.nome === "string" ? conta.nome.replace(/\s+/g, " ").trim().slice(0, 40) : "";
     if (v1 && typeof v1.nome === "function") v1.nome(typeof conta.nome === "string" ? conta.nome : "");
+  }
+  // O nome da pessoa nas respostas (09/12; Carlos: "está faltando chamar pelo nome à usuária. É um espaço de educação
+  // onde é chave o afeto e cuidado", e o nome tratado à parte, sem ir ao modelo). O nome é o mesmo da
+  // saudação e nunca sai do aparelho: o pedido leva só "chamar_pelo_nome", o modelo escreve a marca {nome}, e esta página
+  // a troca pelo nome na hora de mostrar. O histórico guarda o texto como veio, com a marca (é ele que o servidor assina).
+  // O nome é o último que a conta trouxe (nomeNaSaudacao): uma leitura sem o campo, por falha ao ler o nome, não o apaga.
+  var nomeConhecido = "";
+  function nomeParaChamar() {
+    return nomeConhecido;
+  }
+  function comONome(texto) {
+    if (typeof texto !== "string") return texto;
+    // O servidor já devolve a marca exata; esta troca só protege a tela de uma forma diferente ("{Nome}", "{{nome}}").
+    texto = texto.replace(/\{+\s*nome\s*\}+/gi, "{nome}");
+    if (texto.indexOf("{nome}") < 0) return texto;
+    var nome = nomeParaChamar();
+    // split/join, e não replace: um "$" no nome não vira padrão de troca.
+    if (nome !== "") return texto.split("{nome}").join(nome);
+    // Sem nome, a marca sai como no servidor (semMarcaDoNome, em src/contexto.mjs), só em volta dela e sem atravessar
+    // linhas: o invólucro que só tinha a marca vira a marca solta; no começo de frase ou de linha, ela sai com a
+    // pontuação e a frase recomeça em maiúscula; depois de parêntese ou travessão, sai sem maiúscula; no meio, sai com a
+    // vírgula ou o espaço de antes; entre duas vírgulas, sai com as duas; depois de dois-pontos, emoji ou aspa que fecha,
+    // sai com a pontuação de depois.
+    return texto
+      .replace(/\([ \t]*\{nome\}[ \t]*\)|\*\*[ \t]*\{nome\}[ \t]*\*\*|"[ \t]*\{nome\}[ \t]*"|“[ \t]*\{nome\}[ \t]*”|«[ \t]*\{nome\}[ \t]*»|'[ \t]*\{nome\}[ \t]*'|‘[ \t]*\{nome\}[ \t]*’/g, "{nome}")
+      .replace(/[ \t]*[—–][ \t]*\{nome\}[ \t]*[—–]/g, " {nome}")
+      .replace(/((?:^|\n)[ \t]*(?:(?:[-•*–—]|\d{1,3}[.)])[ \t]+)?|[.!?…][ \t]+|(?:^|[ \t(])"|[“«][ \t]*)\{nome\}[ \t]*[,;:!.…?—–-]*[ \t]*([A-Za-zÀ-ÿ])?/g, function (todo, antes, letra) { return antes + (letra ? letra.toUpperCase() : ""); })
+      .replace(/[ \t]*,[ \t]*\{nome\}[ \t]*,[ \t]*/g, " ")
+      .replace(/([(—–][ \t]*)\{nome\}[ \t]*[,;:]?[ \t]*/g, "$1")
+      .replace(/([^A-Za-zÀ-ÿ0-9\s,])[ \t]+\{nome\}[ \t]*[,;:]?[ \t]*/g, "$1 ")
+      .replace(/[ \t]*,[ \t]*\{nome\}/g, "")
+      .replace(/[ \t]+\{nome\}/g, "")
+      .split("{nome}").join("")
+      .trim();
   }
   // A faixa do atraso na conversa (E3 do mensal recorrente, 02/12; plano, seção 11): com a assinatura mensal em atraso e
   // no prazo, o aviso discreto e o "Resolver pagamento" (que sai com o pagamento fechado no servidor). A conta lida de novo
@@ -857,7 +893,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
   }
 
   function mostrarResposta(dados) {
-    var caixa = mensagem("msg--assistente" + (dados.tipo === "seguranca" ? " msg--seguranca" : ""), AUTOR_DA_ASSISTENTE, String(dados.texto || FALHA));
+    var caixa = mensagem("msg--assistente" + (dados.tipo === "seguranca" ? " msg--seguranca" : ""), AUTOR_DA_ASSISTENTE, comONome(String(dados.texto || FALHA)));
     if (typeof dados.linha_apoio === "string" && dados.linha_apoio !== "") caixa.appendChild(C.no("p", "msg__apoio", dados.linha_apoio));
     if (dados.tipo === "resposta" && Array.isArray(dados.saber_mais) && dados.saber_mais.length > 0) {
       var detalhes = C.no("details", "saber-mais");
@@ -904,6 +940,8 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     ofertaBitacora.hidden = true;
     C.anunciar(status, "Um instante, estou preparando a resposta.", "");
     var corpo = { mensagem: texto, historico: historico() };
+    // Só o pedido de chamar pelo nome; o nome fica aqui (comONome).
+    if (nomeParaChamar() !== "") corpo.contexto = { chamar_pelo_nome: true };
     turnos.push({ papel: "pessoa", texto: texto, assinatura: null });
     mensagem("msg--pessoa", "Você", texto);
     campo.value = "";
