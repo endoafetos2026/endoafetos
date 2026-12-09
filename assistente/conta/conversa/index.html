@@ -636,6 +636,7 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
     TELAS.forEach(function (nome) { telas[nome].hidden = true; });
     // Com a entrada esquecida, nada da pessoa fica na tela: o nome sai da saudação (revisão de 28/11).
     var v1 = window.EndoAfetosV1;
+    nomeConhecido = "";
     if (v1 && typeof v1.nome === "function") v1.nome("");
     // O plano da conta também sai da barra (03/12).
     limparSeloDoPlano();
@@ -697,23 +698,29 @@ var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
   function nomeNaSaudacao() {
     var v1 = window.EndoAfetosV1;
     if (!conta || !Object.prototype.hasOwnProperty.call(conta, "nome")) return;
+    nomeConhecido = typeof conta.nome === "string" ? conta.nome.replace(/\s+/g, " ").trim().slice(0, 40) : "";
     if (v1 && typeof v1.nome === "function") v1.nome(typeof conta.nome === "string" ? conta.nome : "");
   }
   // O nome da pessoa nas respostas (09/12; Carlos: "está faltando chamar pelo nome à usuária. É um espaço de educação
   // onde é chave o afeto e cuidado", e o nome tratado à parte, sem ir ao modelo). O nome é o mesmo da
   // saudação e nunca sai do aparelho: o pedido leva só "chamar_pelo_nome", o modelo escreve a marca {nome}, e esta página
   // a troca pelo nome na hora de mostrar. O histórico guarda o texto como veio, com a marca (é ele que o servidor assina).
+  // O nome é o último que a conta trouxe (nomeNaSaudacao): uma leitura sem o campo, por falha ao ler o nome, não o apaga.
+  var nomeConhecido = "";
   function nomeParaChamar() {
-    return conta && typeof conta.nome === "string" ? conta.nome.replace(/\s+/g, " ").trim().slice(0, 40) : "";
+    return nomeConhecido;
   }
   function comONome(texto) {
-    if (typeof texto !== "string" || texto.indexOf("{nome}") < 0) return texto;
+    if (typeof texto !== "string") return texto;
+    // O servidor já devolve a marca exata; esta troca só protege a tela de uma forma diferente ("{Nome}", "{{nome}}").
+    texto = texto.replace(/\{+\s*nome\s*\}+/gi, "{nome}");
+    if (texto.indexOf("{nome}") < 0) return texto;
     var nome = nomeParaChamar();
     // split/join, e não replace: um "$" no nome não vira padrão de troca.
     if (nome !== "") return texto.split("{nome}").join(nome);
-    // Sem nome (a conta perdeu o nome no meio da conversa), a marca sai com a vírgula que a acompanhava.
+    // Sem nome, a marca sai com a vírgula ou a pontuação que a acompanhava.
     return texto
-      .replace(/(^|[.!?…]\s+|\n\s*)\{nome\}\s*,?\s*([A-Za-zÀ-ÿ])?/g, function (todo, antes, letra) { return antes + (letra ? letra.toUpperCase() : ""); })
+      .replace(/(^|[.!?…]\s+|\n\s*)\{nome\}\s*[,;:!.…?]*\s*([A-Za-zÀ-ÿ])?/g, function (todo, antes, letra) { return antes + (letra ? letra.toUpperCase() : ""); })
       .replace(/\s*,\s*\{nome\}/g, "")
       .replace(/\s+\{nome\}/g, "")
       .split("{nome}").join("");
