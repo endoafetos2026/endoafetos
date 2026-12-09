@@ -1015,7 +1015,7 @@ textarea.campo { min-height: 5rem; resize: vertical; }
       <div class="cabecalho-tela">
         <div>
           <h1 class="titulo" id="bitacora-titulo">Meu diário</h1>
-          <p class="apoio-texto">Seu registro do dia a dia: o que você sentiu e o que aconteceu, com as suas palavras. Na versão com conta, ele vai ficar na sua conta: você vai escolher o que a assistente usa e poderá corrigir ou apagar quando quiser.</p>
+          <p class="apoio-texto">Seu registro do dia a dia: o que você sentiu e o que aconteceu, com as suas palavras. Na versão com conta, ele fica na sua conta: a assistente não lê o diário para conversar, e você pode corrigir ou apagar quando quiser.</p>
         </div>
         <span class="etiqueta etiqueta--ouro">Exemplo fictício · novembro de 2026</span>
       </div>
@@ -1096,15 +1096,7 @@ textarea.campo { min-height: 5rem; resize: vertical; }
       </div>
 
       <div class="cartao">
-        <div class="lembra__item" style="border-top:0;padding-top:0">
-          <div>
-            <h2 class="subtitulo" id="rot-bitacora">O que a Maria FlorIA lembra de você</h2>
-            <p class="apoio-texto">Com isso ligado, ela não pergunta de novo o que você já contou e lembra você do que anotou. Desligado, ela conversa sem usar nada do seu diário.</p>
-          </div>
-          <span class="chave-area"><button class="chave" type="button" role="switch" aria-checked="true" aria-labelledby="rot-bitacora" id="chave-bitacora"></button></span>
-        </div>
-        <div class="lembra" id="bit-lembra"></div>
-        <p class="aviso" style="margin-top:.8rem"><svg aria-hidden="true"><use href="#i-info"/></svg><span>Ela usa só o que você escreveu. Não interpreta seus registros, não tira conclusões sobre a sua saúde nem sobre os seus sentimentos, e sempre mostra de onde veio cada lembrança.</span></p>
+        <p class="aviso"><svg aria-hidden="true"><use href="#i-info"/></svg><span>A Maria FlorIA não lê o seu diário para conversar. Ele serve para você acompanhar o mês e montar o relatório para a consulta.</span></p>
       </div>
     </section>
 
@@ -1484,15 +1476,6 @@ const EXPLICADO = [
   { dia: 19, texto: 'Tema "Exames": para que serve o ultrassom com preparo intestinal e que perguntas levar à consulta.', fonte: 'Base da EndoAfetos, em revisão pela equipe' },
 ];
 
-// O que a assistente lembra para personalizar a conversa: só o que a pessoa contou, com a origem.
-const LEMBRANCAS = [
-  { id: 'nome',      texto: 'Prefere ser chamada de Ana',                          origem: 'Você contou em 03/11' },
-  { id: 'momento',   texto: 'Está investigando; ainda sem diagnóstico confirmado', origem: 'Você contou em 03/11' },
-  { id: 'consulta',  texto: 'Consulta em 18/11 e ultrassom marcado para 28/11',    origem: 'Do seu diário, 18/11' },
-  { id: 'remedio',   texto: 'Anticoncepcional contínuo desde 22/11',               origem: 'Do seu diário, 22/11' },
-  { id: 'perguntas', texto: 'Suas 3 perguntas para a próxima consulta',            origem: 'Do seu diário' },
-];
-
 function registroDoDia(registros, dia) {
   return registros.find((r) => r.dia === dia) || null;
 }
@@ -1656,7 +1639,6 @@ function diaDaSemanaCurto(mes, dia) {
     postura: 'repouso',
     flor: 'margarida',
     modo: 'visitante',     // 'visitante' ou 'bitacora' (quem conversa, na demonstração)
-    lembrar: true,         // chave "O que a Maria FlorIA lembra de você"
     passo: 0,
     sequencia: 0,          // cada roteiro novo cancela as esperas do anterior
     restantes: 3,
@@ -1683,7 +1665,6 @@ function diaDaSemanaCurto(mes, dia) {
   var cortina = $('#cortina');
 
   function hora() { return estado.horaEscolhida === null ? estado.horaReal : estado.horaEscolhida; }
-  function comLembrancas() { return estado.modo === 'bitacora' && estado.lembrar; }
 
   // ---------- Luz de cabine ----------
   // Dissolvência entre duas camadas já pintadas (só opacidade).
@@ -1726,12 +1707,9 @@ function diaDaSemanaCurto(mes, dia) {
 
   function saudar() {
     var cumprimento = saudacao(hora());
-    if (comLembrancas()) {
+    if (estado.modo === 'bitacora') {
       $('#saudacao').textContent = cumprimento + ', Ana.';
-      $('#saudacao-texto').textContent = 'Sou a Maria FlorIA, a assistente virtual da EndoAfetos. Seu diário de novembro tem ' + estado.registros.length + ' registros, e eu me lembro do que você anotou.';
-    } else if (estado.modo === 'bitacora') {
-      $('#saudacao').textContent = cumprimento + '!';
-      $('#saudacao-texto').textContent = 'Sou a Maria FlorIA, a assistente virtual da EndoAfetos. Você desligou as lembranças: estou conversando sem usar nada do seu diário.';
+      $('#saudacao-texto').textContent = 'Sou a Maria FlorIA, a assistente virtual da EndoAfetos. Converso sobre endometriose sem julgamento. Eu não leio o diário para conversar: ele é para você e para o seu relatório.';
     } else {
       $('#saudacao').textContent = cumprimento + '!';
       $('#saudacao-texto').textContent = 'Eu sou a Maria FlorIA, a assistente virtual da EndoAfetos. Converso sobre endometriose sem julgamento. Não substituo uma consulta.';
@@ -2044,25 +2022,6 @@ function diaDaSemanaCurto(mes, dia) {
       apoio.style.marginTop = '.7rem';
       m.balao.appendChild(apoio);
     }
-    if (conteudo.lembranca) {
-      var l = criar('div', 'msg__lembranca');
-      l.appendChild(icone('i-lembrar'));
-      var texto = criar('span', null, conteudo.lembranca + ' ');
-      var nao = criar('button', null, 'Não usar isto');
-      nao.type = 'button';
-      nao.addEventListener('click', function () {
-        // A confirmação é um elemento novo, que recebe o foco: o botão clicado deixa de existir.
-        var certo = criar('span', null, 'Certo. Não vou mais usar essa lembrança nas conversas.');
-        certo.setAttribute('tabindex', '-1');
-        certo.setAttribute('role', 'status');
-        texto.textContent = '';
-        texto.appendChild(certo);
-        focar(certo);
-      });
-      texto.appendChild(nao);
-      l.appendChild(texto);
-      m.balao.appendChild(l);
-    }
     if (conteudo.acoes) {
       var linha = criar('div', 'msg__acoes');
       conteudo.acoes.forEach(function (a) {
@@ -2239,11 +2198,10 @@ function diaDaSemanaCurto(mes, dia) {
       if (seq !== estado.sequencia) return;
       aplicarCena({ fase: 'acolhida' }, { semVento: true });
       rajada(10);
-      if (comLembrancas()) {
+      if (estado.modo === 'bitacora') {
         dizer({
-          p: ['Seu ultrassom está marcado para o dia 28. Quer rever as perguntas que você anotou para a consulta?'],
-          lembranca: 'Lembrei disso pelo seu diário (registro de 18/11).',
-          acoes: [{ rotulo: 'Rever minhas perguntas', tela: 'relatorio', principal: true }],
+          p: ['Esta é uma demonstração, com mensagens de exemplo. Para ver uma conversa, toque em "Demo" (no computador, "Demonstração").', 'Sobre o que você quer conversar hoje?'],
+          acoes: [{ rotulo: 'Ver o relatório do mês', tela: 'relatorio' }],
         });
       } else {
         dizer({ p: ['Esta é uma demonstração, com mensagens de exemplo. Para ver uma conversa, toque em "Demo" (no computador, "Demonstração").', 'Antes de começar: como você gostaria de ser chamada? Não precisa ser o seu nome.'] });
@@ -2645,33 +2603,6 @@ function diaDaSemanaCurto(mes, dia) {
     avisar('Registro de ' + dataCurta(dia, MES.mes) + ' guardado.');
   }
 
-  function desenharLembrancas() {
-    var caixa = $('#bit-lembra');
-    caixa.textContent = '';
-    LEMBRANCAS.forEach(function (l) {
-      var linha = criar('div', 'lembra__item' + (estado.lembrar ? '' : ' lembra--desligada'));
-      var texto = criar('span', 'lembra__o-que', l.texto);
-      texto.id = 'lembra-' + l.id;
-      texto.appendChild(criar('span', 'lembra__origem', l.origem));
-      linha.appendChild(texto);
-      var area = criar('span', 'chave-area');
-      var chave = criar('button', 'chave');
-      chave.type = 'button';
-      chave.setAttribute('role', 'switch');
-      // Com a chave geral desligada, nenhuma lembrança é usada, e as chaves ficam paradas.
-      chave.setAttribute('aria-checked', estado.lembrar ? 'true' : 'false');
-      chave.setAttribute('aria-disabled', estado.lembrar ? 'false' : 'true');
-      chave.setAttribute('aria-labelledby', 'lembra-' + l.id);
-      chave.addEventListener('click', function () {
-        if (!estado.lembrar) return;
-        chave.setAttribute('aria-checked', chave.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
-      });
-      area.appendChild(chave);
-      linha.appendChild(area);
-      caixa.appendChild(linha);
-    });
-  }
-
   // ---------- Relatório ----------
   // Tudo que entra no papel tem a sua caixa: frases, linhas de tabela e o gráfico.
   function caixaDeLevar(chave, aoMudar) {
@@ -2862,12 +2793,6 @@ function diaDaSemanaCurto(mes, dia) {
       raiz.setAttribute('data-respira', estado.movimento && estado.cena && estado.cena.fundoRespira ? 'sim' : 'nao');
       definirPostura(estado.postura);
     });
-    $('#chave-bitacora').addEventListener('click', function () {
-      estado.lembrar = !estado.lembrar;
-      this.setAttribute('aria-checked', estado.lembrar ? 'true' : 'false');
-      desenharLembrancas();
-      saudar();
-    });
 
     // A borboleta responde ao toque com um bater de asas curto.
     bf.addEventListener('click', function () {
@@ -2924,11 +2849,9 @@ function diaDaSemanaCurto(mes, dia) {
   raiz.setAttribute('data-demo', 'fechada');
   raiz.setAttribute('data-quieta', 'nao');
   $('#chave-movimento').setAttribute('aria-checked', estado.movimento ? 'true' : 'false');
-  $('#chave-bitacora').setAttribute('aria-checked', 'true');
   montarDemo();
   ligar();
   desenharBitacora();
-  desenharLembrancas();
   desenharRelatorio();
   reiniciar();
   vida();
