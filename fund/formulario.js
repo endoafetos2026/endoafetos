@@ -49,7 +49,7 @@
   }
 
   function montarMensagem() {
-    var partes = ['Hello, EndoAfetos. I am interested in funding a year of care.', ''];
+    var partes = ['Hello, EndoAfetos. I am interested in funding a program of care in Brazil.', ''];
     var linhas = linhasDoFormulario();
     for (var i = 0; i < linhas.length; i++) { partes.push(linhas[i][0] + ': ' + linhas[i][1]); }
     var mensagem = texto(campo('message'));
@@ -86,7 +86,7 @@
     if (!texto(pais)) { return { campo: pais, frase: 'Please write your country.' }; }
     if (!texto(email)) { return { campo: email, frase: 'Please write your email address.' }; }
     if (!EMAIL_VALIDO.test(texto(email))) { return { campo: email, frase: 'Please check your email address.' }; }
-    if (!texto(plano)) { return { campo: plano, frase: 'Please choose a plan, or "Not sure yet".' }; }
+    if (!texto(plano)) { return { campo: plano, frase: 'Please choose a program or plan, or "Not sure yet".' }; }
     return null;
   }
 
@@ -105,7 +105,7 @@
 
   function enviarPorEmail(mensagem) {
     var quem = texto(campo('organization')) || texto(campo('name'));
-    var assunto = 'Fund a year of care: interest' + (quem ? ' from ' + quem : '');
+    var assunto = 'Fund care in Brazil: interest' + (quem ? ' from ' + quem : '');
     var inicio = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(assunto) + '&body=';
     var endereco = inicio + encodeURIComponent(mensagem.replace(/\n/g, '\r\n'));
     if (endereco.length <= LIMITE_DO_MAILTO) {
@@ -155,7 +155,7 @@
     }
   });
 
-  // Plan buttons ("Express interest in Circle", etc.) choose the plan in the form.
+  // Plan buttons ("Express interest in Circle", "Express interest in Mothers", etc.) choose the option in the form.
   var atalhos = document.querySelectorAll('a[data-plano]');
   for (var a = 0; a < atalhos.length; a++) {
     atalhos[a].addEventListener('click', function () {
