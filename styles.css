@@ -3,6 +3,35 @@
    Paleta da marca: azul-lavanda · magenta · roxo · lilás · rosé-bege
    ============================================================= */
 
+/* Fontes servidas pelo próprio site (10/12/2026, laudo técnico, risco R3): nenhuma visita pede nada ao Google.
+   São os mesmos arquivos que o Google Fonts entregava para o alfabeto latino (Fraunces e Nunito, fontes variáveis,
+   licença SIL Open Font License 1.1; detalhes em assets/fontes/LEIA-ME.txt), com os mesmos pesos declarados antes:
+   Fraunces de 400 a 600 e itálico 400, Nunito de 300 a 700. Assim a letra da página não muda. */
+@font-face {
+  font-family: 'Fraunces EndoAfetos';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('assets/fontes/fraunces-variavel-latim.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Fraunces EndoAfetos';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('assets/fontes/fraunces-variavel-italico-latim.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Nunito EndoAfetos';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('assets/fontes/nunito-400-800.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   /* Cores — paleta oficial EndoAfetos */
   --cream:        #f8f4f2;   /* off-white morno (rosé-bege claro) */
@@ -24,8 +53,8 @@
   --accent-light: #b9a6e8;   /* lilás claro — acentos sobre fundo escuro */
 
   /* Tipografia */
-  --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
-  --sans:  'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --serif: 'Fraunces EndoAfetos', Georgia, 'Times New Roman', serif;
+  --sans:  'Nunito EndoAfetos', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
   /* Layout */
   --maxw: 1140px;
@@ -34,6 +63,8 @@
   --shadow: 0 18px 45px -22px rgba(73, 79, 131, 0.40);
   --shadow-sm: 0 8px 22px -14px rgba(73, 79, 131, 0.38);
   --header-h: 72px;
+  /* Espaço no fim da página enquanto o aviso de cookies está aberto: o cookies.js põe a altura dele no <html>. */
+  --altura-aviso-cookies: 0px;
 }
 
 /* ---------- Reset ---------- */
@@ -327,16 +358,26 @@ p { margin: 0 0 1em; }
   overflow: hidden; background: var(--ink); box-shadow: var(--shadow-sm);
 }
 .video__frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 1; }
-.video__placeholder {
-  position: absolute; inset: 0; z-index: 0;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem;
+/* O vídeo só carrega no clique (10/12/2026, laudo técnico, risco R3): até lá, o quadro é um link com o fundo da marca.
+   Antes do clique o quadro não corta nada e o link fica no fluxo: com letra grande ou tela estreita, o quadro passa
+   do 16:9 e cresce até caber o texto, em vez de esconder o começo e o fim dele. */
+.video__frame:not(.has-video) { display: grid; overflow: visible; }
+.video__abrir {
+  position: relative; z-index: 0; border-radius: inherit;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .45rem;
   background: linear-gradient(135deg, var(--rose) 0%, var(--lavender) 100%);
-  color: #fff; text-align: center; padding: 1rem;
+  color: #fff; text-align: center; padding: 1rem; text-decoration: none;
 }
-.video__placeholder span { font-size: 2rem; opacity: .9; }
-.video__placeholder p { margin: 0; font-weight: 700; font-size: 1.1rem; }
-.video__placeholder small { opacity: .85; font-size: .78rem; }
-.video__placeholder code { background: rgba(255,255,255,.22); padding: .05rem .3rem; border-radius: 5px; }
+.video__abrir:hover, .video__abrir:focus-visible { color: #fff; }
+.video__abrir:focus-visible { outline: 3px solid #fff; outline-offset: -6px; }
+.video__icone {
+  display: grid; place-items: center; width: 3.6rem; height: 3.6rem; border-radius: 50%;
+  background: rgba(255, 255, 255, .18); border: 2px solid #fff; font-size: 1.4rem; padding-left: .2rem;
+  transition: background .2s ease, transform .2s ease;
+}
+.video__abrir:hover .video__icone, .video__abrir:focus-visible .video__icone { background: rgba(255, 255, 255, .32); transform: scale(1.06); }
+.video__rotulo { font-weight: 700; font-size: 1.1rem; }
+.video__aviso { font-size: .82rem; max-width: 22rem; }
 .video figcaption { text-align: center; margin-top: .9rem; font-weight: 600; color: var(--ink); }
 
 .pillars {
@@ -797,12 +838,16 @@ fieldset.campo { border: 0; padding: 0; }
 }
 
 /* Aviso de cookies da página inicial (10/12/2026): faixa fixa no pé da tela, acima do botão de voltar ao topo e abaixo
-   das janelas de currículo. Sem animação: aparece e some de uma vez. Os dois botões têm o mesmo desenho, para nenhum
-   puxar a escolha. */
-.cookies { position: fixed; z-index: 70; left: 0; right: 0; bottom: 0; padding: 0 1rem 1rem; pointer-events: none; }
+   do cabeçalho, do menu aberto e das janelas de currículo. Sem animação: aparece e some de uma vez. Os dois botões têm o
+   mesmo desenho, para nenhum puxar a escolha. Enquanto ele está aberto, o cookies.js põe no fim da página um espaço da
+   altura dele (--altura-aviso-cookies): rolando até o fim, o rodapé com os canais de emergência fica todo à vista.
+   Com letra grande ou tela baixa, a caixa rola por dentro em vez de sair da tela. */
+.cookies { position: fixed; z-index: 55; left: 0; right: 0; bottom: 0; padding: 0 1rem 1rem; pointer-events: none; }
 .cookies[hidden] { display: none; }
+html.com-aviso-cookies body { padding-bottom: var(--altura-aviso-cookies, 0px); }
 .cookies__caixa {
   pointer-events: auto; max-width: 46rem; margin: 0 auto; padding: 1.1rem 1.25rem;
+  max-height: calc(100vh - var(--header-h) - 1.5rem); max-height: calc(100dvh - var(--header-h) - 1.5rem); overflow-y: auto;
   background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-sm);
   box-shadow: var(--shadow);
 }
@@ -824,4 +869,6 @@ fieldset.campo { border: 0; padding: 0; }
   * { animation: none !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1; transform: none; transition: none; }
   .hero__logo { animation: none; }
+  .video__icone { transition: none; }
+  .video__abrir:hover .video__icone, .video__abrir:focus-visible .video__icone { transform: none; }
 }
