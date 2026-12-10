@@ -35,3 +35,7 @@ assistente-virtual/
 # Dependências e saídas de build
 node_modules/
 dist/
+
+# Material privado da frente Fund (propostas, contabilidade, implementação).
+# Fica só neste computador.
+_fund-privado/
