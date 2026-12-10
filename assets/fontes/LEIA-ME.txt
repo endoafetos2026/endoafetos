@@ -12,3 +12,16 @@ Total: 60.708 bytes (59,3 KiB).
 
 As duas famílias são da SIL Open Font License 1.1 (OFL-Fraunces.txt e OFL-Nunito.txt). Nas páginas elas têm os
 nomes "Fraunces EndoAfetos" e "Nunito EndoAfetos", como pede a licença para versões modificadas (recortes).
+
+Site institucional (página inicial e /parcerias/), desde 10/12/2026 (laudo técnico, risco R3)
+
+Antes, essas duas páginas pediam as fontes ao Google Fonts a cada visita. Agora usam arquivos daqui, declarados no
+styles.css da raiz com os nomes "Fraunces EndoAfetos" e "Nunito EndoAfetos":
+
+- fraunces-variavel-latim.woff2: Fraunces, fonte variável (peso e tamanho óptico), subconjunto latino, exatamente
+  o arquivo que o Google Fonts entregava para a família pedida pelo site. 67.288 bytes.
+- fraunces-variavel-italico-latim.woff2: Fraunces itálico, fonte variável, subconjunto latino, idem. 42.184 bytes.
+- nunito-400-800.woff2: o mesmo arquivo de cima; é idêntico ao que o Google Fonts entrega para a Nunito latina.
+
+O styles.css declara os mesmos pesos que o pedido ao Google declarava (Fraunces de 400 a 600 e itálico 400, Nunito
+de 300 a 700), para a letra da página não mudar. Baixados em 10/12/2026 de fonts.gstatic.com.

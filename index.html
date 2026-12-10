@@ -50,16 +50,16 @@
 <link rel="icon" type="image/png" href="assets/logo.png" />
 <link rel="apple-touch-icon" href="assets/logo.png" />
 
-<!-- Fontes -->
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<!-- Fontes: servidas pelo próprio site, declaradas no styles.css (nada é pedido ao Google) -->
+<link rel="preload" href="assets/fontes/fraunces-variavel-latim.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="assets/fontes/fraunces-variavel-italico-latim.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="assets/fontes/nunito-400-800.woff2" as="font" type="font/woff2" crossorigin />
 
 <!-- Estilos -->
-<link rel="stylesheet" href="styles.css?v=20261210" />
+<link rel="stylesheet" href="styles.css?v=20261211" />
 <!-- ==== ANALISE:INICIO ==== -->
 <!-- O Google Analytics só carrega depois do "Aceitar" no aviso de cookies: quem o insere é o cookies.js. -->
-<script src="cookies.js?v=20261210" defer></script>
+<script src="cookies.js?v=20261211" defer></script>
 <!-- ==== ANALISE:FIM ==== -->
 
 <!-- ============================================================= -->
@@ -544,17 +544,17 @@
       </div>
 
       <div class="video-grid">
-        <!-- Para publicar um vídeo: preencha data-embed com o link do YouTube no formato
-             https://www.youtube.com/embed/ID_DO_VIDEO  (veja o README) -->
+        <!-- O vídeo só carrega no clique (10/12/2026, laudo técnico, risco R3): antes disso nada é pedido ao YouTube.
+             Para trocar o vídeo: o link leva à página dele no YouTube (vale sem script e para abrir em outra aba), e
+             data-embed tem o endereço https://www.youtube-nocookie.com/embed/ID_DO_VIDEO que o app.js põe no
+             player, dentro da página, depois do clique. data-titulo é o nome do vídeo para o leitor de tela. -->
         <figure class="video reveal">
-          <div class="video__frame" data-embed="https://www.youtube.com/embed/Co_HKr2B40M">
-            <iframe title="Live CRP-03 — Cuidado psicossocial na endometriose" src="" loading="lazy"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowfullscreen></iframe>
-            <div class="video__placeholder">
-              <span aria-hidden="true">▶</span>
-              <p>Carregando vídeo…</p>
-            </div>
+          <div class="video__frame" data-embed="https://www.youtube-nocookie.com/embed/Co_HKr2B40M" data-titulo="Live CRP-03: Cuidado psicossocial na endometriose">
+            <a class="video__abrir" href="https://www.youtube.com/watch?v=Co_HKr2B40M" target="_blank" rel="noopener noreferrer">
+              <span class="video__icone" aria-hidden="true">▶</span>
+              <span class="video__rotulo">Assistir ao vídeo</span>
+              <small class="video__aviso">O vídeo é do YouTube e só carrega depois do clique.</small>
+            </a>
           </div>
           <figcaption>Live CRP-03 · Mês Psi 2025 — Cuidado psicossocial na endometriose</figcaption>
         </figure>
@@ -804,7 +804,7 @@
   </div>
 </div>
 
-<script src="app.js" defer></script>
+<script src="app.js?v=20261211" defer></script>
 
 </body>
 </html>

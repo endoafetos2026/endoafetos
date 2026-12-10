@@ -7,6 +7,10 @@
    abaixo e o valor "aceito" ou "recusado", e mais nada. O botão
    "Preferências de cookies" do rodapé abre o aviso de novo.
    Sem script, o aviso e o botão ficam escondidos e nada é carregado.
+   Sem aceite, os cookies _ga de visitas antigas são apagados ao abrir a
+   página. Enquanto o aviso está aberto, o fim da página ganha um espaço
+   da altura dele, para o rodapé com os canais de emergência ficar à
+   vista. A escolha feita em outra aba vale também nesta.
    ============================================================= */
 (function () {
   'use strict';
@@ -22,6 +26,9 @@
   var abridores = document.querySelectorAll('[data-cookies-abrir]');
   var carregado = false;
   var abridor = null;
+  // A escolha feita nesta visita, para quando o navegador não guarda nada (navegação privada, bloqueio).
+  var escolhaNestaVisita = null;
+  var raiz = document.documentElement;
 
   function lerEscolha() {
     try {
@@ -33,12 +40,17 @@
   }
 
   function gravarEscolha(valor) {
+    escolhaNestaVisita = valor;
     try { window.localStorage.setItem(CHAVE, valor); } catch (e) { /* vale só nesta visita */ }
   }
 
   function carregarAnalise() {
     window['ga-disable-' + ID] = false;
-    if (carregado) { return; }
+    if (carregado) {
+      // Recusou e aceitou de novo sem recarregar: o gtag já está na página e volta a poder contar.
+      window.gtag('consent', 'update', { analytics_storage: 'granted' });
+      return;
+    }
     carregado = true;
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { window.dataLayer.push(arguments); };
@@ -56,6 +68,12 @@
   function desligarAnalise() {
     window['ga-disable-' + ID] = true;
     if (window.gtag) { window.gtag('consent', 'update', { analytics_storage: 'denied' }); }
+    apagarCookiesDoAnalytics();
+  }
+
+  // Apaga os cookies do Google Analytics (_ga e _ga_*), e só eles, neste domínio e nos de cima. Também roda ao abrir a
+  // página sem aceite: quem visitou antes do aviso, quando o Analytics carregava sem pedir, não fica com eles.
+  function apagarCookiesDoAnalytics() {
     var partes = window.location.hostname.split('.');
     var dominios = [''];
     for (var i = 0; i < partes.length - 1; i += 1) { dominios.push('.' + partes.slice(i).join('.')); }
@@ -69,9 +87,29 @@
     }
   }
 
+  // Enquanto o aviso está aberto, o fim da página ganha um espaço da altura dele: rolando até o fim, o rodapé (com os
+  // canais de emergência) fica todo à vista, e não escondido atrás do aviso.
+  function reservarEspaco() {
+    if (!raiz || !raiz.style || !raiz.classList) { return; }
+    var altura = aviso.hidden ? 0 : Math.ceil(aviso.offsetHeight || 0);
+    if (altura > 0) {
+      raiz.style.setProperty('--altura-aviso-cookies', altura + 'px');
+      raiz.classList.add('com-aviso-cookies');
+    } else {
+      raiz.style.removeProperty('--altura-aviso-cookies');
+      raiz.classList.remove('com-aviso-cookies');
+    }
+  }
+
+  function mostrar() {
+    aviso.hidden = false;
+    reservarEspaco();
+  }
+
   function esconder() {
     aviso.hidden = true;
     if (situacao) { situacao.hidden = true; situacao.textContent = ''; }
+    reservarEspaco();
   }
 
   function escolher(valor) {
@@ -91,12 +129,12 @@
 
   function abrir(origem) {
     abridor = origem;
-    var atual = lerEscolha() || (carregado ? 'aceito' : null);
+    var atual = lerEscolha() || escolhaNestaVisita;
     if (situacao && atual) {
       situacao.textContent = atual === 'aceito' ? 'Escolha atual: cookies de análise aceitos.' : 'Escolha atual: cookies de análise recusados.';
       situacao.hidden = false;
     }
-    aviso.hidden = false;
+    mostrar();
     if (botoes.length > 0) { botoes[0].focus(); }
   }
 
@@ -116,10 +154,28 @@
     volta.focus();
   });
 
+  // A escolha feita em outra aba vale também nesta, sem esperar recarregar.
+  if (window.addEventListener) {
+    window.addEventListener('storage', function (evento) {
+      if (evento.key !== CHAVE || (evento.newValue !== 'aceito' && evento.newValue !== 'recusado')) { return; }
+      escolhaNestaVisita = evento.newValue;
+      if (evento.newValue === 'aceito') { carregarAnalise(); } else { desligarAnalise(); }
+      abridor = null;
+      esconder();
+    });
+  }
+  // A altura do aviso muda com a largura da tela e com o tamanho da letra.
+  if (typeof window.ResizeObserver === 'function') {
+    new window.ResizeObserver(reservarEspaco).observe(aviso);
+  } else if (window.addEventListener) {
+    window.addEventListener('resize', reservarEspaco);
+  }
+
   var escolha = lerEscolha();
   if (escolha === 'aceito') {
     carregarAnalise();
-  } else if (escolha === null) {
-    aviso.hidden = false;
+  } else {
+    apagarCookiesDoAnalytics();
+    if (escolha === null) { mostrar(); }
   }
 }());

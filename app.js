@@ -59,14 +59,29 @@
     revealEls.forEach(function (el) { el.classList.add('is-visible'); });
   }
 
-  /* ---------- Vídeos: carrega o iframe se data-embed estiver preenchido ---------- */
+  /* ---------- Vídeos: o player do YouTube só carrega no clique ----------
+     (10/12/2026, laudo técnico, risco R3) Antes do clique a página não pede nada ao YouTube: o quadro mostra só um
+     link para a página do vídeo. No clique comum, o link vira o player, dentro da página, pelo endereço sem cookies
+     (youtube-nocookie.com) que está em data-embed. Clique com Ctrl, Shift, Cmd ou o botão do meio abre o YouTube em
+     outra aba, como qualquer link; sem script, o link também leva ao YouTube. */
+  var EMBED_SEM_COOKIES = /^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{6,20}$/;
   document.querySelectorAll('.video__frame').forEach(function (frame) {
     var url = (frame.getAttribute('data-embed') || '').trim();
-    var iframe = frame.querySelector('iframe');
-    if (url && iframe) {
-      iframe.setAttribute('src', url);
+    var link = frame.querySelector('.video__abrir');
+    if (!link || !EMBED_SEM_COOKIES.test(url)) { return; }
+    link.addEventListener('click', function (evento) {
+      if (evento.ctrlKey || evento.metaKey || evento.shiftKey || evento.altKey || evento.button > 0) { return; }
+      evento.preventDefault();
+      var iframe = document.createElement('iframe');
+      iframe.setAttribute('src', url + '?autoplay=1&rel=0');
+      iframe.setAttribute('title', frame.getAttribute('data-titulo') || 'Vídeo do YouTube');
+      iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+      iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      iframe.setAttribute('allowfullscreen', '');
+      frame.replaceChild(iframe, link);
       frame.classList.add('has-video');
-    }
+      iframe.focus();
+    });
   });
 
   /* ---------- Modais de currículo ---------- */
