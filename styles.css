@@ -395,6 +395,14 @@ p { margin: 0 0 1em; }
   border-top: 1px solid rgba(255,255,255,.12); padding: 1.3rem 0; text-align: center;
 }
 .footer__bottom p { margin: 0; font-size: .85rem; color: #d8cee2; }
+/* "Preferências de cookies" (10/12/2026): reabre o aviso de cookies. Sem script fica escondido, como o aviso. */
+.footer__cookies {
+  min-height: 44px; margin-top: .3rem; padding: .4rem .6rem; background: none; border: 0; cursor: pointer;
+  font: inherit; font-size: .85rem; font-weight: 600; color: #dcd7ee;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+}
+.footer__cookies:hover { color: var(--accent-light); }
+.footer__cookies[hidden] { display: none; }
 
 /* Rodapé institucional de emergência (26/11): o mesmo bloco das páginas da assistente, com o desenho e a legenda
    de cada canal. Gerado pelo gerador das páginas: não edite o que está entre os marcadores. No rodapé escuro desta
@@ -786,6 +794,29 @@ fieldset.campo { border: 0; padding: 0; }
 @media (max-width: 640px) {
   .interesse__grade, .opcoes { grid-template-columns: 1fr; }
   .interesse__acoes .btn { width: 100%; }
+}
+
+/* Aviso de cookies da página inicial (10/12/2026): faixa fixa no pé da tela, acima do botão de voltar ao topo e abaixo
+   das janelas de currículo. Sem animação: aparece e some de uma vez. Os dois botões têm o mesmo desenho, para nenhum
+   puxar a escolha. */
+.cookies { position: fixed; z-index: 70; left: 0; right: 0; bottom: 0; padding: 0 1rem 1rem; pointer-events: none; }
+.cookies[hidden] { display: none; }
+.cookies__caixa {
+  pointer-events: auto; max-width: 46rem; margin: 0 auto; padding: 1.1rem 1.25rem;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+}
+.cookies__titulo { margin: 0 0 .3rem; font-weight: 700; font-size: 1rem; }
+.cookies__texto { margin: 0 0 .8rem; font-size: .92rem; line-height: 1.55; }
+.cookies__texto a { text-decoration: underline; text-underline-offset: 2px; }
+.cookies__situacao { margin: 0 0 .8rem; font-size: .9rem; font-weight: 700; }
+.cookies__situacao[hidden] { display: none; }
+.cookies__acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .6rem; }
+.cookies__botao { min-height: 44px; min-width: 8rem; background: var(--surface); border-color: var(--rose-dark); color: var(--rose-dark); }
+.cookies__botao:hover { background: var(--cream); color: var(--rose-dark); }
+@media (max-width: 30em) {
+  .cookies { padding: 0 .5rem .5rem; }
+  .cookies__acoes .cookies__botao { flex: 1 1 0; min-width: 0; }
 }
 
 /* Acessibilidade: respeitar preferências de movimento */

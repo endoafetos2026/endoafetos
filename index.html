@@ -1,16 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-DM0P31BK5B">
-</script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-DM0P31BK5B');
-</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
@@ -66,7 +56,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
 <!-- Estilos -->
-<link rel="stylesheet" href="styles.css?v=20261128" />
+<link rel="stylesheet" href="styles.css?v=20261210" />
+<!-- ==== ANALISE:INICIO ==== -->
+<!-- O Google Analytics só carrega depois do "Aceitar" no aviso de cookies: quem o insere é o cookies.js. -->
+<script src="cookies.js?v=20261210" defer></script>
+<!-- ==== ANALISE:FIM ==== -->
 
 <!-- ============================================================= -->
 <!--  DADOS ESTRUTURADOS (JSON-LD)                                 -->
@@ -154,6 +148,20 @@
 </head>
 
 <body>
+
+<!-- ==== COOKIES:INICIO ==== -->
+<section class="cookies" id="aviso-cookies" aria-label="Aviso de cookies" data-ga="G-DM0P31BK5B" hidden>
+  <div class="cookies__caixa">
+    <p class="cookies__titulo">Cookies de análise</p>
+    <p class="cookies__texto">Com a sua permissão, esta página usa o Google Analytics para contar as visitas e entender como o site é usado. Sem o seu aceite, ele não é carregado. Você pode mudar a escolha quando quiser em Preferências de cookies, no rodapé. Saiba mais na <a href="assets/documentos/politica-de-privacidade.pdf" target="_blank" rel="noopener noreferrer">Política de Privacidade<span class="visually-hidden"> (PDF, abre em outra aba)</span></a>.</p>
+    <p class="cookies__situacao" id="cookies-situacao" hidden></p>
+    <div class="cookies__acoes">
+      <button type="button" class="btn btn--sm cookies__botao" data-cookies="recusado">Recusar</button>
+      <button type="button" class="btn btn--sm cookies__botao" data-cookies="aceito">Aceitar</button>
+    </div>
+  </div>
+</section>
+<!-- ==== COOKIES:FIM ==== -->
 
 <!-- ============================================================= -->
 <!--  CABEÇALHO / NAVEGAÇÃO                                        -->
@@ -729,6 +737,7 @@
   </div>
   <div class="footer__bottom">
     <p>© <span id="year">2026</span> EndoAfetos · Todos os direitos reservados · Uso privado.</p>
+    <button type="button" class="footer__cookies" data-cookies-abrir hidden>Preferências de cookies</button>
   </div>
 </footer>
 
