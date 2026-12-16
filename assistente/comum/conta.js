@@ -748,8 +748,29 @@ var EndoAfetosV1 = (function () {
 
   // Token da assinante: só nesta aba (sessionStorage), nunca no armazenamento que fica depois de fechar.
   var CHAVE_DO_TOKEN = "endoafetos.assinante";
+  // O selo das conversas guardadas (memória da conversa, Etapa 3, 16/12/2026), quando a entrada o traz: fica junto do
+  // token, na mesma chave, e sai com ele (esquecerToken). É opaco: a página só o devolve ao servidor.
   function guardarToken(dados) {
-    try { raiz.sessionStorage.setItem(CHAVE_DO_TOKEN, JSON.stringify({ token: dados.token, expira_em: dados.expira_em, plano: dados.plano })); } catch (e) { /* sem armazenamento */ }
+    var entrada = { token: dados.token, expira_em: dados.expira_em, plano: dados.plano };
+    if (typeof dados.selo === "string" && dados.selo !== "") entrada.selo = dados.selo;
+    try { raiz.sessionStorage.setItem(CHAVE_DO_TOKEN, JSON.stringify(entrada)); } catch (e) { /* sem armazenamento */ }
+  }
+  function seloGuardado() {
+    try {
+      var lido = JSON.parse(raiz.sessionStorage.getItem(CHAVE_DO_TOKEN) || "null");
+      return lido && typeof lido.selo === "string" && lido.selo !== "" ? lido.selo : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  // O selo novo (a senha confirmada de novo em "Conversas guardadas"), só com a entrada ainda nesta aba.
+  function guardarSelo(selo) {
+    try {
+      var lido = JSON.parse(raiz.sessionStorage.getItem(CHAVE_DO_TOKEN) || "null");
+      if (!lido || typeof lido.token !== "string" || typeof selo !== "string" || selo === "") return;
+      lido.selo = selo;
+      raiz.sessionStorage.setItem(CHAVE_DO_TOKEN, JSON.stringify(lido));
+    } catch (e) { /* sem armazenamento */ }
   }
   // Plano da última entrada ("gratuito", "admin", "essencial" ou "completo"), só para o texto do contador da conversa.
   function planoGuardado() {
@@ -811,6 +832,6 @@ var EndoAfetosV1 = (function () {
     CONFIG: CONFIG, ERROS: ERROS, frase: frase, apiLigada: apiLigada, pedir: pedir, saude: saude, consultarSaude: consultarSaude,
     dinheiro: dinheiro, data: data, textoDoUso: textoDoUso,
     no: no, anunciar: anunciar, fichaDoTurnstile: fichaDoTurnstile, guardarToken: guardarToken, tokenGuardado: tokenGuardado,
-    planoGuardado: planoGuardado, esquecerToken: esquecerToken, parametro: parametro, voltarAoPainel: voltarAoPainel
+    planoGuardado: planoGuardado, esquecerToken: esquecerToken, seloGuardado: seloGuardado, guardarSelo: guardarSelo, parametro: parametro, voltarAoPainel: voltarAoPainel
   };
 })(typeof window !== "undefined" ? window : globalThis);
