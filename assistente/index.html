@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-1+u4VU5dCjenDf9Pj8WtQpphGZEITE40MvHyLalokBk=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-ygyHQ5NimXj9oETY4caTuAF0nTpkx/mZyPO6lTP9ImU='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-ukHdJwSE6HqCqjr/jc1x4O/nFo9rpcXwdntdikFA9Xo=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-ygyHQ5NimXj9oETY4caTuAF0nTpkx/mZyPO6lTP9ImU='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- remover quando o conteúdo for assinado -->
@@ -943,8 +943,10 @@ const CONFIG = {
   // depois do BTX" (o evento acabou em 07/12/2026): religar so com o Carlos. Quem fecha a porta de verdade e o
   // servidor (TEXTO_LIVRE desligado na producao).
   conversa_sem_conta: false,
-  // Termo de Uso e Politica de Privacidade em versao 1.0 (termo-1.0 e politica-1.0), de 03/12/2026: o PDF de cada um
-  // fica neste caminho. Versao nova troca o arquivo aqui, a versao no servidor e o resumo em TEXTOS.novo_aceite.mudancas.
+  // Termo de Uso e Politica de Privacidade: o PDF da versao em vigor de cada um fica neste caminho. A 1.0 (termo-1.0 e
+  // politica-1.0) e de 03/12/2026; a 1.1 (termo-1.1 e politica-1.1, as conversas guardadas) foi preparada em 16/12/2026
+  // e entra junto com a troca da versao no servidor. Versao nova troca o arquivo aqui, a versao no servidor e o resumo
+  // em TEXTOS.novo_aceite.mudancas.
   documentos: {
     termo: "../assets/documentos/termo-de-uso.pdf",
     privacidade: "../assets/documentos/politica-de-privacidade.pdf"
@@ -1098,6 +1100,18 @@ const TEXTOS = {
         "Registramos, de forma anônima, os temas consultados, para estatísticas de uso e estudo de interesse. Esses registros não dizem quem perguntou.",
         "As respostas do teste rápido de sintomas ficam só no seu aparelho.",
         "Os dados da compra e da nota fiscal ficam guardados por 5 anos, por exigência da lei."
+      ],
+      // 16/12/2026 (Etapa 4 da memoria da conversa): a versao 1.1 do Termo e da Politica descreve as conversas
+      // guardadas. O texto e o dos textos fixos do desenho da Etapa 4, igual ao resumo dos documentos 1.1.
+      "termo-1.1": [
+        "Conversas guardadas, nos planos Essencial e Completo: com a sua autorização, no fim de uma conversa você pode guardar um resumo curto, que confere antes, para retomar depois. O texto da conversa não fica guardado, e alguns assuntos não entram, por cuidado.",
+        "São até 3 conversas. Cada uma sai 60 dias depois da última vez que você a retomou ou guardou, e no máximo 90 dias depois de guardada. Você apaga uma ou todas quando quiser, na sua conta; apagar todas também retira a autorização.",
+        "Quando o plano pago termina, você pode ver e apagar o que guardou por até 30 dias, sem retomar; se voltar a um plano pago nesse prazo, pode retomar de novo. Depois, tudo é apagado. Se um reembolso, estorno ou contestação encerrar o plano pago, tudo é apagado na hora."
+      ],
+      "politica-1.1": [
+        "Novo dado: o resumo das conversas que você guardar (o tema, até 3 coisas que você contou, até 2 dúvidas em aberto e a data). Pode incluir informação de saúde. Fica cifrado, ligado à sua conta, e não aparece no painel da equipe.",
+        "Quando você retoma uma conversa, o resumo vai junto com as suas perguntas para a Maritaca AI, o serviço que gera as respostas, que não usa o conteúdo para treinar modelos.",
+        "Guardar pede uma autorização própria, separada deste aceite. Retirar a autorização apaga tudo, e a assistente continua funcionando; apagar todas também retira a autorização. A seção 7 agora mostra os prazos das conversas guardadas e em quanto tempo o que você apaga some das cópias de segurança."
       ],
       // 09/12/2026: texto novo do consentimento de saude (o nome da Maritaca AI e o que e cifrado de verdade).
       "consentimento-saude-1.0": [
