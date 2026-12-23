@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-Dyv4jAKHKe8s/yNv52x9cYcaXqcrfsUdBLrJW9XINt0=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-9SsLKP8lS08D2sNphMIeis7GnJ0LyzczWTtH+BAz1so='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-3gDQ41DBBfUjNih+edDwiXe43mFK9dfFKthcdvtt2dY=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-9SsLKP8lS08D2sNphMIeis7GnJ0LyzczWTtH+BAz1so='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -101,6 +101,20 @@
       <h2 id="titulo-relatorio">Relatório para a consulta <span id="selo-relatorio" class="em-breve" hidden>em breve</span></h2>
       <p id="texto-relatorio">Relatórios montados com o que você registrar no diário, para levar à consulta.</p>
       <a id="ir-relatorio" class="btn btn--contorno" href="./conversa/#relatorio" hidden>Abrir os relatórios</a>
+    </div>
+    <!-- Conversas guardadas (memória da conversa, Etapa 4, D9): apagar todas de uma vez, num bloco próprio, fora de Meus
+         pagamentos. Só para a conta que a memória cobre, guardada ou não; os textos são os de
+         worker/dados/memoria-textos.provisorio.json. -->
+    <div class="cartao" id="bloco-guardadas" hidden>
+      <h2 id="titulo-guardadas" tabindex="-1">Conversas guardadas</h2>
+      <p id="guardadas-texto">Se você guardou conversas para retomar depois, pode apagar todas aqui, de uma vez. A autorização para guardar também sai.</p>
+      <button id="guardadas-apagar" class="btn btn--contorno" type="button" aria-controls="guardadas-confirma">Apagar minhas conversas guardadas agora</button>
+      <div id="guardadas-confirma" hidden>
+        <p id="guardadas-pergunta" class="aviso" tabindex="-1">Apagar todas as conversas guardadas? A autorização para guardar também sai. Não dá para desfazer.</p>
+        <button id="guardadas-sim" class="btn" type="button">Apagar</button>
+        <button id="guardadas-nao" class="btn btn--contorno" type="button">Cancelar</button>
+      </div>
+      <p id="guardadas-status" class="status" role="status" aria-live="polite"></p>
     </div>
     <!-- A assinatura mensal que renova sozinha (02/12/2026, DESENHO-PAGAMENTO-NO-SITE.md, seção 11): a situação, a próxima cobrança,
          trocar o cartão, resolver um pagamento e suspender, em dois toques. -->
@@ -611,10 +625,85 @@
   function acessoTerminou() {
     limparAssinatura();
     limparPagamentos();
+    esconderGuardadas();
     C.esquecerToken();
     mostrar(formEntrar);
     C.anunciar(document.getElementById("en-status"), C.frase("token_invalido"), "");
   }
+
+  // ----- Conversas guardadas (memória da conversa, Etapa 4, D9; decisão 38): "Apagar minhas conversas guardadas agora",
+  // num bloco próprio, fora de Meus pagamentos. Aparece para toda conta que a memória cobre (/api/conta traz "memoria":
+  // "disponivel" ou "guardada_sem_uso"), tenha ela guardado algo ou não: o bloco não diz se havia conversas, nem quantas,
+  // nem o tema. Sem o campo (a memória desligada, ou a leitura falhou), o bloco some. Vale também com o aceite dos
+  // documentos pendente: o servidor aceita o apagar só com a entrada da conta. A confirmação é na própria linha; o selo
+  // vai junto quando houver. Em erro, a frase nunca diz que apagou. Os textos são os de worker/dados/memoria-textos.
+  var TEXTOS_DAS_GUARDADAS = {
+    apagando: "Apagando as conversas guardadas.",
+    feito: "Pronto. Nenhuma conversa fica guardada na sua conta, e a autorização para guardar saiu.",
+    naoDeu: "Não deu para concluir agora. Você pode tentar de novo daqui a pouco."
+  };
+  var blocoDasGuardadas = document.getElementById("bloco-guardadas");
+  var guardadasApagar = document.getElementById("guardadas-apagar");
+  var guardadasConfirma = document.getElementById("guardadas-confirma");
+  var guardadasSim = document.getElementById("guardadas-sim");
+  var guardadasNao = document.getElementById("guardadas-nao");
+  var guardadasStatus = document.getElementById("guardadas-status");
+  // Muda a cada saída e a cada vez que o bloco some: a resposta de um apagar de antes não entra.
+  var aberturaDasGuardadas = 0;
+
+  function esconderGuardadas() {
+    aberturaDasGuardadas += 1;
+    blocoDasGuardadas.hidden = true;
+    guardadasConfirma.hidden = true;
+    guardadasApagar.hidden = false;
+    guardadasSim.disabled = false;
+    guardadasNao.disabled = false;
+    guardadasStatus.textContent = "";
+  }
+  // A conta relida (depois do reembolso ou da suspensão) não mexe num apagar em andamento.
+  function mostrarGuardadas(conta) {
+    var coberta = conta.memoria === "disponivel" || conta.memoria === "guardada_sem_uso";
+    if (!coberta) return esconderGuardadas();
+    blocoDasGuardadas.hidden = false;
+  }
+  guardadasApagar.addEventListener("click", function () {
+    guardadasApagar.hidden = true;
+    guardadasConfirma.hidden = false;
+    C.anunciar(guardadasStatus, "", "");
+    document.getElementById("guardadas-pergunta").focus();
+  });
+  guardadasNao.addEventListener("click", function () {
+    if (guardadasSim.disabled) return;
+    guardadasConfirma.hidden = true;
+    guardadasApagar.hidden = false;
+    guardadasApagar.focus();
+  });
+  guardadasSim.addEventListener("click", function () {
+    if (guardadasSim.disabled) return;
+    var token = C.tokenGuardado();
+    if (!token) return acessoTerminou();
+    var abertura = aberturaDasGuardadas;
+    var corpo = { tudo: true };
+    var selo = C.seloGuardado();
+    if (selo) corpo.selo = selo;
+    guardadasSim.disabled = true;
+    guardadasNao.disabled = true;
+    C.anunciar(guardadasStatus, TEXTOS_DAS_GUARDADAS.apagando, "");
+    C.pedir("POST", "/api/fios/apagar", corpo, token).then(function (resposta) {
+      if (abertura !== aberturaDasGuardadas) return;
+      guardadasSim.disabled = false;
+      guardadasNao.disabled = false;
+      guardadasConfirma.hidden = true;
+      guardadasApagar.hidden = false;
+      if (!resposta.ok) {
+        var erro = resposta.json.erro;
+        if (erro === "token_invalido" && !contasFechadas) return acessoTerminou();
+        return C.anunciar(guardadasStatus, erro === "rede" || erro === "muitas_requisicoes" ? C.frase(erro) : TEXTOS_DAS_GUARDADAS.naoDeu, "");
+      }
+      C.anunciar(guardadasStatus, TEXTOS_DAS_GUARDADAS.feito, "ok");
+      document.getElementById("titulo-guardadas").focus();
+    });
+  });
 
   function preencherPainel(conta, token) {
     escreverConta(conta);
@@ -684,6 +773,7 @@
     document.getElementById("selo-relatorio").hidden = relatorio !== "em_breve";
     document.getElementById("texto-relatorio").textContent = textoDoRelatorio(relatorio, conta);
     document.getElementById("ir-relatorio").hidden = relatorio !== "disponivel" && relatorio !== "leitura";
+    mostrarGuardadas(conta);
   }
 
   var carregando = document.getElementById("carregando");
@@ -833,6 +923,7 @@
   document.getElementById("sair").addEventListener("click", function () {
     limparAssinatura();
     limparPagamentos();
+    esconderGuardadas();
     C.esquecerToken();
     // Com as contas fechadas, não há Entrar: fica o "em breve".
     mostrar(contasFechadas ? null : formEntrar);
