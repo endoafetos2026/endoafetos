@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-S/edu6z02nubIWicr9JraNZHhVO6y5WPlCadbStKkcM=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-9SsLKP8lS08D2sNphMIeis7GnJ0LyzczWTtH+BAz1so='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-3gDQ41DBBfUjNih+edDwiXe43mFK9dfFKthcdvtt2dY=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-9SsLKP8lS08D2sNphMIeis7GnJ0LyzczWTtH+BAz1so='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -90,7 +90,7 @@
     </div>
     <div class="cartao" id="bloco-planos" hidden>
       <h2>Quer conversar mais?</h2>
-      <p>No plano gratuito são 3 perguntas escritas por semana. No Essencial são 70 por semana e no Completo, 105, todas liberadas desde o começo da semana; o Completo tem também o diário e até 4 relatórios por mês para a consulta, um por semana.</p>
+      <p>No plano gratuito são 3 perguntas escritas por semana. No Essencial são 70 por semana e no Completo, 105, todas liberadas desde o começo da semana. O diário está nos três planos. Os relatórios para a consulta são 1 por mês no gratuito, até 3 no Essencial e até 6 no Completo.</p>
       <a class="btn btn--contorno" href="./conversa/#plano">Ver os planos</a>
       <p><a class="discreta" href="./conversa/#voucher">Tem um voucher? Ative em Meu painel</a></p>
     </div>
@@ -99,7 +99,7 @@
       <p id="texto-bitacora">Um registro guiado de como você está no dia a dia.</p>
       <a id="ir-bitacora" class="btn btn--contorno" href="./conversa/#diario" hidden>Abrir o diário</a>
       <h2 id="titulo-relatorio">Relatório para a consulta <span id="selo-relatorio" class="em-breve" hidden>em breve</span></h2>
-      <p id="texto-relatorio">Até 4 relatórios por mês, um por semana, montados com o que você registrar no diário.</p>
+      <p id="texto-relatorio">Relatórios montados com o que você registrar no diário, para levar à consulta.</p>
       <a id="ir-relatorio" class="btn btn--contorno" href="./conversa/#relatorio" hidden>Abrir os relatórios</a>
     </div>
     <!-- Conversas guardadas (memória da conversa, Etapa 4, D9): apagar todas de uma vez, num bloco próprio, fora de Meus
@@ -173,7 +173,7 @@
   <!-- ==== CANAIS:FIM ==== -->
 </main>
 <p class="rodape">EndoAfetos, Salvador, Bahia</p>
-<script src="../comum/conta.js?v=cef7bc88ac"></script>
+<script src="../comum/conta.js?v=e25f092ca5"></script>
 <script>
 (function () {
   "use strict";
@@ -189,17 +189,28 @@
   }
 
   var TEXTOS_DA_BITACORA = {
-    leitura: "O plano Completo terminou. O que você registrou continua aqui, para ler e, se quiser, apagar. Para registrar de novo, assine o Completo.",
+    leitura: "O que você registrou continua aqui, para ler e, se quiser, apagar. Nesta conta, agora não dá para registrar um dia novo.",
     disponivel: "Um registro guiado de como você está no dia a dia. Fica guardado cifrado, ligado à sua conta.",
-    em_breve: "Um registro guiado de como você está no dia a dia. Chega em breve no plano Completo.",
-    fora_do_plano: "Um registro guiado de como você está no dia a dia. Faz parte do plano Completo."
+    em_breve: "Um registro guiado de como você está no dia a dia. Chega em breve.",
+    fora_do_plano: "Um registro guiado de como você está no dia a dia. Não está aberto nesta conta agora."
   };
+  // 23/12: o "disponivel" ganha os números da conta (textoDoRelatorio); os outros servem nas duas regras.
   var TEXTOS_DO_RELATORIO = {
-    leitura: "Se você gerou relatórios, eles continuam aqui, para abrir e baixar. Relatório novo, só no plano Completo.",
-    disponivel: "Até 4 relatórios por mês, um por semana, montados com o que você registrar no diário, para levar à consulta.",
-    em_breve: "Até 4 relatórios por mês, um por semana, montados com o diário. Chegam em breve no plano Completo.",
-    fora_do_plano: "No plano Completo, até 4 relatórios por mês, um por semana, montados com o diário."
+    leitura: "Se você gerou relatórios, eles continuam aqui, para abrir e baixar. Nesta conta, agora não dá para gerar um novo.",
+    disponivel: "montados com o que você registrar no diário, para levar à consulta.",
+    em_breve: "Relatórios montados com o diário, para levar à consulta. Chegam em breve.",
+    fora_do_plano: "Relatórios montados com o diário, para levar à consulta. Não estão abertos nesta conta agora."
   };
+  // Quantos relatórios novos cabem nesta conta. Com "relatorios_por_semana" (a regra por plano, 23/12), os números vêm
+  // da API: 1, 3 ou 6 por mês. Sem o campo (Worker de antes ou chave desligada), 4 por mês, um por semana.
+  function textoDoRelatorio(estado, conta) {
+    if (estado !== "disponivel") return TEXTOS_DO_RELATORIO[estado];
+    var porMes = conta.relatorios_por_mes;
+    var porSemana = conta.relatorios_por_semana;
+    if (typeof porSemana !== "number" || typeof porMes !== "number" || !(porMes > 0)) return "Até 4 relatórios por mês, um por semana, " + TEXTOS_DO_RELATORIO.disponivel;
+    if (porMes === 1) return "1 relatório por mês, montado com o que você registrar no diário, para levar à consulta.";
+    return "Até " + porMes + " relatórios por mês, no máximo " + porSemana + " por semana, " + TEXTOS_DO_RELATORIO.disponivel;
+  }
 
   // ----- Meus pagamentos (02/12, pedido do Carlos depois do primeiro teste real; DESENHO-PAGAMENTO-NO-SITE.md, 10.7)
 
@@ -736,8 +747,6 @@
     document.getElementById("rotulo-uso").textContent = uso.janela === "dia" ? "Perguntas escritas hoje" : "Perguntas escritas nesta semana";
     document.getElementById("uso-hoje").textContent = C.textoDoUso(uso);
     document.getElementById("bloco-planos").hidden = !gratuito;
-    // Na leitura (o plano acabou, e a pessoa tem o que reler), o bloco fica também no gratuito.
-    document.getElementById("bloco-bitacora").hidden = gratuito && conta.bitacora !== "leitura";
     // Renovar: só com o plano próprio valendo, no pagamento de dentro da conta, com o plano de agora.
     var renovar = document.getElementById("renovar");
     var renovavel = planoProprio(conta) && (conta.plano === "essencial" || conta.plano === "completo");
@@ -749,18 +758,20 @@
     if (admin) document.getElementById("ir-painel").href = C.CONFIG.api + "/admin";
     // Diário e relatório (27/11; "bitácora" até 01/12): o servidor diz o que cada um é nesta conta ("disponivel",
     // "em_breve", "leitura" ou "fora_do_plano"). Disponível ou em leitura, o botão abre a aba no painel; fora do plano, o
-    // diário leva à aba Plano.
+    // diário leva à aba Plano. No gratuito, o bloco só some fora do plano: desde 23/12 o diário é dos três planos, e na
+    // leitura a pessoa tem o que reler.
     var bitacora = TEXTOS_DA_BITACORA.hasOwnProperty(conta.bitacora) ? conta.bitacora : conta.relatorios_por_mes > 0 ? "em_breve" : "fora_do_plano";
     var relatorio = TEXTOS_DO_RELATORIO.hasOwnProperty(conta.relatorio) ? conta.relatorio : conta.relatorios_por_mes > 0 ? "em_breve" : "fora_do_plano";
+    document.getElementById("bloco-bitacora").hidden = gratuito && bitacora === "fora_do_plano";
     document.getElementById("selo-bitacora").hidden = bitacora !== "em_breve";
     document.getElementById("texto-bitacora").textContent = TEXTOS_DA_BITACORA[bitacora];
     var irBitacora = document.getElementById("ir-bitacora");
     irBitacora.hidden = bitacora === "em_breve";
     var abreODiario = bitacora === "disponivel" || bitacora === "leitura";
-    irBitacora.textContent = bitacora === "leitura" ? "Ler o diário" : abreODiario ? "Abrir o diário" : "Ver o plano Completo";
+    irBitacora.textContent = bitacora === "leitura" ? "Ler o diário" : abreODiario ? "Abrir o diário" : "Ver os planos";
     irBitacora.href = abreODiario ? "./conversa/#diario" : "./conversa/#plano";
     document.getElementById("selo-relatorio").hidden = relatorio !== "em_breve";
-    document.getElementById("texto-relatorio").textContent = TEXTOS_DO_RELATORIO[relatorio];
+    document.getElementById("texto-relatorio").textContent = textoDoRelatorio(relatorio, conta);
     document.getElementById("ir-relatorio").hidden = relatorio !== "disponivel" && relatorio !== "leitura";
     mostrarGuardadas(conta);
   }

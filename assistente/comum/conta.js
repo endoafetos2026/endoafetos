@@ -519,13 +519,14 @@ var EndoAfetosV1 = (function () {
     aviso_turnstile_ms: 8000,
     // Planos e preços para mostrar (os que valem são os do servidor, src/planos.mjs). O anual vale 10 mensalidades.
     // 01/12 (Carlos): nos pagos, as perguntas da semana ficam todas liberadas desde a sexta às 00h01, quando renovam
-    // (70 no Essencial, 105 no Completo); o diário e os relatórios (4 por mês, um por semana) são só do Completo. O
-    // gratuito tem 3 perguntas por semana, na mesma renovação.
+    // (70 no Essencial, 105 no Completo). O gratuito tem 3 perguntas por semana, na mesma renovação.
+    // 23/12 (Carlos): o diário é dos três planos, e os relatórios novos por mês são 1 no gratuito, 3 no Essencial e 6 no
+    // Completo, no máximo 1, 1 e 2 por semana (segunda a domingo). O que vale em cada conta é o que a API diz.
     planos: {
-      essencial: { nome: "Essencial", mensal: 1490, anual: 14900, limite_semanal: 70, diario: false, relatorios: 0 },
-      completo: { nome: "Completo", mensal: 2490, anual: 24900, limite_semanal: 105, diario: true, relatorios: 4 }
+      essencial: { nome: "Essencial", mensal: 1490, anual: 14900, limite_semanal: 70, diario: true, relatorios: 3, relatorios_por_semana: 1 },
+      completo: { nome: "Completo", mensal: 2490, anual: 24900, limite_semanal: 105, diario: true, relatorios: 6, relatorios_por_semana: 2 }
     },
-    gratuito: { nome: "Gratuito", limite_semanal: 3 }
+    gratuito: { nome: "Gratuito", limite_semanal: 3, diario: true, relatorios: 1, relatorios_por_semana: 1 }
   };
 
   // Frases dos códigos de erro das rotas de conta e pagamento. O Worker não manda frase para esses códigos.
@@ -545,7 +546,9 @@ var EndoAfetosV1 = (function () {
     senha_fraca: "A senha precisa ter pelo menos 10 caracteres, sem espaço no começo nem no fim.",
     link_vencido: "O link venceu ou já foi usado. Peça um link novo: ele chega no seu e-mail em alguns minutos.",
     // Diário e relatórios do painel (27/11; "bitácora" até 01/12). Os códigos de erro ficaram com o nome de antes.
-    limite_de_relatorios: "Você já gerou os 4 relatórios deste mês. A contagem recomeça no dia 1º do mês que vem.",
+    // 23/12: o limite muda com o plano; a tela do relatório diz o número da conta.
+    limite_de_relatorios: "Você já usou o limite de relatórios deste mês. A contagem recomeça no dia 1º do mês que vem.",
+    periodo_repetido: "Já existe um relatório deste mesmo período nesta semana, e ele está na lista. Abrir ou gerar os PDFs dele de novo não conta.",
     sem_registros: "Não há registros do diário neste período. Escolha outro período ou registre alguns dias antes.",
     bitacora_indisponivel: "O diário não está disponível nesta conta agora.",
     // Pagamento dentro da conta (02/12/2026): Pix e cartão sem sair do site.
