@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-HY84x8NvonOvYJmKFDAeF1bFjAoK6X2fDC85c3xVI/c=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-4fqMuzLamXW5N9OGVAOVbjbnlu2CulCH9lJ6Lrp7aNA='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'self' blob:; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-nOa9cD/wnn7kvbwr6snDiNsJlkvOaI9iafPPTlq8Igg=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-sNmNLk2U/h3YecUu/PXAKN1Ekf4Mzxd1pu+1GG+LGj8='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'self' blob:; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -113,15 +113,34 @@ button.dia { cursor: pointer; }
 /* O selo do plano na barra (03/12/2026, PLANO-VOUCHERS.md, D8): uma linha curta embaixo da descrição, criada pelo
    script com a conta lida ("Plano Completo", "Administração"). As cores do selo dos cartões; a letra da descrição. */
 .topo__plano { display: inline-block; align-self: flex-start; margin: .2rem 0 0; padding: 0 .55rem; border-radius: 999px; background: var(--lavender-soft); color: var(--ink); font-family: var(--sans); font-size: .8rem; font-weight: 700; line-height: 1.4; }
-/* Conversas guardadas (memória da conversa, Etapa 3, 16/12/2026): o cartão do que fica guardado e o bloco recolhido
-   perto de "Encerrar". Discretos: nada no topo nem na chegada. */
+/* Conversas guardadas (memória da conversa, Etapa 3, 16/12/2026): o cartão do que fica guardado e, desde 23/12, a lista
+   por tema antes da conversa, sempre fechada na chegada. */
 .mem-cartao { border: 2px solid var(--rose); }
 .mem-cartao:focus { outline: 3px solid var(--ink); outline-offset: 2px; }
 .mem-cartao h3, .mem-ver h3 { margin: .75rem 0 .25rem; font-size: 1rem; }
 .mem-grupo legend { font-weight: 700; }
 .mem-opcao { margin: 0 0 .25rem; }
 .mem-opcao .legenda { margin: 0 0 .75rem 2.1rem; font-weight: 400; }
-.mem-guardadas summary { min-height: 44px; font-weight: 700; cursor: pointer; }
+.mem-guardadas summary { display: list-item; min-height: 44px; padding: .6rem 0; font-weight: 700; cursor: pointer; }
+.mem-guardadas > div > .acoes { margin-top: .75rem; }
+.mem-guardadas > .status { min-height: 0; margin: 0 0 .5rem; }
+.mem-fio { padding: .5rem 0; border-top: 1px solid var(--line); }
+.mem-fio:first-child { border-top: 0; }
+.mem-fio__abrir { display: block; position: relative; width: 100%; min-height: 44px; padding: .5rem 2.2rem .5rem .7rem; border: 0; border-left: 3px solid transparent; border-radius: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.mem-fio__abrir::after { content: ""; position: absolute; top: 50%; right: .9rem; width: .55rem; height: .55rem; margin-top: -.35rem; border-top: 2px solid var(--rose-dark); border-right: 2px solid var(--rose-dark); -webkit-transform: rotate(45deg); transform: rotate(45deg); }
+.mem-fio__abrir:hover { background: var(--lavender-soft); }
+.mem-fio__abrir:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.mem-fio__abrir[aria-current="true"] { border-left-color: var(--rose); background: var(--lavender-soft); }
+.mem-fio__abrir strong, .mem-fio__abrir span { display: block; }
+.mem-fio__abrir span { font-size: .9rem; line-height: 1.45; }
+.mem-fio .acoes { margin: 0; padding: 0 .7rem; }
+.mem-fio__menor { min-height: 44px; margin: 0 1rem 0 0; padding: .3rem 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: .9rem; text-decoration: underline; cursor: pointer; }
+.mem-fio__menor:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.mem-seguir { display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 .5rem; }
+.mem-seguir[hidden] { display: none; }
+.mem-seguir p { flex: 1 0 100%; margin: 0 0 .5rem; }
+.mem-seguir .btn { width: auto; margin: 0 .5rem .5rem 0; }
+.mem-acrescentar summary { min-height: 44px; padding: .6rem 0; cursor: pointer; }
 .mem-confirmar, .mem-ver { margin: .5rem 0 0; padding: .5rem 0 0; border-top: 1px dashed var(--line); }
 .mem-senha .legenda input { display: block; width: 100%; max-width: 22rem; min-height: 44px; margin-top: .3rem; font-weight: 400; }
 </style>
@@ -172,7 +191,15 @@ button.dia { cursor: pointer; }
     <p id="faixa-atraso" class="aviso" hidden><span id="faixa-atraso-texto"></span> <a id="faixa-atraso-ligacao" href="../pagamento/">Resolver pagamento</a></p>
     <p class="dica">A assistente informa e acolhe com conteúdo revisado pela equipe. Ela não faz diagnóstico, não interpreta exames e não indica remédios. <span id="aviso-da-conversa">Esta conversa não fica guardada: ao sair, ela some desta tela.</span></p>
 
+    <!-- "Conversas guardadas" (23/12/2026): a lista por tema, antes da conversa e sempre fechada na chegada (o tema só aparece depois que ela abre); escondida na visita quieta. Montada pelo script. -->
+    <details id="mem-guardadas" class="cartao mem-guardadas" hidden>
+      <summary id="mem-guardadas-titulo"></summary>
+      <p id="mem-lista-status" class="status" role="status" aria-live="polite"></p>
+      <div id="mem-guardadas-corpo"></div>
+    </details>
     <div id="registro" class="registro" role="log" aria-live="polite" aria-relevant="additions" aria-label="Mensagens da conversa"></div>
+    <!-- Os botões "Seguir em:" depois do Retomar (23/12/2026): um por assunto guardado. -->
+    <div id="mem-seguir" class="mem-seguir" role="group" hidden></div>
     <form id="escrita" class="escrita cartao" novalidate hidden>
       <label class="legenda" for="campo">Escreva sua pergunta</label>
       <textarea id="campo" maxlength="1000" autocomplete="off" aria-describedby="dica-microfone restantes status"></textarea>
@@ -185,13 +212,9 @@ button.dia { cursor: pointer; }
       <button id="guardar" class="btn btn--contorno" type="button" aria-describedby="linha-dos-botoes" hidden></button>
       <p id="linha-dos-botoes" class="dica" hidden></p>
     </form>
-    <!-- O cartão "o que vai ficar guardado" e o bloco recolhido "Conversas guardadas" (Etapa 3): montados pelo script, nunca no topo nem na chegada; escondidos na visita quieta. -->
+    <!-- O cartão "o que vai ficar guardado" (Etapa 3): montado pelo script; escondido na visita quieta. -->
     <div id="mem-cartao" class="cartao mem-cartao" role="group" tabindex="-1" hidden></div>
     <p id="mem-status" class="status" role="status" aria-live="polite"></p>
-    <details id="mem-guardadas" class="cartao mem-guardadas" hidden>
-      <summary id="mem-guardadas-titulo"></summary>
-      <div id="mem-guardadas-corpo"></div>
-    </details>
     <div id="oferta-bitacora" class="cartao" hidden>
       <p>Quer registrar como você está hoje no diário?</p>
       <a class="btn btn--contorno" href="#diario">Registrar no diário</a>
@@ -572,7 +595,7 @@ button.dia { cursor: pointer; }
 var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
 /* ==== AUTOR:FIM ==== */
 // Os textos das conversas guardadas (memória da conversa, Etapa 3), postos pelo gerador (gravar-pagina.mjs).
-var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","marca_da_data":"[data]","conversa":{"aviso_hoje":"Esta conversa não fica guardada: ao sair, ela some desta tela.","aviso_com_memoria":"O texto desta conversa não fica guardado. Se quiser retomar depois, toque em Guardar: você vê antes o que fica.","botao_encerrar":"Encerrar conversa","encerrada":"Conversa encerrada. Nada dela ficou guardado.","botao_guardar":"Guardar para retomar","linha_junto_aos_botoes":"Encerrar: nada fica guardado. Guardar: você vê antes o que fica.","linha_depois_de_risco":"Esta conversa fica só nesta tela."},"cartao":{"titulo":"Isto é o que vai ficar guardado","onde_paramos":"Onde vocês pararam","o_que_contou":"O que você contou","o_que_contou_ajuda":"Marque até 3, só se quiser. Nada vem marcado.","em_aberto":"Ficou em aberto","em_aberto_ajuda":"Marque até 2, só se quiser.","campo_data":"Data","data_fora":"Escolha a data da consulta ou do exame: de hoje até daqui a um ano.","botao_guardar":"Guardar","botao_nao_guardar":"Não guardar","rodape":"O texto da conversa não fica guardado. Alguns assuntos não entram, por cuidado; se quiser, é só trazer de novo.","nada_entra":"Desta conversa, nada entra no que fica guardado.","assunto_fora":"O assunto desta conversa não entra no que fica guardado. Para guardar, marque pelo menos um item em \"O que você contou\".","marque_um":"Nada foi guardado ainda. Marque pelo menos um item em \"O que você contou\", ou toque em \"Não guardar\".","guardado":"Guardado. Aparece só na sua conta: pode retomar ou apagar em Conversas guardadas.","tres_guardadas":"Você já tem 3 conversas guardadas. Para guardar esta, escolha qual sai, ou cancele.","tres_guardadas_botao":"Esta sai","tres_guardadas_cancelar":"Cancelar","limite_do_dia":"Hoje já não dá para guardar mais conversas. Amanhã dá de novo.","nao_deu":"Não consegui guardar agora. Nada foi guardado. Você pode tentar de novo daqui a pouco."},"lista":{"titulo":"Conversas guardadas","vazia":"Nenhuma conversa guardada.","item":"Conversa de {data} · fica até {data_saida}","item_perto_de_sair":"Conversa de {data} · fica até {data_saida} (falta menos de uma semana)","saiu_pelo_prazo":"Uma conversa guardada saiu pelo prazo. Sempre que precisar, estaremos aqui.","botao_retomar":"Retomar","botao_apagar":"Apagar","botao_apagar_tudo":"Apagar tudo","confirmar_apagar":"Apagar a conversa de {data}? Não dá para desfazer.","confirmar_apagar_tudo":"Apagar todas as conversas guardadas? A autorização para guardar também sai. Não dá para desfazer.","botao_confirmar":"Apagar","botao_cancelar":"Cancelar","apagada":"Conversa apagada.","apagadas":"Conversas guardadas apagadas.","fim_do_plano":"Seu plano terminou. Estas conversas ficam guardadas até {data_saida} para você ver ou apagar. Não dá para retomar.","botao_ver":"Ver","selo_vencido":"Para abrir suas conversas guardadas, confirme sua senha.","selo_vencido_apagar_tudo":"Se preferir, você pode apagar todas sem confirmar a senha.","campo_email":"Seu e-mail","campo_senha":"Sua senha","botao_confirmar_senha":"Confirmar senha","carregando":"Abrindo suas conversas guardadas.","nao_abriu":"Não consegui abrir suas conversas guardadas agora. Você pode tentar de novo daqui a pouco.","apagar_todas_conta":"Se você guardou conversas para retomar depois, pode apagar todas aqui, de uma vez. A autorização para guardar também sai.","apagar_todas_titulo":"Apagar as conversas guardadas","apagar_todas_sem_aceite":"Mesmo sem aceitar os documentos em vigor, você pode apagar as conversas que guardou. A autorização para guardar também sai. Não dá para desfazer.","apagar_todas_botao":"Apagar todas as conversas guardadas","apagar_todas_apagando":"Apagando as conversas guardadas.","apagar_todas_feito":"Pronto. Nenhuma conversa fica guardada na sua conta, e a autorização para guardar saiu.","apagar_todas_nao_deu":"Não deu para concluir agora. Você pode tentar de novo daqui a pouco."},"autorizacao":{"versao":"consentimento-memoria-1.1","titulo":"Conversas guardadas","subtitulo":"planos Essencial e Completo","texto":["Se você autorizar, no fim de uma conversa você pode tocar em \"Guardar para retomar\". A Maria FlorIA mostra antes um resumo curto: o tema, até 3 coisas que você contou e até 2 dúvidas em aberto. Só fica o que você confirmar. O texto da conversa não fica guardado.","O resumo fica cifrado, ligado à sua conta, e não aparece no painel da equipe.","São até 3 conversas. Cada uma sai 60 dias depois da última vez que você a retomou ou guardou, e no máximo 90 dias depois de guardada.","Quando você retoma, o resumo vai junto com as suas perguntas para a Maritaca AI, o serviço de inteligência artificial que gera as respostas, que não usa o conteúdo para treinar modelos.","Alguns assuntos nunca entram, por cuidado.","Você apaga cada conversa ou todas, quando quiser. Apagar todas também retira esta autorização. Retirar esta autorização apaga tudo, e a Maria FlorIA continua funcionando.","Quando o plano pago termina, você vê e apaga por até 30 dias, sem retomar, e depois tudo é apagado. Se um reembolso, estorno ou contestação encerrar o plano pago, tudo é apagado na hora."],"caixa":"Autorizo guardar as conversas que eu escolher, como descrito acima.","botao_autorizar":"Autorizar","botao_agora_nao":"Agora não","autorizado":"Autorização registrada. No fim de uma conversa, o botão \"Guardar para retomar\" aparece junto de \"Encerrar conversa\".","retirar_botao":"Retirar a autorização","retirar_confirmar":"Retirar a autorização apaga todas as conversas guardadas. Não dá para desfazer. A Maria FlorIA continua funcionando.","retirada":"Autorização retirada. As conversas guardadas foram apagadas.","pagina_antiga":"O texto da autorização mudou. Recarregue a página para ler o texto novo."},"retomar":{"de_novo":"Para continuar, toque em Retomar de novo.","indisponivel":"Não consegui abrir esta conversa agora. Ela continua guardada. Você pode tentar de novo daqui a pouco."}};
+var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","marca_da_data":"[data]","conversa":{"aviso_hoje":"Esta conversa não fica guardada: ao sair, ela some desta tela.","aviso_com_memoria":"O texto desta conversa não fica guardado. Se quiser retomar depois, toque em Guardar: você vê antes o que fica.","botao_encerrar":"Encerrar conversa","encerrada":"Conversa encerrada. Nada dela ficou guardado.","botao_guardar":"Guardar para retomar","linha_junto_aos_botoes":"Encerrar: nada fica guardado. Guardar: você vê antes o que fica.","linha_depois_de_risco":"Esta conversa fica só nesta tela."},"cartao":{"titulo":"Isto é o que vai ficar guardado","onde_paramos":"Onde vocês pararam","o_que_contou":"O que você contou","o_que_contou_ajuda":"Marque até 3, só se quiser. Nada vem marcado.","em_aberto":"Ficou em aberto","em_aberto_ajuda":"Marque até 2, só se quiser.","acrescentar":"Acrescentar algo que contei (opcional)","mantido":"Este é o assunto que já estava guardado. O que vocês falaram agora não trouxe outro assunto para guardar.","por_cima":"Esta conversa já estava guardada. O que você guardar agora entra no lugar do resumo anterior.","campo_data":"Data","data_fora":"Escolha a data da consulta ou do exame: de hoje até daqui a um ano.","botao_guardar":"Guardar","botao_nao_guardar":"Não guardar","rodape":"O texto da conversa não fica guardado. Alguns assuntos não entram, por cuidado; se quiser, é só trazer de novo.","nada_entra":"Desta conversa, nada entra no que fica guardado.","assunto_fora":"O assunto desta conversa não entra no que fica guardado. Para guardar, marque pelo menos um item em \"O que você contou\".","marque_um":"Nada foi guardado ainda. Marque pelo menos um item em \"O que você contou\", ou toque em \"Não guardar\".","guardado":"Guardado. Aparece só na sua conta: pode retomar ou apagar em Conversas guardadas.","tres_guardadas":"Você já tem 3 conversas guardadas. Para guardar esta, escolha qual sai, ou cancele.","tres_guardadas_botao":"Esta sai","tres_guardadas_cancelar":"Cancelar","limite_do_dia":"Hoje já não dá para guardar mais conversas. Amanhã dá de novo.","nao_deu":"Não consegui guardar agora. Nada foi guardado. Você pode tentar de novo daqui a pouco."},"lista":{"titulo":"Conversas guardadas","vazia":"Nenhuma conversa guardada.","item_sem_tema":"Conversa de {data}","item_em_aberto":"Em aberto: {duvidas}","item_datas":"{data} · fica até {data_saida}","item_datas_perto_de_sair":"{data} · fica até {data_saida} (falta menos de uma semana)","botao_nova":"Nova conversa","trocar_aviso":"A conversa desta tela não foi guardada e vai sair daqui. Continuar?","trocar_sim":"Continuar","trocar_nao":"Ficar nesta","saiu_pelo_prazo":"Uma conversa guardada saiu pelo prazo. Sempre que precisar, estaremos aqui.","botao_apagar":"Apagar","botao_apagar_tudo":"Apagar tudo","confirmar_apagar":"Apagar a conversa de {data}? Não dá para desfazer.","confirmar_apagar_tudo":"Apagar todas as conversas guardadas? A autorização para guardar também sai. Não dá para desfazer.","botao_confirmar":"Apagar","botao_cancelar":"Cancelar","nao_esta_mais":"Esta conversa não está mais guardada.","senha_confirmada":"Senha confirmada. Quando a resposta chegar, toque em \"Guardar para retomar\".","apagada":"Conversa apagada.","apagadas":"Conversas guardadas apagadas.","fim_do_plano":"Seu plano terminou. Estas conversas ficam guardadas até {data_saida} para você ver ou apagar. Não dá para retomar.","botao_ver":"Ver","selo_vencido":"Para abrir suas conversas guardadas, confirme sua senha.","selo_vencido_apagar_tudo":"Se preferir, você pode apagar todas sem confirmar a senha.","campo_email":"Seu e-mail","campo_senha":"Sua senha","botao_confirmar_senha":"Confirmar senha","carregando":"Abrindo suas conversas guardadas.","nao_abriu":"Não consegui abrir suas conversas guardadas agora. Você pode tentar de novo daqui a pouco.","apagar_todas_conta":"Se você guardou conversas para retomar depois, pode apagar todas aqui, de uma vez. A autorização para guardar também sai.","apagar_todas_titulo":"Apagar as conversas guardadas","apagar_todas_sem_aceite":"Mesmo sem aceitar os documentos em vigor, você pode apagar as conversas que guardou. A autorização para guardar também sai. Não dá para desfazer.","apagar_todas_botao":"Apagar todas as conversas guardadas","apagar_todas_apagando":"Apagando as conversas guardadas.","apagar_todas_feito":"Pronto. Nenhuma conversa fica guardada na sua conta, e a autorização para guardar saiu.","apagar_todas_nao_deu":"Não deu para concluir agora. Você pode tentar de novo daqui a pouco."},"autorizacao":{"versao":"consentimento-memoria-1.1","titulo":"Conversas guardadas","subtitulo":"planos Essencial e Completo","texto":["Se você autorizar, no fim de uma conversa você pode tocar em \"Guardar para retomar\". A Maria FlorIA mostra antes um resumo curto: o tema, até 3 coisas que você contou e até 2 dúvidas em aberto. Só fica o que você confirmar. O texto da conversa não fica guardado.","O resumo fica cifrado, ligado à sua conta, e não aparece no painel da equipe.","São até 3 conversas. Cada uma sai 60 dias depois da última vez que você a retomou ou guardou, e no máximo 90 dias depois de guardada.","Quando você retoma, o resumo vai junto com as suas perguntas para a Maritaca AI, o serviço de inteligência artificial que gera as respostas, que não usa o conteúdo para treinar modelos.","Alguns assuntos nunca entram, por cuidado.","Você apaga cada conversa ou todas, quando quiser. Apagar todas também retira esta autorização. Retirar esta autorização apaga tudo, e a Maria FlorIA continua funcionando.","Quando o plano pago termina, você vê e apaga por até 30 dias, sem retomar, e depois tudo é apagado. Se um reembolso, estorno ou contestação encerrar o plano pago, tudo é apagado na hora."],"caixa":"Autorizo guardar as conversas que eu escolher, como descrito acima.","botao_autorizar":"Autorizar","botao_agora_nao":"Agora não","autorizado":"Autorização registrada. No fim de uma conversa, o botão \"Guardar para retomar\" aparece junto de \"Encerrar conversa\".","retirar_botao":"Retirar a autorização","retirar_confirmar":"Retirar a autorização apaga todas as conversas guardadas. Não dá para desfazer. A Maria FlorIA continua funcionando.","retirada":"Autorização retirada. As conversas guardadas foram apagadas.","pagina_antiga":"O texto da autorização mudou. Recarregue a página para ler o texto novo."},"retomar":{"de_novo":"Para continuar, abra a conversa de novo em \"Conversas guardadas\".","fio_saiu":"O resumo da conversa guardada não está mais em uso nesta tela.","indisponivel":"Não consegui abrir esta conversa agora. Ela continua guardada. Você pode tentar de novo daqui a pouco.","seguir_titulo":"Seguir em:","seguir_outro":"Outro assunto"}};
 // Painel pessoal da assistente (27/11/2026, pedido do Carlos): a conversa de antes e, nas abas, o diário (a "bitácora"
 // até 01/12, que segue com esse nome por dentro: tela, ids e rotas), o relatório para a consulta e o plano. As abas são
 // âncoras da própria página (#conversa, #diario, #relatorio, #plano; #bitacora, de antes, ainda abre o diário): o
@@ -924,6 +947,8 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     if (evento && evento.persisted) {
       escolhendo = false;
       travarPlanos(false);
+      // A volta pelo Voltar é uma chegada: a lista das conversas guardadas não reaparece aberta.
+      recolherGuardadas();
     }
   });
 
@@ -989,7 +1014,18 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     var texto = campo.value.trim();
     if (texto === "") return C.anunciar(status, "Escreva uma pergunta antes de enviar.", "");
     if (texto.length > 1000) return C.anunciar(status, "A pergunta passou de 1000 caracteres. Encurte para enviar.", "");
+    // Guardar ou abrir uma conversa muda a tela: a pergunta espera no campo.
+    if (memoria.ocupada) return C.anunciar(status, "Um instante. Sua pergunta continua no campo: envie de novo em seguida.", "");
+    campo.value = "";
+    enviarPergunta(texto);
+  });
+  // Envia uma pergunta: a do campo ou a pronta de um botão "Seguir em:" (o rascunho do campo, nesse caso, fica).
+  // `assuntos`: os do "Seguir em:", que voltam se o envio falhar. `daConversa`: se ela encerrou ou trocou de conversa antes
+  // da resposta, a resposta é da conversa que saiu e não entra na nova; só a de segurança aparece sempre.
+  function enviarPergunta(texto, assuntos) {
     enviando = true;
+    var daConversa = conversaDaTela;
+    esconderSeguir();
     ofertaBitacora.hidden = true;
     // O cartão da memória mostra a conversa até aqui: com uma pergunta nova, ele fecha, e o "Guardar" monta outro.
     fecharCartao();
@@ -1001,12 +1037,20 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     if (memoria.fio) corpo.fio = memoria.fio;
     turnos.push({ papel: "pessoa", texto: texto, assinatura: null });
     mensagem("msg--pessoa", "Você", texto);
-    campo.value = "";
     cenaDaTela("conversa");
     C.pedir("POST", "/api/chat", corpo, token).then(function (resposta) {
       enviando = false;
-      C.anunciar(status, "", "");
+      if (daConversa === conversaDaTela) C.anunciar(status, "", "");
       var dados = resposta.json;
+      if (daConversa !== conversaDaTela) {
+        var deApoio = dados.tipo === "seguranca" || (typeof dados.linha_apoio === "string" && dados.linha_apoio !== "");
+        if (resposta.ok && !deApoio) {
+          if (dados.pode_guardar === false && memoria.aberta) memoria.risco = true;
+          atualizarBotoesDaMemoria();
+          return mostrarRestantes(dados.restantes);
+        }
+        if (!resposta.ok && dados.erro !== "token_invalido" && dados.erro !== "aceite_pendente") return;
+      }
       if (resposta.ok) {
         // A cena segue o que o servidor devolveu: a segurança e a linha de apoio aquietam tudo.
         if (dados.tipo === "seguranca" || (typeof dados.linha_apoio === "string" && dados.linha_apoio !== "")) visitaQuieta = true;
@@ -1031,27 +1075,33 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       }
       // Falha sem resposta: a pergunta volta ao campo, se ele estiver vazio.
       mensagem("msg--assistente", AUTOR_DA_ASSISTENTE, dados.erro === "muitas_requisicoes" ? C.frase("muitas_requisicoes") : FALHA);
-      if (campo.value === "") campo.value = texto;
+      if (assuntos && memoria.fio) mostrarSeguir(assuntos);
+      else if (campo.value === "") campo.value = texto;
     });
-  });
+  }
 
   // Encerrar apaga a conversa desta tela e da memória da página. Com a bitácora aberta para a conta, a página oferece
   // registrar o dia (sem inteligência artificial: é só o formulário da bitácora).
   // Depois de guardar (memória da conversa), a conversa se encerra do mesmo jeito, com a frase do "Guardado".
-  function encerrarConversa(frase) {
+  // `semDespedida`: a "Nova conversa" da lista só limpa a tela, e o rascunho do campo fica.
+  var conversaDaTela = 0;
+  function encerrarConversa(frase, semDespedida) {
+    conversaDaTela += 1;
     turnos = [];
     while (registro.firstChild) registro.removeChild(registro.firstChild);
-    campo.value = "";
+    if (!semDespedida) campo.value = "";
     C.anunciar(status, frase, "ok");
-    ofertaBitacora.hidden = !(conta && conta.bitacora === "disponivel");
-    // O fio retomado e o cartão aberto saem junto com a conversa.
+    ofertaBitacora.hidden = Boolean(semDespedida) || !(conta && conta.bitacora === "disponivel");
+    // O fio retomado e o cartão aberto saem junto com a conversa, e a lista volta fechada, como na chegada.
     soltarFio();
     fecharCartao();
+    recolherGuardadas();
+    if (statusDaMemoria) C.anunciar(statusDaMemoria, "", "");
     memoria.podeGuardar = false;
     atualizarBotoesDaMemoria();
     // A despedida: a borboleta parte, as pétalas caem e a chegada volta. Depois de um sinal de risco na visita, nada
     // disso: a cena continua quieta.
-    if (!visitaQuieta) cena("encerrar");
+    if (!visitaQuieta && !semDespedida) cena("encerrar");
     cena("tela", "chegada");
     titulos.conversa.focus();
   }
@@ -1061,7 +1111,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
 
   // ----- Conversas guardadas (memória da conversa, Etapa 3, 16/12/2026; PLANO-MEMORIA-DA-CONVERSA.md, seção 4)
   // Só com a memória aberta para a conta (/api/conta traz "memoria": "disponivel" ou "guardada_sem_uso"): o botão
-  // "Guardar para retomar", o cartão do que fica guardado e o bloco recolhido "Conversas guardadas". O servidor confere
+  // "Guardar para retomar", o cartão do que fica guardado e a lista "Conversas guardadas", fechada na chegada. O servidor confere
   // tudo de novo (plano, chave, autorização, risco); a página só decide o que mostrar. O fio retomado fica só na memória
   // desta aba: Encerrar e recarregar o descartam. O selo (a entrada para as conversas guardadas) fica com a entrada da
   // conta, no script comum, e vale só nesta aba. Nada daqui aparece na visita quieta. Todo texto entra por textContent.
@@ -1069,13 +1119,15 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
   var MAX_TURNOS_DO_CARTAO = 40;
   var memoria = {
     aberta: false, estado: null, autorizada: null, podeRetomar: false, podeGuardar: false, risco: false,
-    fio: null, idDoFio: null, revisao: null, ocupada: false, lida: false
+    fio: null, idDoFio: null, revisao: null, ocupada: false, lida: false, guardarDepois: false
   };
   var botaoGuardar = document.getElementById("guardar");
   var linhaDosBotoes = document.getElementById("linha-dos-botoes");
   var avisoDaConversa = document.getElementById("aviso-da-conversa");
   var cartaoDaMemoria = document.getElementById("mem-cartao");
   var statusDaMemoria = document.getElementById("mem-status");
+  // O que nasce na lista (abrir, ver, apagar, autorizar, senha) é dito dentro dela; o mem-status, junto do cartão.
+  var statusDaLista = document.getElementById("mem-lista-status");
   var guardadas = document.getElementById("mem-guardadas");
   var corpoDasGuardadas = document.getElementById("mem-guardadas-corpo");
   var AVISO_DE_HOJE = avisoDaConversa ? avisoDaConversa.textContent : "";
@@ -1084,6 +1136,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     return String(molde).replace(/\{(\w+)\}/g, function (todo, nome) { return Object.prototype.hasOwnProperty.call(valores, nome) ? valores[nome] : todo; });
   }
   function diaEMes(iso) { return typeof iso === "string" && DIA_ISO.test(iso) ? iso.slice(8, 10) + "/" + iso.slice(5, 7) : ""; }
+  function comMaiuscula(texto) { return String(texto).charAt(0).toUpperCase() + String(texto).slice(1); }
   function esvaziar(no) { while (no.firstChild) no.removeChild(no.firstChild); }
   function botaoDaMemoria(texto, principal) {
     var botao = C.no("button", principal ? "btn" : "btn btn--contorno", texto);
@@ -1108,7 +1161,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       fecharCartao();
     }
     if (guardadas) {
-      guardadas.hidden = !memoria.aberta || visitaQuieta;
+      guardadas.hidden = !memoria.aberta || visitaQuieta || memoria.risco;
       document.getElementById("mem-guardadas-titulo").textContent = memoria.aberta ? TM.lista.titulo : "";
     }
     if (memoria.aberta && !memoria.lida) lerSituacao(false);
@@ -1125,7 +1178,12 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     linhaDosBotoes.hidden = !comLinha;
     linhaDosBotoes.textContent = !comLinha ? "" : (memoria.risco || visitaQuieta ? TM.conversa.linha_depois_de_risco : TM.conversa.linha_junto_aos_botoes);
     if (avisoDaConversa) avisoDaConversa.textContent = comLinha && !memoria.risco && !visitaQuieta ? TM.conversa.aviso_com_memoria : AVISO_DE_HOJE;
-    if (guardadas && visitaQuieta) guardadas.hidden = true;
+    // Depois de qualquer sinal de risco, nem a lista nem os botões com o tema guardado ficam à vista.
+    if (visitaQuieta || memoria.risco) {
+      esconderSeguir();
+      recolherGuardadas();
+      if (guardadas) guardadas.hidden = true;
+    }
   }
 
   // Cada resposta do /api/chat diz se esta conversa ainda pode ser guardada e se o fio retomado valeu.
@@ -1133,12 +1191,52 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     if (!memoria.aberta) return;
     memoria.podeGuardar = dados.pode_guardar === true;
     if (dados.pode_guardar === false || dados.tipo === "seguranca" || (typeof dados.linha_apoio === "string" && dados.linha_apoio !== "")) memoria.risco = true;
-    if (memoria.fio && dados.com_fio !== true) soltarFio();
+    if (memoria.fio && dados.com_fio !== true) {
+      soltarFio();
+      if (!memoria.risco) C.anunciar(status, TM.retomar.fio_saiu, "");
+    }
     if (memoria.risco) fecharCartao();
     atualizarBotoesDaMemoria();
   }
 
+  // Os botões "Seguir em:" (23/12/2026): um por assunto guardado, com a pergunta pronta que o servidor montou. O toque a
+  // envia como fala dela; "Outro assunto" só leva ao campo. Somem na próxima pergunta e quando o fio sai.
+  var seguirEm = document.getElementById("mem-seguir");
+  function esconderSeguir() {
+    if (!seguirEm) return;
+    esvaziar(seguirEm);
+    seguirEm.removeAttribute("aria-labelledby");
+    seguirEm.hidden = true;
+  }
+  function mostrarSeguir(assuntos) {
+    esconderSeguir();
+    if (!seguirEm || visitaQuieta || memoria.risco || !Array.isArray(assuntos) || assuntos.length === 0) return;
+    var titulo = C.no("p", "dica", TM.retomar.seguir_titulo);
+    titulo.id = "mem-seguir-titulo";
+    seguirEm.setAttribute("aria-labelledby", "mem-seguir-titulo");
+    seguirEm.appendChild(titulo);
+    assuntos.forEach(function (assunto) {
+      var botao = botaoDaMemoria(comMaiuscula(assunto.rotulo), false);
+      botao.addEventListener("click", function () {
+        if (enviando || memoria.ocupada) return;
+        enviarPergunta(assunto.pergunta, assuntos);
+        campo.focus();
+      });
+      seguirEm.appendChild(botao);
+    });
+    var outro = botaoDaMemoria(TM.retomar.seguir_outro, false);
+    outro.addEventListener("click", function () {
+      esconderSeguir();
+      campo.focus();
+    });
+    seguirEm.appendChild(outro);
+    seguirEm.hidden = false;
+  }
+
   function soltarFio() {
+    esconderSeguir();
+    var atual = corpoDasGuardadas ? corpoDasGuardadas.querySelector("[aria-current]") : null;
+    if (atual) atual.removeAttribute("aria-current");
     memoria.fio = null;
     memoria.idDoFio = null;
     memoria.revisao = null;
@@ -1150,21 +1248,35 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     cartaoDaMemoria.hidden = true;
   }
 
-  // As recusas que mudam a tela; as outras viram a frase de falha de quem chamou.
-  function recusaDaMemoria(resposta, falha) {
+  // Fecha a lista e tira dela os nomes: a chegada e a visita quieta nunca a mostram aberta.
+  function recolherGuardadas() {
+    if (!guardadas) return;
+    guardadas.open = false;
+    esvaziar(corpoDasGuardadas);
+    C.anunciar(statusDaLista, "", "");
+  }
+
+  // As recusas que mudam a tela; as outras viram a frase de falha de quem chamou, no status de onde o pedido saiu.
+  // `daLista`: o pedido nasceu na lista (true, ou o id da conversa pedida).
+  function recusaDaMemoria(resposta, falha, daLista) {
     var codigo = resposta.json.erro;
+    var lugar = daLista ? statusDaLista : statusDaMemoria;
     if (codigo === "token_invalido") return semEntrada();
     if (codigo === "aceite_pendente") return aceitePendente();
     if (codigo === "selo_vencido") {
       memoria.autorizada = memoria.autorizada === true ? true : null;
       fecharCartao();
+      // O selo venceu no "Guardar": depois da senha, ela volta ao cartão, sem abrir a lista das outras conversas.
+      memoria.guardarDepois = !daLista;
       return abrirGuardadas(true);
     }
     if (codigo === "conversa_com_risco") {
       memoria.risco = true;
       fecharCartao();
       atualizarBotoesDaMemoria();
-      return C.anunciar(statusDaMemoria, "", "");
+      C.anunciar(lugar, "", "");
+      if (daLista) campo.focus();
+      return;
     }
     if (codigo === "sem_autorizacao") {
       memoria.autorizada = false;
@@ -1178,15 +1290,21 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       fecharCartao();
       if (guardadas) guardadas.hidden = true;
       atualizarBotoesDaMemoria();
-      return C.anunciar(statusDaMemoria, "", "");
+      return C.anunciar(lugar, "", "");
     }
-    if (codigo === "guardas_do_dia") return C.anunciar(statusDaMemoria, TM.cartao.limite_do_dia, "");
+    if (codigo === "guardas_do_dia") return C.anunciar(lugar, TM.cartao.limite_do_dia, "");
+    if (codigo === "fio_nao_encontrado" && daLista) {
+      // Apagada noutro aparelho ou saída pelo prazo: a lista se refaz, e a conversa da tela só perde o fio se era ela.
+      if (daLista === memoria.idDoFio) soltarFio();
+      desenharGuardadas();
+      return C.anunciar(statusDaLista, TM.lista.nao_esta_mais, "");
+    }
     if (codigo === "fio_mudou" || codigo === "fio_nao_encontrado") {
       soltarFio();
       fecharCartao();
     }
-    if (codigo === "muitas_requisicoes" || codigo === "rede") return C.anunciar(statusDaMemoria, C.frase(codigo), "");
-    return C.anunciar(statusDaMemoria, falha, "");
+    if (codigo === "muitas_requisicoes" || codigo === "rede") return C.anunciar(lugar, C.frase(codigo), "");
+    return C.anunciar(lugar, falha, "");
   }
 
   // ----- O cartão "Isto é o que vai ficar guardado"
@@ -1201,22 +1319,29 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
   }
 
   if (botaoGuardar) {
-    botaoGuardar.addEventListener("click", function () {
-      if (enviando || memoria.ocupada || !memoria.aberta) return;
-      memoria.ocupada = true;
-      C.anunciar(statusDaMemoria, "", "");
-      pedirMemoria("/api/fios/preparar", { conversa: conversaParaOCartao() }).then(function (resposta) {
-        memoria.ocupada = false;
-        if (!resposta.ok) return recusaDaMemoria(resposta, TM.cartao.nao_deu);
-        if (resposta.json.autorizada === false) {
-          memoria.autorizada = false;
-          atualizarBotoesDaMemoria();
-          return abrirGuardadas(true);
-        }
-        memoria.autorizada = true;
-        if (resposta.json.nada_entra || !resposta.json.cartao) return C.anunciar(statusDaMemoria, TM.cartao.nada_entra, "");
-        montarCartao(resposta.json.cartao);
-      });
+    botaoGuardar.addEventListener("click", prepararCartao);
+  }
+  function prepararCartao() {
+    if (enviando || memoria.ocupada || !memoria.aberta) return;
+    memoria.ocupada = true;
+    var daConversa = conversaDaTela;
+    C.anunciar(statusDaMemoria, "", "");
+    var pedido = { conversa: conversaParaOCartao() };
+    // Conversa retomada: o servidor mantém no cartão o tema já guardado, quando esta não trouxe outro.
+    if (memoria.idDoFio && memoria.revisao) pedido.fio = memoria.idDoFio;
+    pedirMemoria("/api/fios/preparar", pedido).then(function (resposta) {
+      memoria.ocupada = false;
+      // Ela encerrou antes de o cartão chegar.
+      if (daConversa !== conversaDaTela) return;
+      if (!resposta.ok) return recusaDaMemoria(resposta, TM.cartao.nao_deu);
+      if (resposta.json.autorizada === false) {
+        memoria.autorizada = false;
+        atualizarBotoesDaMemoria();
+        return abrirGuardadas(true);
+      }
+      memoria.autorizada = true;
+      if (resposta.json.nada_entra || !resposta.json.cartao) return C.anunciar(statusDaMemoria, TM.cartao.nada_entra, "");
+      montarCartao(resposta.json.cartao);
     });
   }
 
@@ -1265,7 +1390,12 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
         if (!linhas[i].caixa.checked) continue;
         if (linhas[i].pedeData) {
           var dia = linhas[i].data.value;
-          if (!DIA_ISO.test(dia) || dia < hojeLocal() || dia > hojeLocal(DIAS_ATE_A_CONSULTA)) { linhas[i].data.focus(); return null; }
+          if (!DIA_ISO.test(dia) || dia < hojeLocal() || dia > hojeLocal(DIAS_ATE_A_CONSULTA)) {
+            // Recolhido, o campo não recebe o foco: abre antes.
+            if (destino.tagName === "DETAILS") destino.open = true;
+            linhas[i].data.focus();
+            return null;
+          }
           escolhas.push({ chave: linhas[i].chave, data: linhas[i].data.value });
         } else {
           escolhas.push(soChaves ? linhas[i].chave : { chave: linhas[i].chave });
@@ -1293,13 +1423,22 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     tituloDoCartao();
     if (dados.onde_paramos) {
       cartaoDaMemoria.appendChild(C.no("h3", null, TM.cartao.onde_paramos));
-      cartaoDaMemoria.appendChild(C.no("p", null, dados.onde_paramos));
+      cartaoDaMemoria.appendChild(C.no("p", null, comMaiuscula(dados.onde_paramos)));
     } else {
       // Sem assunto liberado (23/12/2026), só o que ela marcar fica: o cartão diz antes, e não depois do Guardar.
       cartaoDaMemoria.appendChild(C.no("p", "aviso aviso--breve", TM.cartao.assunto_fora));
     }
-    var lerContou = grupoDeEscolhas(cartaoDaMemoria, TM.cartao.o_que_contou, TM.cartao.o_que_contou_ajuda, dados.contou, 3);
     var lerEmAberto = grupoDeEscolhas(cartaoDaMemoria, TM.cartao.em_aberto, TM.cartao.em_aberto_ajuda, dados.em_aberto, 2, true);
+    // Com o assunto, guardar é conferir e tocar em Guardar (23/12/2026): "O que você contou" chega recolhido. Sem o
+    // assunto, é o que resta guardar, e chega aberto.
+    var lugarDoContou = cartaoDaMemoria;
+    if (dados.onde_paramos && dados.contou && dados.contou.length > 0) {
+      lugarDoContou = C.no("details", "mem-acrescentar");
+      lugarDoContou.appendChild(C.no("summary", null, TM.cartao.acrescentar));
+      cartaoDaMemoria.appendChild(lugarDoContou);
+    }
+    var lerContou = grupoDeEscolhas(lugarDoContou, TM.cartao.o_que_contou, TM.cartao.o_que_contou_ajuda, dados.contou, 3);
+    if (memoria.idDoFio) cartaoDaMemoria.appendChild(C.no("p", null, (dados.mantem && dados.onde_paramos ? TM.cartao.mantido + " " : "") + TM.cartao.por_cima));
     cartaoDaMemoria.appendChild(C.no("p", "dica", TM.cartao.rodape));
     var acoes = C.no("div", "acoes");
     var guardarAgora = botaoDaMemoria(TM.cartao.botao_guardar, true);
@@ -1311,7 +1450,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     guardarAgora.addEventListener("click", function () {
       var contou = lerContou();
       if (contou === null) return C.anunciar(statusDaMemoria, TM.cartao.data_fora, "");
-      escolhas = { contou: contou, em_aberto: lerEmAberto() };
+      escolhas = { contou: contou, em_aberto: lerEmAberto(), mantem: dados.mantem === true };
       if (!dados.onde_paramos && contou.length === 0 && escolhas.em_aberto.length === 0) {
         var primeira = cartaoDaMemoria.querySelector("input");
         if (primeira) primeira.focus();
@@ -1339,7 +1478,11 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     if (memoria.ocupada || enviando) return;
     memoria.ocupada = true;
     var corpo = { conversa: conversaParaOCartao(), contou: escolhas.contou, em_aberto: escolhas.em_aberto };
-    if (memoria.idDoFio && memoria.revisao) { corpo.fio = memoria.idDoFio; corpo.revisao = memoria.revisao; }
+    if (memoria.idDoFio && memoria.revisao) {
+      corpo.fio = memoria.idDoFio;
+      corpo.revisao = memoria.revisao;
+      if (escolhas.mantem) corpo.mantem = true;
+    }
     else if (sai) corpo.sai = sai;
     pedirMemoria("/api/fios/guardar", corpo).then(function (resposta) {
       memoria.ocupada = false;
@@ -1353,11 +1496,10 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       }
       memoria.lida = false;
       encerrarConversa(TM.cartao.guardado);
-      if (guardadas && guardadas.open) carregarGuardadas();
     });
   }
 
-  // Com 3 guardadas: qual sai, ou cancelar (seção 3). A lista vem do servidor, só com a data de cada uma.
+  // Com 3 guardadas: qual sai, ou cancelar (seção 3). A lista vem do servidor, com o nome e a data de cada uma.
   function escolherQualSai(escolhas) {
     pedirMemoria("/api/fios/lista", {}).then(function (resposta) {
       if (!resposta.ok) return recusaDaMemoria(resposta, TM.cartao.nao_deu);
@@ -1365,9 +1507,9 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       tituloDoCartao();
       cartaoDaMemoria.appendChild(C.no("p", null, TM.cartao.tres_guardadas));
       var lista = C.no("ul", "registros");
-      (resposta.json.fios || []).forEach(function (fio) {
+      maisRecentePrimeiro(resposta.json.fios).forEach(function (fio) {
         var item = C.no("li", "registro-dia");
-        item.appendChild(C.no("p", null, preencher(TM.lista.item, { data: diaEMes(fio.data), data_saida: diaEMes(fio.sai_em) })));
+        nomeDoFio(fio).forEach(function (linha) { item.appendChild(linha); });
         var sai = botaoDaMemoria(TM.cartao.tres_guardadas_botao, false);
         sai.addEventListener("click", function () { guardarComEscolhas(escolhas, fio.id); });
         item.appendChild(sai);
@@ -1388,7 +1530,10 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     pedirMemoria("/api/fios/situacao", {}).then(function (resposta) {
       if (!resposta.ok) {
         if (resposta.json.erro === "selo_vencido" && mostrar) return pedirSenha();
-        if (mostrar) C.anunciar(statusDaMemoria, TM.lista.nao_abriu, "");
+        if (mostrar) {
+          esvaziar(corpoDasGuardadas);
+          C.anunciar(statusDaLista, TM.lista.nao_abriu, "");
+        }
         return;
       }
       memoria.lida = true;
@@ -1406,10 +1551,14 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
   }
 
   if (guardadas) {
-    guardadas.addEventListener("toggle", function () { if (guardadas.open) carregarGuardadas(); });
+    guardadas.addEventListener("toggle", function () {
+      if (guardadas.open) return carregarGuardadas();
+      memoria.guardarDepois = false;
+      C.anunciar(statusDaLista, "", "");
+    });
   }
   function abrirGuardadas(focar) {
-    if (!guardadas || visitaQuieta) return;
+    if (!guardadas || visitaQuieta || memoria.risco) return;
     guardadas.hidden = false;
     if (!guardadas.open) guardadas.open = true;
     else carregarGuardadas();
@@ -1426,6 +1575,8 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     esvaziar(corpoDasGuardadas);
     if (memoria.estado === "disponivel" && !memoria.autorizada) return desenharAutorizacao();
     pedirMemoria("/api/fios/lista", {}).then(function (resposta) {
+      // Fechada no meio da leitura: nenhum nome entra na página.
+      if (!guardadas.open) return esvaziar(corpoDasGuardadas);
       if (!resposta.ok) {
         if (resposta.json.erro === "selo_vencido") return pedirSenha();
         esvaziar(corpoDasGuardadas);
@@ -1444,8 +1595,15 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
         // O aviso aparece uma vez (decisão 40): visto, o servidor volta a marca a "não".
         pedirMemoria("/api/fios/aviso", {});
       }
-      var fios = dados.fios || [];
+      var fios = maisRecentePrimeiro(dados.fios);
       if (dados.estado === "guardada_sem_uso" && memoria.ate && fios.length > 0) corpoDasGuardadas.appendChild(C.no("p", null, preencher(TM.lista.fim_do_plano, { data_saida: diaEMes(memoria.ate) })));
+      if (dados.estado === "disponivel") {
+        var lugarDaNova = C.no("div", "acoes");
+        var nova = botaoDaMemoria(TM.lista.botao_nova, false);
+        nova.addEventListener("click", function () { trocarDeConversa(lugarDaNova, nova, novaConversa); });
+        lugarDaNova.appendChild(nova);
+        corpoDasGuardadas.appendChild(lugarDaNova);
+      }
       if (fios.length === 0) corpoDasGuardadas.appendChild(C.no("p", "dica", TM.lista.vazia));
       var lista = C.no("ul", "registros");
       fios.forEach(function (fio) { lista.appendChild(itemDaGuardada(fio, dados.estado)); });
@@ -1453,51 +1611,119 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       var acoes = C.no("div", "acoes");
       if (fios.length > 0) {
         var tudo = botaoDaMemoria(TM.lista.botao_apagar_tudo, false);
-        tudo.addEventListener("click", function () { confirmarApagar(acoes, TM.lista.confirmar_apagar_tudo, { tudo: true }, TM.lista.apagadas); });
+        tudo.addEventListener("click", function () { confirmarApagar(acoes, tudo, TM.lista.confirmar_apagar_tudo, { tudo: true }, TM.lista.apagadas); });
         acoes.appendChild(tudo);
       }
       if (memoria.autorizada) {
         var retirar = botaoDaMemoria(TM.autorizacao.retirar_botao, false);
-        retirar.addEventListener("click", function () { confirmarApagar(acoes, TM.autorizacao.retirar_confirmar, { tudo: true }, TM.autorizacao.retirada); });
+        retirar.addEventListener("click", function () { confirmarApagar(acoes, retirar, TM.autorizacao.retirar_confirmar, { tudo: true }, TM.autorizacao.retirada); });
         acoes.appendChild(retirar);
       }
       corpoDasGuardadas.appendChild(acoes);
     });
   }
 
+  // A mais nova em cima; a que não abre (sem data) por último. O servidor só sabe o dia: as do mesmo dia ficam na ordem
+  // em que vieram (o índice desempata, porque o sort de navegador antigo não é estável).
+  function maisRecentePrimeiro(fios) {
+    return (fios || []).map(function (fio, i) { return { fio: fio, i: i, data: fio.data || "" }; })
+      .sort(function (a, b) { return a.data === b.data ? a.i - b.i : (a.data < b.data ? 1 : -1); })
+      .map(function (cada) { return cada.fio; });
+  }
+
   function itemDaGuardada(fio, estado) {
-    var item = C.no("li", "registro-dia");
+    var item = C.no("li", "mem-fio");
     var data = diaEMes(fio.data);
-    var molde = fio.perto_de_sair ? TM.lista.item_perto_de_sair : TM.lista.item;
-    item.appendChild(C.no("p", null, data ? preencher(molde, { data: data, data_saida: diaEMes(fio.sai_em) }) : diaEMes(fio.sai_em)));
     var acoes = C.no("div", "acoes");
-    if (fio.data && estado === "disponivel" && memoria.podeRetomar) {
-      var retomarFio = botaoDaMemoria(TM.lista.botao_retomar, true);
-      retomarFio.addEventListener("click", function () { retomar(fio.id); });
-      acoes.appendChild(retomarFio);
+    if (data) {
+      // O nome da conversa é o botão: retoma ou, quando não dá para retomar (fim do plano, decisão 19), mostra.
+      var abrir = C.no("button", "mem-fio__abrir");
+      abrir.type = "button";
+      nomeDoFio(fio, "span").forEach(function (linha) { abrir.appendChild(linha); });
+      var retoma = estado === "disponivel" && memoria.podeRetomar;
+      if (memoria.fio && fio.id === memoria.idDoFio) abrir.setAttribute("aria-current", "true");
+      abrir.addEventListener("click", function () {
+        if (!retoma) return verFio(fio.id, item);
+        trocarDeConversa(acoes, abrir, function () { retomar(fio.id); });
+      });
+      item.appendChild(abrir);
+      if (retoma) {
+        var ver = botaoMenor(TM.lista.botao_ver, fio);
+        ver.addEventListener("click", function () { verFio(fio.id, item); });
+        acoes.appendChild(ver);
+      }
+    } else {
+      item.appendChild(C.no("p", null, diaEMes(fio.sai_em)));
     }
-    if (fio.data) {
-      var ver = botaoDaMemoria(TM.lista.botao_ver, false);
-      ver.addEventListener("click", function () { verFio(fio.id, item); });
-      acoes.appendChild(ver);
-    }
-    var apagarFio = botaoDaMemoria(TM.lista.botao_apagar, false);
-    apagarFio.addEventListener("click", function () { confirmarApagar(acoes, preencher(TM.lista.confirmar_apagar, { data: data }), { fio: fio.id }, TM.lista.apagada); });
+    var apagarFio = botaoMenor(TM.lista.botao_apagar, fio);
+    apagarFio.addEventListener("click", function () { confirmarApagar(acoes, apagarFio, preencher(TM.lista.confirmar_apagar, { data: data }), { fio: fio.id }, TM.lista.apagada); });
     acoes.appendChild(apagarFio);
     item.appendChild(acoes);
     return item;
   }
 
+  // As linhas do nome de uma conversa: o tema guardado (ou só a data, sem dizer por que o tema falta), o que ficou em
+  // aberto e as datas. `marca`: "span" dentro do botão da lista; "p" fora dele.
+  function tituloDoFio(fio) { return fio.tema ? comMaiuscula(fio.tema) : preencher(TM.lista.item_sem_tema, { data: diaEMes(fio.data) }); }
+  function nomeDoFio(fio, marca) {
+    var linhas = [C.no("strong", null, tituloDoFio(fio))];
+    var abertas = (fio.em_aberto || []).filter(function (rotulo) { return typeof rotulo === "string" && rotulo !== ""; });
+    if (abertas.length > 0) linhas.push(C.no(marca || "p", null, preencher(TM.lista.item_em_aberto, { duvidas: abertas.join("; ") })));
+    linhas.push(C.no(marca || "p", null, preencher(fio.perto_de_sair ? TM.lista.item_datas_perto_de_sair : TM.lista.item_datas, { data: diaEMes(fio.data), data_saida: diaEMes(fio.sai_em) })));
+    return linhas;
+  }
+  // "Ver" e "Apagar", pequenos; o nome acessível diz de qual conversa são.
+  function botaoMenor(texto, fio) {
+    var botao = C.no("button", "mem-fio__menor", texto);
+    botao.type = "button";
+    if (fio.data) botao.setAttribute("aria-label", texto + ": " + tituloDoFio(fio) + ", " + diaEMes(fio.data));
+    return botao;
+  }
+
+  // Sair da conversa da tela para outra (uma guardada ou uma nova): com pergunta dela ainda não guardada, pergunta antes.
+  // `botao`: o que ela tocou, para onde o foco volta em "Ficar nesta".
+  function trocarDeConversa(lugar, botao, acao) {
+    if (enviando || memoria.ocupada) return;
+    var temPergunta = turnos.some(function (turno) { return turno.papel === "pessoa"; });
+    if (!temPergunta) return acao();
+    var antiga = lugar.querySelector(".mem-confirmar");
+    if (antiga) lugar.removeChild(antiga);
+    var caixa = C.no("div", "mem-confirmar mem-trocar");
+    caixa.setAttribute("role", "group");
+    var aviso = C.no("p", null, TM.lista.trocar_aviso);
+    aviso.id = "mem-trocar-aviso";
+    caixa.setAttribute("aria-labelledby", "mem-trocar-aviso");
+    var outra = corpoDasGuardadas.querySelector(".mem-trocar");
+    if (outra) outra.parentNode.removeChild(outra);
+    caixa.appendChild(aviso);
+    var sim = botaoDaMemoria(TM.lista.trocar_sim, true);
+    var nao = botaoDaMemoria(TM.lista.trocar_nao, false);
+    caixa.appendChild(sim);
+    caixa.appendChild(nao);
+    lugar.appendChild(caixa);
+    sim.focus();
+    nao.addEventListener("click", function () {
+      lugar.removeChild(caixa);
+      botao.focus();
+    });
+    // Uma pergunta pode ter saído com a caixa aberta: espera a resposta dela.
+    sim.addEventListener("click", function () { if (!enviando && !memoria.ocupada) acao(); });
+  }
+  function novaConversa() {
+    encerrarConversa("", true);
+    campo.focus();
+  }
+
   function verFio(id, item) {
     pedirMemoria("/api/fios/ver", { fio: id }).then(function (resposta) {
-      if (!resposta.ok) return recusaDaMemoria(resposta, TM.lista.nao_abriu);
+      if (!resposta.ok) return recusaDaMemoria(resposta, TM.lista.nao_abriu, id);
       var antigo = item.querySelector(".mem-ver");
       if (antigo) item.removeChild(antigo);
       var caixa = C.no("div", "mem-ver");
       var cartao = resposta.json.cartao || {};
       if (cartao.onde_paramos) {
         caixa.appendChild(C.no("h3", null, TM.cartao.onde_paramos));
-        caixa.appendChild(C.no("p", null, cartao.onde_paramos));
+        caixa.appendChild(C.no("p", null, comMaiuscula(cartao.onde_paramos)));
       }
       [[TM.cartao.o_que_contou, cartao.contou], [TM.cartao.em_aberto, cartao.em_aberto]].forEach(function (parte) {
         if (!parte[1] || parte[1].length === 0) return;
@@ -1512,11 +1738,13 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
 
   // Apagar pede confirmação, na própria linha, e diz que não dá para desfazer. "Apagar tudo" e "Retirar a autorização"
   // não pedem senha (decisão 38): o servidor aceita sem o selo.
-  function confirmarApagar(lugar, pergunta, alvo, feito) {
+  // `botao`: o que ela tocou, para onde o foco volta no Cancelar.
+  function confirmarApagar(lugar, botao, pergunta, alvo, feito) {
     var antiga = lugar.querySelector(".mem-confirmar");
     if (antiga) lugar.removeChild(antiga);
     var caixa = C.no("div", "mem-confirmar");
     caixa.setAttribute("role", "group");
+    caixa.setAttribute("aria-label", pergunta);
     var texto = C.no("p", null, pergunta);
     caixa.appendChild(texto);
     var sim = botaoDaMemoria(TM.lista.botao_confirmar, true);
@@ -1525,32 +1753,51 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     caixa.appendChild(nao);
     lugar.appendChild(caixa);
     sim.focus();
-    nao.addEventListener("click", function () { lugar.removeChild(caixa); });
+    nao.addEventListener("click", function () {
+      lugar.removeChild(caixa);
+      botao.focus();
+    });
     sim.addEventListener("click", function () {
       sim.disabled = true;
       pedirMemoria("/api/fios/apagar", alvo).then(function (resposta) {
         if (!resposta.ok) {
           sim.disabled = false;
           if (resposta.json.erro === "selo_vencido") return pedirSenha();
-          return C.anunciar(statusDaMemoria, C.frase(resposta.json.erro), "");
+          return C.anunciar(statusDaLista, C.frase(resposta.json.erro), "");
         }
         // O fio desta aba sai junto, e a conversa retomada volta a ser uma conversa de hoje.
         if (alvo.tudo || alvo.fio === memoria.idDoFio) soltarFio();
         // "Apagar tudo" apaga também a autorização (a linha da conta, no banco): a próxima guarda pede autorizar de novo.
         if (alvo.tudo) memoria.autorizada = false;
-        C.anunciar(statusDaMemoria, feito, "ok");
+        C.anunciar(statusDaLista, feito, "ok");
         memoria.lida = false;
         atualizarBotoesDaMemoria();
-        if (alvo.tudo) desenharAutorizacao(true);
-        else desenharGuardadas();
+        document.getElementById("mem-guardadas-titulo").focus();
+        if (alvo.tudo) return desenharAutorizacao(true);
+        renovarFio();
+        desenharGuardadas();
       });
+    });
+  }
+
+  // Apagar outra conversa invalida o fio em uso (a época da conta sobe, no servidor): um Retomar da mesma conversa traz o
+  // fio novo, sem mexer na tela. Sem conseguir, a próxima resposta diz que o resumo saiu (memoriaDaResposta).
+  function renovarFio() {
+    var id = memoria.idDoFio;
+    if (!memoria.fio || !id || memoria.ocupada || enviando) return;
+    memoria.ocupada = true;
+    pedirMemoria("/api/fios/retomar", { fio: id }).then(function (resposta) {
+      memoria.ocupada = false;
+      if (!resposta.ok || memoria.idDoFio !== id) return;
+      memoria.fio = resposta.json.fio;
+      memoria.revisao = resposta.json.revisao;
     });
   }
 
   // `manterAviso`: depois de apagar tudo, a frase do apagado fica no status, e o formulário volta para uma nova autorização.
   function desenharAutorizacao(manterAviso) {
     esvaziar(corpoDasGuardadas);
-    if (!manterAviso) C.anunciar(statusDaMemoria, "", "");
+    if (!manterAviso) C.anunciar(statusDaLista, "", "");
     if (memoria.estado !== "disponivel") return corpoDasGuardadas.appendChild(C.no("p", "dica", TM.lista.vazia));
     var formulario = C.no("form", "mem-autorizacao");
     formulario.noValidate = true;
@@ -1582,13 +1829,13 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
           if (resposta.json.erro === "aceite_invalido") {
             caixa.checked = false;
             autorizar.disabled = true;
-            return C.anunciar(statusDaMemoria, TM.autorizacao.pagina_antiga, "");
+            return C.anunciar(statusDaLista, TM.autorizacao.pagina_antiga, "");
           }
           if (resposta.json.erro === "selo_vencido") return pedirSenha();
-          return recusaDaMemoria(resposta, TM.lista.nao_abriu);
+          return recusaDaMemoria(resposta, TM.lista.nao_abriu, true);
         }
         memoria.autorizada = true;
-        C.anunciar(statusDaMemoria, TM.autorizacao.autorizado, "ok");
+        C.anunciar(statusDaLista, TM.autorizacao.autorizado, "ok");
         atualizarBotoesDaMemoria();
         desenharGuardadas();
       });
@@ -1622,14 +1869,14 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     var lugarDoTudo = C.no("div", "acoes");
     lugarDoTudo.appendChild(tudo);
     formulario.appendChild(lugarDoTudo);
-    tudo.addEventListener("click", function () { confirmarApagar(lugarDoTudo, TM.lista.confirmar_apagar_tudo, { tudo: true }, TM.lista.apagadas); });
+    tudo.addEventListener("click", function () { confirmarApagar(lugarDoTudo, tudo, TM.lista.confirmar_apagar_tudo, { tudo: true }, TM.lista.apagadas); });
     corpoDasGuardadas.appendChild(formulario);
     campos[0].focus();
     formulario.addEventListener("submit", function (evento) {
       evento.preventDefault();
       if (campos[0].value.trim() === "" || campos[1].value === "") return (campos[0].value.trim() === "" ? campos[0] : campos[1]).focus();
       confirmar.disabled = true;
-      C.fichaDoTurnstile(caixaDoTurnstile, statusDaMemoria).then(function (ficha) {
+      C.fichaDoTurnstile(caixaDoTurnstile, statusDaLista).then(function (ficha) {
         return C.pedir("POST", "/api/fios/selo", { email: campos[0].value.trim(), senha: campos[1].value, turnstile: ficha }, token);
       }, function () {
         return { ok: false, json: { erro: "turnstile_invalido" } };
@@ -1638,10 +1885,16 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
         campos[1].value = "";
         if (!resposta.ok) {
           if (resposta.json.erro === "token_invalido") return semEntrada();
-          return C.anunciar(statusDaMemoria, C.frase(resposta.json.erro), "");
+          return C.anunciar(statusDaLista, C.frase(resposta.json.erro), "");
         }
         C.guardarSelo(resposta.json.selo);
-        C.anunciar(statusDaMemoria, "", "");
+        C.anunciar(statusDaLista, "", "");
+        if (memoria.guardarDepois) {
+          recolherGuardadas();
+          (botaoGuardar.hidden ? campo : botaoGuardar).focus();
+          if (enviando) return C.anunciar(statusDaMemoria, TM.lista.senha_confirmada, "");
+          return prepararCartao();
+        }
         lerSituacao(true);
       });
     });
@@ -1652,14 +1905,18 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
   function retomar(id) {
     if (memoria.ocupada || enviando) return;
     memoria.ocupada = true;
+    var daConversa = conversaDaTela;
     pedirMemoria("/api/fios/retomar", { fio: id }).then(function (resposta) {
       memoria.ocupada = false;
-      if (!resposta.ok) return recusaDaMemoria(resposta, TM.retomar.indisponivel);
+      if (daConversa !== conversaDaTela) return;
+      if (!resposta.ok) return recusaDaMemoria(resposta, TM.retomar.indisponivel, id);
       var dados = resposta.json;
+      conversaDaTela += 1;
       turnos = [];
       esvaziar(registro);
       fecharCartao();
       C.anunciar(status, "", "");
+      C.anunciar(statusDaMemoria, "", "");
       memoria.fio = dados.fio;
       memoria.idDoFio = id;
       memoria.revisao = dados.revisao;
@@ -1669,7 +1926,8 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
         mensagem("msg--assistente", AUTOR_DA_ASSISTENTE, fala.texto);
         turnos.push({ papel: "assistente", texto: fala.texto, assinatura: fala.assinatura });
       });
-      guardadas.open = false;
+      recolherGuardadas();
+      mostrarSeguir(dados.seguir);
       atualizarBotoesDaMemoria();
       mostrarTela("conversa", "campo");
     });
