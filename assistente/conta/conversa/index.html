@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-x5Rkot0XJWzkX+gAqxPTvZtuMTEdvpNGIJymu2EMV6s=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-NHlwjznBojii5qfJ7ekUSiVCfdH/9vligc3ep0WnUnM='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'self' blob:; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-BJ/87GVm3VcmNRc9UHyl79L84I/UXAczudvRdy6jw4c=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-acEpeRXNzFjTUz969fUuPJoE9rS7a51EZBiXoXxTSrQ='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'self' blob:; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -125,7 +125,8 @@ button.dia { cursor: pointer; }
 .mem-guardadas > div > .acoes { margin-top: .75rem; }
 .mem-fio { padding: .5rem 0; border-top: 1px solid var(--line); }
 .mem-fio:first-child { border-top: 0; }
-.mem-fio__abrir { display: block; width: 100%; min-height: 44px; padding: .5rem .7rem; border: 0; border-left: 3px solid transparent; border-radius: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.mem-fio__abrir { display: block; position: relative; width: 100%; min-height: 44px; padding: .5rem 2.2rem .5rem .7rem; border: 0; border-left: 3px solid transparent; border-radius: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.mem-fio__abrir::after { content: ""; position: absolute; top: 50%; right: .9rem; width: .55rem; height: .55rem; margin-top: -.35rem; border-top: 2px solid var(--rose-dark); border-right: 2px solid var(--rose-dark); -webkit-transform: rotate(45deg); transform: rotate(45deg); }
 .mem-fio__abrir:hover { background: var(--lavender-soft); }
 .mem-fio__abrir:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .mem-fio__abrir[aria-current="true"] { border-left-color: var(--rose); background: var(--lavender-soft); }
@@ -1430,7 +1431,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       tituloDoCartao();
       cartaoDaMemoria.appendChild(C.no("p", null, TM.cartao.tres_guardadas));
       var lista = C.no("ul", "registros");
-      (resposta.json.fios || []).forEach(function (fio) {
+      maisRecentePrimeiro(resposta.json.fios).forEach(function (fio) {
         var item = C.no("li", "registro-dia");
         nomeDoFio(fio).forEach(function (linha) { item.appendChild(linha); });
         var sai = botaoDaMemoria(TM.cartao.tres_guardadas_botao, false);
@@ -1509,7 +1510,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
         // O aviso aparece uma vez (decisão 40): visto, o servidor volta a marca a "não".
         pedirMemoria("/api/fios/aviso", {});
       }
-      var fios = dados.fios || [];
+      var fios = maisRecentePrimeiro(dados.fios);
       if (dados.estado === "guardada_sem_uso" && memoria.ate && fios.length > 0) corpoDasGuardadas.appendChild(C.no("p", null, preencher(TM.lista.fim_do_plano, { data_saida: diaEMes(memoria.ate) })));
       if (dados.estado === "disponivel") {
         var lugarDaNova = C.no("div", "acoes");
@@ -1535,6 +1536,14 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       }
       corpoDasGuardadas.appendChild(acoes);
     });
+  }
+
+  // A mais nova em cima; a que não abre (sem data) por último. O servidor só sabe o dia: as do mesmo dia ficam na ordem
+  // em que vieram (o índice desempata, porque o sort de navegador antigo não é estável).
+  function maisRecentePrimeiro(fios) {
+    return (fios || []).map(function (fio, i) { return { fio: fio, i: i, data: fio.data || "" }; })
+      .sort(function (a, b) { return a.data === b.data ? a.i - b.i : (a.data < b.data ? 1 : -1); })
+      .map(function (cada) { return cada.fio; });
   }
 
   function itemDaGuardada(fio, estado) {
