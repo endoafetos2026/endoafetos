@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-UmP3WOaJQrEni8YyXJi+S4gBYoHc2STgSBNgI+xLsrc=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-4fqMuzLamXW5N9OGVAOVbjbnlu2CulCH9lJ6Lrp7aNA='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'self' blob:; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-YOWSXTPSYkxbxl493THu8he9kcB9CeP0rdFFGmmLVRQ=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-4fqMuzLamXW5N9OGVAOVbjbnlu2CulCH9lJ6Lrp7aNA='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'self' blob:; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -198,7 +198,7 @@ button.dia { cursor: pointer; }
     </div>
   </section>
 
-  <!-- Diário ("bitácora" até 01/12; os ids ficaram com o nome de antes): só no plano Completo, com a autorização própria. Nada dele vai à inteligência artificial. -->
+  <!-- Diário ("bitácora" até 01/12; os ids ficaram com o nome de antes): nos três planos desde a regra de 23/12, com a autorização própria. Nada dele vai à inteligência artificial. As telas "fora do plano" e "leitura" só aparecem quando a API as diz. -->
   <section id="tela-bitacora" class="tela" aria-labelledby="titulo-bitacora" hidden>
     <h1 id="titulo-bitacora" tabindex="-1">Diário</h1>
     <p id="bit-carregando" class="dica" role="status" hidden>Carregando o seu diário.</p>
@@ -208,14 +208,14 @@ button.dia { cursor: pointer; }
     <div id="bit-fora" class="cartao" hidden>
       <h2>Um registro guiado do seu dia a dia</h2>
       <p>Em menos de um minuto, você registra a dor do dia, de 0 a 10, onde doeu, se estava menstruada, o que isso afetou e o remédio que tomou, com as suas palavras. Com os registros, você monta relatórios para levar à consulta.</p>
-      <p>O diário faz parte do plano Completo.</p>
-      <a class="btn" href="#plano">Conhecer o plano Completo</a>
+      <p>O diário não está aberto nesta conta agora.</p>
+      <a class="btn" href="#plano">Ver os planos</a>
       <a class="btn btn--contorno" href="../../demonstracao/" target="_blank" rel="noopener">Ver um exemplo (abre em outra aba)</a>
     </div>
 
     <div id="bit-em-breve" class="cartao" hidden>
       <h2>O diário <span class="em-breve">em breve</span></h2>
-      <p>O diário é um registro guiado de como você está no dia a dia, para montar relatórios para a consulta. Ele chega em breve no plano Completo.</p>
+      <p>O diário é um registro guiado de como você está no dia a dia, para montar relatórios para a consulta. Ele chega em breve.</p>
       <a class="btn btn--contorno" href="../../demonstracao/" target="_blank" rel="noopener">Ver um exemplo (abre em outra aba)</a>
     </div>
 
@@ -233,8 +233,8 @@ button.dia { cursor: pointer; }
 
     <!-- Depois do plano (02/12/2026, PLANO-MENSAL-RECORRENTE.md, 11.4): quem já usou lê e apaga; nada novo. -->
     <div id="bit-leitura" class="aviso aviso--breve" hidden>
-      <p>Seu diário está aberto para ler. O plano Completo terminou, então não dá para registrar nem corrigir; o que você escreveu continua aqui, e você pode apagar quando quiser. Use as setas para ver os meses anteriores.</p>
-      <a href="#plano">Ver o plano Completo</a>
+      <p>Seu diário está aberto só para ler. Nesta conta, agora não dá para registrar nem corrigir; o que você escreveu continua aqui, e você pode apagar quando quiser. Use as setas para ver os meses anteriores.</p>
+      <a href="#plano">Ver os planos</a>
     </div>
 
     <div id="bit-aberta" hidden>
@@ -330,7 +330,7 @@ button.dia { cursor: pointer; }
     <p id="bit-tudo-status" class="status" role="status" aria-live="polite"></p>
   </section>
 
-  <!-- Relatório pessoal para consulta (28/11/2026): até 4 novos por mês, um por semana (segunda a domingo), com a contagem renovada no dia 1; o PDF é desenhado no aparelho. O nome no PDF nunca sai da página. Desde 01/12 (pedido do Carlos), cada emissão desenha os dois PDFs, o do profissional e o de linguagem simples, com as sugestões de perguntas do modelo; e o cartão do contato e do agendamento com os profissionais cadastrados pela equipe fica "em breve". -->
+  <!-- Relatório pessoal para consulta (28/11/2026): desde a regra de 23/12, 1 novo por mês no gratuito, 3 no Essencial e 6 no Completo, no máximo 1, 1 e 2 por semana (segunda a domingo), com a contagem renovada no dia 1 (os números da conta vêm da API); o PDF é desenhado no aparelho. O nome no PDF nunca sai da página. Desde 01/12 (pedido do Carlos), cada emissão desenha os dois PDFs, o do profissional e o de linguagem simples, com as sugestões de perguntas do modelo; e o cartão do contato e do agendamento com os profissionais cadastrados pela equipe fica "em breve". -->
   <section id="tela-relatorio" class="tela" aria-labelledby="titulo-relatorio" hidden>
     <h1 id="titulo-relatorio" tabindex="-1">Relatório pessoal para consulta</h1>
     <p id="rel-carregando" class="dica" role="status" hidden>Carregando os seus relatórios.</p>
@@ -343,20 +343,20 @@ button.dia { cursor: pointer; }
       <p>O relatório ajuda você e o profissional de saúde a conversar sobre o que aconteceu entre uma consulta e outra, com base no que você registra no diário.</p>
       <ol class="fluxo" aria-label="Como funciona o relatório">
         <li class="fluxo__passo"><span class="fluxo__numero" aria-hidden="true">1</span><span class="fluxo__texto"><strong>Você registra o dia no diário.</strong> Em menos de um minuto, com as suas palavras.</span></li>
-        <li class="fluxo__passo"><span class="fluxo__numero" aria-hidden="true">2</span><span class="fluxo__texto"><strong>Antes da consulta, pede o relatório.</strong> Pode ser até um por semana, com as perguntas que você quer fazer.</span></li>
+        <li class="fluxo__passo"><span class="fluxo__numero" aria-hidden="true">2</span><span class="fluxo__texto"><strong>Antes da consulta, pede o relatório.</strong> Você escolhe o período e escreve as perguntas que quer fazer.</span></li>
         <li class="fluxo__passo"><span class="fluxo__numero" aria-hidden="true">3</span><span class="fluxo__texto"><strong>Saem dois PDFs, montados no seu aparelho.</strong> Um para o profissional de saúde e outro em linguagem simples, com sugestões de perguntas.</span></li>
         <li class="fluxo__passo"><span class="fluxo__numero" aria-hidden="true">4</span><span class="fluxo__texto"><strong>Você leva para a consulta.</strong> Mostra na tela, imprime ou compartilha, só quando quiser.</span></li>
       </ol>
-      <p>Os relatórios fazem parte do plano Completo: até 4 novos por mês, um por semana.</p>
-      <a class="btn" href="#plano">Conhecer o plano Completo</a>
+      <p>Os relatórios não estão abertos nesta conta agora.</p>
+      <a class="btn" href="#plano">Ver os planos</a>
     </div>
 
     <div id="rel-em-breve" class="cartao" hidden>
       <h2>O relatório <span class="em-breve">em breve</span></h2>
-      <p>O relatório para a consulta, montado com o diário, chega em breve no plano Completo: até 4 novos por mês, um por semana.</p>
+      <p>O relatório para a consulta, montado com o diário, chega em breve.</p>
       <ol class="fluxo" aria-label="Como funciona o relatório">
         <li class="fluxo__passo"><span class="fluxo__numero" aria-hidden="true">1</span><span class="fluxo__texto"><strong>Você registra o dia no diário.</strong> Em menos de um minuto, com as suas palavras.</span></li>
-        <li class="fluxo__passo"><span class="fluxo__numero" aria-hidden="true">2</span><span class="fluxo__texto"><strong>Antes da consulta, pede o relatório.</strong> Pode ser até um por semana, com as perguntas que você quer fazer.</span></li>
+        <li class="fluxo__passo"><span class="fluxo__numero" aria-hidden="true">2</span><span class="fluxo__texto"><strong>Antes da consulta, pede o relatório.</strong> Você escolhe o período e escreve as perguntas que quer fazer.</span></li>
         <li class="fluxo__passo"><span class="fluxo__numero" aria-hidden="true">3</span><span class="fluxo__texto"><strong>Saem dois PDFs, montados no seu aparelho.</strong> Um para o profissional de saúde e outro em linguagem simples, com sugestões de perguntas.</span></li>
         <li class="fluxo__passo"><span class="fluxo__numero" aria-hidden="true">4</span><span class="fluxo__texto"><strong>Você leva para a consulta.</strong> Mostra na tela, imprime ou compartilha, só quando quiser.</span></li>
       </ol>
@@ -369,8 +369,8 @@ button.dia { cursor: pointer; }
     </div>
 
     <div id="rel-leitura" class="aviso aviso--breve" hidden>
-      <p>Se você gerou relatórios, eles continuam aqui, para abrir e baixar quando quiser. O plano Completo terminou, então não dá para gerar um novo nem mudar as perguntas.</p>
-      <a href="#plano">Ver o plano Completo</a>
+      <p>Se você gerou relatórios, eles continuam aqui, para abrir e baixar quando quiser. Nesta conta, agora não dá para gerar um novo nem mudar as perguntas.</p>
+      <a href="#plano">Ver os planos</a>
     </div>
 
     <div id="rel-aberto" hidden>
@@ -447,7 +447,7 @@ button.dia { cursor: pointer; }
         </fieldset>
         <p id="rel-status" class="status" role="status" aria-live="polite"></p>
         <button id="rel-gerar" class="btn" type="submit" aria-describedby="rel-gerar-dica">Gerar o relatório e os dois PDFs</button>
-        <p id="rel-gerar-dica" class="dica">Cada relatório novo conta 1 dos 4 do mês, um por semana (de segunda a domingo); a contagem do mês recomeça no dia 1º. Se a semana fechar sem pedido, o relatório automático do tempo não relatado aparece na lista. Gerar os PDFs de novo de um relatório da lista não conta.</p>
+        <p id="rel-gerar-dica" class="dica">A contagem do mês recomeça no dia 1º. Gerar os PDFs de novo de um relatório da lista não conta.</p>
       </form>
 
       <div class="cartao">
@@ -483,6 +483,8 @@ button.dia { cursor: pointer; }
           <li>3 perguntas escritas por semana</li>
           <li>Renovam toda sexta-feira, às 00h01</li>
           <li>Nada da conversa fica guardado</li>
+          <li>Diário para registrar o dia a dia</li>
+          <li>1 relatório por mês, para levar à consulta</li>
         </ul>
         <p id="selo-gratuito" class="selo" hidden></p>
         <button id="escolher-gratuito" class="btn btn--contorno" type="button">Escolher o Gratuito</button>
@@ -494,6 +496,8 @@ button.dia { cursor: pointer; }
           <li>70 perguntas escritas por semana</li>
           <li>Todas liberadas desde o começo da semana</li>
           <li>Renovam toda sexta-feira, às 00h01</li>
+          <li>Diário para registrar o dia a dia</li>
+          <li>Até 3 relatórios por mês, no máximo 1 por semana, para levar à consulta</li>
         </ul>
         <p id="selo-essencial" class="selo" hidden></p>
         <button id="escolher-essencial" class="btn" type="button">Escolher o Essencial</button>
@@ -504,7 +508,7 @@ button.dia { cursor: pointer; }
         <ul class="itens">
           <li>105 perguntas escritas por semana, na mesma regra do Essencial</li>
           <li>Diário para registrar o dia a dia</li>
-          <li>Até 4 relatórios por mês, um por semana, para levar à consulta</li>
+          <li>Até 6 relatórios por mês, no máximo 2 por semana, para levar à consulta</li>
         </ul>
         <p id="selo-completo" class="selo" hidden></p>
         <button id="escolher-completo" class="btn" type="button">Escolher o Completo</button>
@@ -542,7 +546,7 @@ button.dia { cursor: pointer; }
   </nav>
   <!-- ==== CANAIS:FIM ==== -->
 </main>
-<script src="../../comum/conta.js?v=cef7bc88ac"></script>
+<script src="../../comum/conta.js?v=e25f092ca5"></script>
 <script>
 /* ==== AUTOR:INICIO ==== */
 // Autor das falas da assistente. Gerado a partir da identidade: nao edite o que esta entre os marcadores.
@@ -2519,7 +2523,9 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.0","mar
   // ----- Relatório pessoal para consulta (28/11/2026). Decisões do Carlos: "o pdf é desenhado no aparelho, o relatório
   // é da pessoa"; à noite, até 4 relatórios novos por mês, um por semana (segunda a domingo), com a contagem do mês
   // renovada no dia 1; a semana que fecha sem pedido ganha o relatório automático do tempo não relatado; e a pessoa
-  // pode escolher o período. O Worker entrega só o modelo (contas sem
+  // pode escolher o período. 23/12 (decisões do Carlos): na conta da regra por plano, os máximos do mês e da semana são
+  // os do plano (1, 3 ou 6 por mês; até 2 por semana no Completo), e a API manda "por_semana" e "usados_na_semana". Sem
+  // esses campos (Worker de antes ou chave desligada), vale um por semana. O Worker entrega só o modelo (contas sem
   // inteligência artificial, com a data e a hora de cada emissão); o PDF é desenhado aqui, com os arquivos de
   // relatorio/ (carregados só na hora), e só sai do aparelho quando a pessoa baixa ou compartilha.
 
@@ -2560,15 +2566,22 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.0","mar
   };
 
   // Como a bitácora: `lidaEm` é o dia do aparelho em que a lista foi lida (o contador é do mês e a vaga, da semana),
-  // e cada leitura leva um número, para a resposta velha não sobrescrever a nova.
+  // e cada leitura leva um número, para a resposta velha não sobrescrever a nova. `porSemana` é null fora da regra por
+  // plano (23/12).
   function relatoriosNovos() {
-    return { carregada: false, carregando: false, lidaEm: null, modo: null, consentido: true, porMes: 4, usados: 0, restantes: 4, semana: null, podeGerar: false, automatico: null, lista: [], gerando: false, emitindo: false, relendo: false, releitura: null };
+    return { carregada: false, carregando: false, lidaEm: null, modo: null, regra: null, anterior: null, consentido: true, porMes: 4, usados: 0, restantes: 4, porSemana: null, usadosNaSemana: 0, semana: null, podeGerar: false, automatico: null, lista: [], gerando: false, emitindo: false, relendo: false, releitura: null };
   }
   var rel = relatoriosNovos();
   // Sobe a cada mudança nos dados da lista: só então a lista se refaz (o editor aberto não perde o que foi digitado).
   var versaoDaLista = 0;
   var leiturasDosRelatorios = 0;
   var relTentar = document.getElementById("rel-tentar");
+
+  // Os limites que a conta diz agora. Na regra por plano, os três planos têm o relatório aberto, e só os números contam
+  // que o plano mudou com a página aberta (23/12).
+  function regraDaConta() {
+    return conta ? conta.relatorios_por_mes + "/" + conta.relatorios_por_semana : null;
+  }
 
   function abrirRelatorio() {
     var estado = conta ? conta.relatorio : null;
@@ -2586,7 +2599,12 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.0","mar
       return;
     }
     // O plano acabou, ou voltou, depois da leitura da lista: ela é lida de novo (na leitura, sem vaga nem perguntas a mudar).
-    if (rel.carregada && rel.modo !== estado) rel = relatoriosNovos();
+    if (rel.carregada && (rel.modo !== estado || (rel.regra !== regraDaConta() && !rel.gerando && !rel.emitindo && !rel.relendo))) {
+      // Só os números mudaram: se a lista vier igual, ela não se refaz, e o editor aberto fica com o que foi digitado.
+      var listaDeAntes = rel.modo === estado ? rel.lista : null;
+      rel = relatoriosNovos();
+      rel.anterior = listaDeAntes;
+    }
     if (!rel.carregada) {
       relAberto.hidden = true;
       return carregarRelatorios();
@@ -2605,10 +2623,16 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.0","mar
   function periodoValido(valor) {
     return valor && typeof valor === "object" && typeof valor.inicio === "string" && DIA_ISO.test(valor.inicio) && typeof valor.fim === "string" && DIA_ISO.test(valor.fim) ? { inicio: valor.inicio, fim: valor.fim } : null;
   }
-  // A vaga da semana como o servidor a manda: {inicio, fim, usada, proximaEm}, ou null fora da forma.
+  // A vaga da semana como o servidor a manda: {inicio, fim, usada, proximaEm}, ou null fora da forma. "usada" quer dizer
+  // "sem vaga nesta semana", nas duas regras.
   function semanaDoServidor(valor) {
     var semana = valor && typeof valor === "object" && periodoValido(valor) ? valor : null;
     return semana ? { inicio: semana.inicio, fim: semana.fim, usada: semana.usada === true, proximaEm: typeof semana.proxima_em === "string" && DIA_ISO.test(semana.proxima_em) ? semana.proxima_em : null } : null;
+  }
+  // Quantos cabem na semana e quantos ela já tem (23/12): só na conta da regra por plano.
+  function contaDaSemana(dados) {
+    rel.porSemana = numero(dados.por_semana) !== null && dados.por_semana > 0 ? dados.por_semana : null;
+    rel.usadosNaSemana = rel.porSemana !== null && numero(dados.usados_na_semana) !== null ? dados.usados_na_semana : 0;
   }
   function perguntasValidas(valor) {
     return (Array.isArray(valor) ? valor : []).filter(function (p) { return typeof p === "string" && p !== ""; }).slice(0, 5);
@@ -2632,6 +2656,8 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.0","mar
     var alvo = rel;
     var numeroDaLeitura = ++leiturasDosRelatorios;
     alvo.carregando = true;
+    // Na hora do pedido, e não da resposta: a resposta velha não passa por lida com o plano novo.
+    alvo.regra = regraDaConta();
     // Enquanto a lista não volta, o Gerar espera: um erro dele leria esta lista, que pode ter saído antes de gravar.
     relGerar.disabled = true;
     document.getElementById("rel-carregando").hidden = false;
@@ -2663,11 +2689,13 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.0","mar
       rel.usados = numero(dados.usados_no_mes) !== null ? dados.usados_no_mes : 0;
       rel.restantes = numero(dados.restantes_no_mes) !== null ? dados.restantes_no_mes : Math.max(0, rel.porMes - rel.usados);
       rel.semana = semanaDoServidor(dados.semana);
+      contaDaSemana(dados);
       rel.podeGerar = typeof dados.pode_gerar === "boolean" ? dados.pode_gerar : rel.restantes > 0;
       rel.automatico = periodoValido(dados.periodo_automatico);
       var lista = (Array.isArray(dados.lista) ? dados.lista : []).filter(function (item) { return item && typeof item.id === "string"; }).map(itemDaLista);
       // Na releitura, a lista só se refaz se os dados mudaram: o editor aberto não perde o que foi digitado.
-      if (!releitura || JSON.stringify(lista) !== JSON.stringify(rel.lista)) versaoDaLista += 1;
+      if (!(releitura || rel.anterior) || JSON.stringify(lista) !== JSON.stringify(rel.anterior || rel.lista)) versaoDaLista += 1;
+      rel.anterior = null;
       rel.lista = lista;
       if (releitura && rel.lista.some(function (item) { return !releitura.ids[item.id] && ehOPedido(item, releitura); })) {
         C.anunciar(relStatus, "O relatório foi guardado e está na lista abaixo. Toque em Gerar os PDFs nele.", "");
@@ -2700,22 +2728,55 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.0","mar
     if (pedido.modo === "personalizado") return item.origem === "personalizado" && item.inicio === pedido.inicio && item.fim === pedido.fim;
     return item.origem === "pedido";
   }
-  var ERROS_QUE_RELEEM = ["semana_usada", "rede", "indisponivel", "erro_interno"];
+  // "periodo_repetido" (23/12): o mesmo período já virou relatório nesta semana, por outro aparelho ou por um toque a mais.
+  var ERROS_QUE_RELEEM = ["semana_usada", "periodo_repetido", "rede", "indisponivel", "erro_interno"];
 
+  // O plano com um relatório por mês (o gratuito, na regra de 23/12): a contagem é uma frase só. O da semana que virou o
+  // mês pode segurar a vaga por alguns dias, com o do mês ainda livre.
+  function textoDoUnicoDoMes() {
+    var q = rel.semana;
+    if (rel.restantes <= 0) return "O relatório novo deste mês já foi feito; a contagem recomeça no dia 1º do mês que vem.";
+    if (q && q.usada) return "O relatório novo deste mês fica disponível " + (q.proximaEm ? "em " + comAno(q.proximaEm) : "na semana que vem") + ": o desta semana (" + curta(q.inicio) + " a " + curta(q.fim) + ") já foi feito.";
+    return "O relatório novo deste mês está disponível.";
+  }
+  // A semana em que cabe mais de um (o Completo, na regra de 23/12): quantos já saíram e se ainda cabe outro.
+  function textoDaSemanaComVarias(q, trecho) {
+    if (q.usada) return " Os " + rel.porSemana + " desta semana (" + trecho + ") já foram feitos" + (q.proximaEm ? "; o próximo fica disponível em " + comAno(q.proximaEm) + "." : ".");
+    if (rel.restantes <= 0) return "";
+    if (rel.usadosNaSemana > 0) return " Nesta semana (" + trecho + "), você já tem " + rel.usadosNaSemana + " de " + rel.porSemana + ": ainda cabe mais um.";
+    return rel.restantes === 1 ? " Nesta semana (" + trecho + "), ainda cabe um." : " Nesta semana (" + trecho + "), cabem até " + rel.porSemana + ".";
+  }
   function textoDaContagem() {
-    var texto = "Relatórios novos deste mês: " + rel.usados + " de " + rel.porMes + ".";
+    if (rel.porSemana !== null && rel.porMes === 1) return textoDoUnicoDoMes();
+    // Mais do que o plano dá: ela fez quando tinha outro plano, neste mesmo mês.
+    var texto = rel.usados > rel.porMes
+      ? "Você já fez " + rel.usados + " relatórios novos neste mês; o seu plano de agora tem até " + rel.porMes + " por mês."
+      : "Relatórios novos deste mês: " + rel.usados + " de " + rel.porMes + ".";
     var q = rel.semana;
     if (q) {
       var trecho = curta(q.inicio) + " a " + curta(q.fim);
-      if (q.usada) texto += " O desta semana (" + trecho + ") já foi feito" + (q.proximaEm ? "; o próximo fica disponível em " + comAno(q.proximaEm) + "." : ".");
+      if (rel.porSemana !== null && rel.porSemana > 1) texto += textoDaSemanaComVarias(q, trecho);
+      else if (q.usada) texto += " O desta semana (" + trecho + ") já foi feito" + (q.proximaEm ? "; o próximo fica disponível em " + comAno(q.proximaEm) + "." : ".");
       else if (rel.restantes > 0) texto += " O desta semana (" + trecho + ") está disponível.";
     }
     if (rel.restantes <= 0) texto += " Os deste mês já foram usados; a contagem recomeça no dia 1º do mês que vem.";
     return texto;
   }
 
+  // O que conta e o que não conta, embaixo do Gerar, com os números desta conta. O automático nunca toma a vaga da
+  // semana atual: com um só por mês, ele só entra quando o mês vira sem pedido.
+  function textoDaDica() {
+    var fim = " Gerar os PDFs de novo de um relatório da lista não conta.";
+    if (rel.porSemana !== null && rel.porMes === 1) {
+      return "Cabe 1 relatório novo por mês; a contagem recomeça no dia 1º. Se o mês virar sem pedido, o relatório automático do tempo não relatado pode aparecer na lista." + fim;
+    }
+    return "Cada relatório novo conta 1 dos " + rel.porMes + " do mês, " + (rel.porSemana === null ? "um" : "no máximo " + rel.porSemana) + " por semana (de segunda a domingo); a contagem do mês recomeça no dia 1º. Se a semana fechar sem pedido, o relatório automático do tempo não relatado "
+      + (rel.porSemana === null ? "aparece na lista." : "pode aparecer na lista.") + fim;
+  }
+
   function desenharRelatorios() {
     document.getElementById("rel-contagem").textContent = textoDaContagem();
+    document.getElementById("rel-gerar-dica").textContent = textoDaDica();
     relGerar.disabled = !rel.podeGerar || rel.gerando || rel.relendo || rel.carregando;
     if (rel.automatico) {
       relAutomaticoTexto.textContent = "De " + comAno(rel.automatico.inicio) + " a " + comAno(rel.automatico.fim) + ": o tempo ainda não relatado.";
@@ -2835,7 +2896,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.0","mar
       if (!rel.automatico) return C.anunciar(relStatus, "Não há registro novo desde o último relatório. Escolha o período para gerar.", "");
       corpo.modo = "automatico";
     }
-    if (rel.restantes <= 0) return C.anunciar(relStatus, C.frase("limite_de_relatorios"), "");
+    if (rel.restantes <= 0) return C.anunciar(relStatus, fraseDoLimite(), "");
     if (rel.semana && rel.semana.usada) return C.anunciar(relStatus, fraseDaSemanaUsada(), "");
     rel.gerando = true;
     relGerar.disabled = true;
@@ -2848,16 +2909,25 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.0","mar
         rel.gerando = false;
         var erro = resposta.json.erro;
         if (erro === "limite_de_relatorios") {
+          if (numero(resposta.json.por_mes) !== null) rel.porMes = resposta.json.por_mes;
           rel.restantes = 0;
           rel.usados = rel.porMes;
           rel.podeGerar = false;
           desenharRelatorios();
+          C.anunciar(relStatus, fraseDoLimite(), "");
+          // Na regra por plano, o limite vem antes de qualquer outra recusa: o último do mês pode ter sido guardado sem a
+          // resposta chegar.
+          if (rel.porSemana !== null && podeReler()) relerDepoisDoGerar(corpo);
+          return;
         }
         if (erro === "semana_usada") {
           if (rel.semana) {
             rel.semana.usada = true;
             if (typeof resposta.json.proxima_em === "string" && DIA_ISO.test(resposta.json.proxima_em)) rel.semana.proximaEm = resposta.json.proxima_em;
           }
+          // O plano pode ter mudado depois da leitura: o máximo da semana é o que o servidor diz agora.
+          if (numero(resposta.json.por_semana) !== null) rel.porSemana = resposta.json.por_semana;
+          if (rel.porSemana !== null) rel.usadosNaSemana = Math.max(rel.usadosNaSemana, rel.porSemana);
           rel.podeGerar = false;
           desenharRelatorios();
           C.anunciar(relStatus, fraseDaSemanaUsada(), "");
@@ -2868,7 +2938,10 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.0","mar
           rel.automatico = null;
           desenharRelatorios();
           relGerar.disabled = !rel.podeGerar;
-          return C.anunciar(relStatus, "Não há registro novo desde o último relatório. Escolha o período para gerar.", "");
+          C.anunciar(relStatus, "Não há registro novo desde o último relatório. Escolha o período para gerar.", "");
+          // Na regra por plano, o pedido de antes pode ter sido guardado sem a resposta chegar: a lista mostra.
+          if (rel.porSemana !== null && podeReler()) relerDepoisDoGerar(corpo);
+          return;
         }
         relGerar.disabled = !rel.podeGerar;
         recusaDaBitacora(resposta, relStatus);
@@ -2877,12 +2950,17 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.0","mar
       }
       var dados = resposta.json;
       rel.restantes = numero(dados.restantes_no_mes) !== null ? dados.restantes_no_mes : Math.max(0, rel.restantes - 1);
-      rel.usados = Math.max(0, rel.porMes - rel.restantes);
+      if (numero(dados.por_mes) !== null) rel.porMes = dados.por_mes;
+      rel.usados = numero(dados.usados_no_mes) !== null ? dados.usados_no_mes : Math.max(0, rel.porMes - rel.restantes);
       // A semana que o servidor devolve já diz a próxima vaga (com o último do mês, o dia 1 do mês seguinte).
       rel.semana = semanaDoServidor(dados.semana) || rel.semana;
-      if (rel.semana) rel.semana.usada = true;
-      rel.podeGerar = false;
-      rel.automatico = null;
+      contaDaSemana(dados);
+      // Sem "por_semana", a vaga é uma só, e este a gastou. Na regra por plano, "usada" vem do servidor: no Completo, o
+      // primeiro da semana deixa lugar para mais um (23/12).
+      if (rel.semana && rel.porSemana === null) rel.semana.usada = true;
+      rel.podeGerar = rel.porSemana !== null && rel.restantes > 0 && Boolean(rel.semana) && !rel.semana.usada;
+      // O tempo que ainda falta relatar, na regra por plano; fora dela, o campo não vem e a vaga já acabou.
+      rel.automatico = periodoValido(dados.periodo_automatico);
       if (dados.relatorio && typeof dados.relatorio.id === "string") {
         rel.lista.unshift(itemDaLista(dados.relatorio));
         versaoDaLista += 1;
@@ -2898,9 +2976,14 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.0","mar
     });
   });
 
+  // O limite do mês com o número desta conta (23/12): 1, 3 ou 6 pelo plano; 4 na regra de antes.
+  function fraseDoLimite() {
+    if (!(rel.porMes > 0)) return C.frase("limite_de_relatorios");
+    return (rel.porMes === 1 ? "Você já gerou o relatório deste mês." : "Você já gerou os " + rel.porMes + " relatórios deste mês.") + " A contagem recomeça no dia 1º do mês que vem.";
+  }
   function fraseDaSemanaUsada() {
     var proxima = rel.semana && rel.semana.proximaEm ? " O próximo fica disponível em " + comAno(rel.semana.proximaEm) + "." : "";
-    return "O relatório novo desta semana já foi feito." + proxima + " Você pode gerar de novo os dois PDFs dos relatórios da lista, sem gastar a vaga.";
+    return (rel.porSemana !== null && rel.porSemana > 1 ? "Os " + rel.porSemana + " relatórios novos desta semana já foram feitos." : "O relatório novo desta semana já foi feito.") + proxima + " Você pode gerar de novo os dois PDFs dos relatórios da lista, sem gastar a vaga.";
   }
 
   relLista.addEventListener("click", function (evento) {
