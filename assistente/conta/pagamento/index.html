@@ -312,7 +312,7 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
       </div>
       <div class="cartao">
         <h3>Suspender a assinatura</h3>
-        <p>Nada mais é cobrado, e a conta volta ao plano gratuito agora. O que você já guardou continua com você.</p>
+        <p>Nada mais é cobrado, e a conta volta ao plano gratuito agora. O seu diário e os seus relatórios continuam com você.</p>
         <button id="resolver-suspender" class="btn btn--contorno" type="button" aria-controls="resolver-suspender-confirma">Suspender a assinatura</button>
         <div id="resolver-suspender-confirma" hidden>
           <p id="resolver-suspender-pergunta" class="aviso" tabindex="-1">Confirma a suspensão? Para voltar, é preciso assinar de novo.</p>
@@ -2006,7 +2006,7 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
   // O prazo dos 7 dias acabou, depois de meses pagos.
   function assinaturaAcabou() {
     largarAssinatura();
-    mostrarResultado("Assinatura encerrada", "O prazo para resolver o pagamento terminou, e a assinatura foi encerrada. Nada mais será cobrado. O que você já guardou continua com você.", "", "recomecar");
+    mostrarResultado("Assinatura encerrada", "O prazo para resolver o pagamento terminou, e a assinatura foi encerrada. Nada mais será cobrado. O seu diário e os seus relatórios continuam com você.", "", "recomecar");
   }
   // Ela não está mais ligada, e esta página não sabe por quê (suspensa ou reembolsada em outra tela, ou não chegou ao Mercado
   // Pago): nada se afirma sobre cobrança.
