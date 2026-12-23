@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-3gDQ41DBBfUjNih+edDwiXe43mFK9dfFKthcdvtt2dY=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-9SsLKP8lS08D2sNphMIeis7GnJ0LyzczWTtH+BAz1so='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-EAfV2HlOeCzAtM9QnptnMsc34NgbpQ6/pwkzxREosbo=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-9SsLKP8lS08D2sNphMIeis7GnJ0LyzczWTtH+BAz1so='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -633,7 +633,7 @@
 
   // ----- Conversas guardadas (memória da conversa, Etapa 4, D9; decisão 38): "Apagar minhas conversas guardadas agora",
   // num bloco próprio, fora de Meus pagamentos. Aparece para toda conta que a memória cobre (/api/conta traz "memoria":
-  // "disponivel" ou "guardada_sem_uso"), tenha ela guardado algo ou não: o bloco não diz se havia conversas, nem quantas,
+  // "disponivel", "guardada_sem_uso" ou "so_apagar"), tenha ela guardado algo ou não: o bloco não diz se havia conversas, nem quantas,
   // nem o tema. Sem o campo (a memória desligada, ou a leitura falhou), o bloco some. Vale também com o aceite dos
   // documentos pendente: o servidor aceita o apagar só com a entrada da conta. A confirmação é na própria linha; o selo
   // vai junto quando houver. Em erro, a frase nunca diz que apagou. Os textos são os de worker/dados/memoria-textos.
@@ -662,7 +662,7 @@
   }
   // A conta relida (depois do reembolso ou da suspensão) não mexe num apagar em andamento.
   function mostrarGuardadas(conta) {
-    var coberta = conta.memoria === "disponivel" || conta.memoria === "guardada_sem_uso";
+    var coberta = conta.memoria === "disponivel" || conta.memoria === "guardada_sem_uso" || conta.memoria === "so_apagar";
     if (!coberta) return esconderGuardadas();
     blocoDasGuardadas.hidden = false;
   }

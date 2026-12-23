@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-jQFxOugLSrBSy468w8GP+4dIB2nxjMjxm2kcPtwyUTA=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-ygyHQ5NimXj9oETY4caTuAF0nTpkx/mZyPO6lTP9ImU='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-iKWbS1OU1VW5y6ZS21Lbm7hvyY8qFTdmyrmc6UmKNd0=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-ygyHQ5NimXj9oETY4caTuAF0nTpkx/mZyPO6lTP9ImU='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- remover quando o conteúdo for assinado -->
@@ -944,7 +944,7 @@ const CONFIG = {
   // servidor (TEXTO_LIVRE desligado na producao).
   conversa_sem_conta: false,
   // Termo de Uso e Politica de Privacidade: o PDF da versao em vigor de cada um fica neste caminho. A 1.0 (termo-1.0 e
-  // politica-1.0) e de 03/12/2026; a 1.1 (termo-1.1 e politica-1.1, as conversas guardadas) foi preparada em 16/12/2026
+  // politica-1.0) e de 03/12/2026; a 1.1 (termo-1.1 e politica-1.1) foi preparada em 16/12/2026 e 23/12/2026
   // e entra junto com a troca da versao no servidor. Versao nova troca o arquivo aqui, a versao no servidor e o resumo
   // em TEXTOS.novo_aceite.mudancas.
   documentos: {
@@ -1101,21 +1101,27 @@ const TEXTOS = {
         "As respostas do teste rápido de sintomas ficam só no seu aparelho.",
         "Os dados da compra e da nota fiscal ficam guardados por 5 anos, por exigência da lei."
       ],
-      // 16/12/2026 (Etapa 4 da memoria da conversa): a versao 1.1 do Termo e da Politica descreve as conversas
-      // guardadas. O texto e o dos textos fixos do desenho da Etapa 4, igual ao resumo dos documentos 1.1.
+      // A versao 1.1 do Termo e da Politica: conversas guardadas (16/12/2026), diario e relatorios em todos os planos,
+      // areas novas, calendario e deteccao de risco (23/12/2026). Igual ao resumo dos documentos 1.1.
       "termo-1.1": [
+        "A assistente agora fala de saúde da mulher, do ciclo à menopausa, e não só de endometriose. O conteúdo está em revisão pelas profissionais de saúde e pode mudar. Ela continua sem fazer diagnóstico, sem indicar remédio e sem substituir consulta ou emergência.",
         "Conversas guardadas, nos planos Essencial e Completo: com a sua autorização, no fim de uma conversa você pode guardar um resumo curto, que confere antes, para retomar depois. O texto da conversa não fica guardado, e alguns assuntos não entram, por cuidado.",
         "São até 3 conversas. Cada uma sai 60 dias depois da última vez que você a retomou ou guardou, e no máximo 90 dias depois de guardada. Você apaga uma ou todas quando quiser, na sua conta; apagar todas também retira a autorização.",
         "Quando o plano pago termina, você pode ver e apagar o que guardou por até 30 dias, sem retomar; se voltar a um plano pago nesse prazo, pode retomar de novo. Depois, tudo é apagado. Se um reembolso, estorno ou contestação encerrar o plano pago, tudo é apagado na hora.",
         "O diário agora existe nos três planos. Relatórios novos por mês: 1 no gratuito, até 3 no Essencial e até 6 no Completo; no máximo 1 por semana, ou 2 no Completo.",
-        "Quando um plano pago termina, o diário continua: você segue registrando no plano gratuito, com o limite de relatórios dele."
+        "Novo: o calendário menstrual, nos três planos, com autorização própria. Ele guarda e mostra as datas que você marca. Não prevê a menstruação nem o período fértil e não serve para evitar nem para planejar gravidez.",
+        "Quando um plano pago termina, o diário e o calendário continuam: você segue registrando no plano gratuito, com o limite de relatórios dele.",
+        "A assistente procura também sinais de alerta na gravidez e depois do parto, para mostrar canais de ajuda. Essa detecção pode falhar: em emergência, ligue 192."
       ],
       "politica-1.1": [
         "Novo dado: o resumo das conversas que você guardar (o tema, até 3 coisas que você contou, até 2 dúvidas em aberto e a data). Pode incluir informação de saúde. Fica cifrado, ligado à sua conta, e não aparece no painel da equipe.",
         "Quando você retoma uma conversa, o resumo vai junto com as suas perguntas para a Maritaca AI, o serviço que gera as respostas, que não usa o conteúdo para treinar modelos.",
-        "Guardar pede uma autorização própria, separada deste aceite. Retirar a autorização apaga tudo, e a assistente continua funcionando; apagar todas também retira a autorização. A seção 7 agora mostra os prazos das conversas guardadas e em quanto tempo o que você apaga some das cópias de segurança.",
+        "Guardar pede uma autorização própria, separada deste aceite. Retirar a autorização apaga tudo, e a assistente continua funcionando; apagar todas também retira a autorização. A seção 7 agora mostra os prazos das conversas guardadas e diz o que acontece nas cópias de segurança com o que você apaga.",
+        "Novo dado: as datas que você marcar no calendário menstrual. Ficam cifradas, ligadas à sua conta, não vão para a inteligência artificial e não aparecem no painel da equipe. Guardamos os últimos 24 meses e o mês atual. Se você ficar 24 meses sem abrir, tudo é apagado, e você apaga antes quando quiser.",
         "No plano gratuito, se você usou o diário no mês anterior, pode chegar um e-mail de aviso, no máximo um por mês, sem nada do que você registrou. Ele sai por um serviço fora do Brasil, e você para de receber quando quiser.",
-        "O texto agora diz o que fica cifrado: o conteúdo do diário e as suas perguntas. As datas dos registros e dos relatórios ficam sem cifra, ligadas à sua conta."
+        "O texto agora diz o que fica cifrado: o conteúdo do diário e as suas perguntas. As datas dos registros do diário e dos relatórios ficam sem cifra, ligadas à sua conta.",
+        "As suas palavras no diário também passam pela regra que procura sinais de risco, para mostrar os canais de ajuda. O resultado não é guardado com o registro.",
+        "Em todos os planos, contamos só os temas de endometriose e os alertas de segurança. O número de respostas é contado nos planos pagos e nos acessos de instituições. Os temas das áreas novas, como gravidez e ciclo, não são contados."
       ],
       // 09/12/2026: texto novo do consentimento de saude (o nome da Maritaca AI e o que e cifrado de verdade).
       "consentimento-saude-1.0": [
@@ -1151,7 +1157,7 @@ const TEXTOS = {
   // conversa continua valendo nao escrever o nome completo. A caixa de 18 anos fica separada do aceite.
   cadastro: {
     aceite: "A {assistente} é uma assistente de inteligência artificial. Ela informa e acolhe, mas não faz diagnóstico, não interpreta exames e não indica remédios. O que você escrever na conversa é enviado a um serviço de inteligência artificial para gerar a resposta e pode ser processado fora do Brasil, e a conversa não é guardada. Na conversa, não escreva seu nome completo, documentos nem laudos. Não é um canal de urgência: em emergência de saúde, ligue 192.",
-    finalidade: "Pedimos o nome completo e o e-mail para identificar o seu cadastro, contar as 3 perguntas do dia e atender pedidos sobre os seus dados. Eles não vão para a inteligência artificial.",
+    finalidade: "Pedimos o nome completo e o e-mail para identificar o seu cadastro, contar as 3 perguntas da semana e atender pedidos sobre os seus dados. Eles não vão para a inteligência artificial.",
     nome_rotulo: "Nome completo",
     email_rotulo: "E-mail",
     caixa_aceite: "Li e concordo",
@@ -1266,7 +1272,7 @@ const TEXTOS = {
     conheca_texto: "Um espaço de informação, acolhimento e conexão. Venha conhecer nossa proposta, conversar com nossa equipe e descobrir como podemos caminhar juntas.",
     ofertas_intro: "A {assistente} pode acompanhar você de dois jeitos:",
     ofertas: [
-      { titulo: "Apoio educativo no dia a dia", texto: "Para tirar dúvidas sobre endometriose quando você precisar, com conteúdo educativo preparado pela equipe da EndoAfetos." },
+      { titulo: "Apoio educativo no dia a dia", texto: "Para tirar dúvidas sobre endometriose e saúde da mulher quando você precisar, com conteúdo educativo em revisão pelas profissionais de saúde." },
       { titulo: "Diário, calendário e relatório para a consulta (em todos os planos)", texto: "Para registrar como você está no dia a dia, marcar os dias de menstruação e gerar um relatório que ajuda na consulta médica ou no atendimento profissional." }
     ],
     conheca_botao: "Conhecer a EndoAfetos",
