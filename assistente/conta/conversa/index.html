@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-NA+3eBJEZBYdVlDVdFRIzV7d0b7AZIrDmM6nFeCCaB4=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-sNmNLk2U/h3YecUu/PXAKN1Ekf4Mzxd1pu+1GG+LGj8='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'self' blob:; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-bP1rwOKxgA8fPMzLJ/JCpqL9y5exL2zMu5DvYURW7os=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-sNmNLk2U/h3YecUu/PXAKN1Ekf4Mzxd1pu+1GG+LGj8='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'self' blob:; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -189,7 +189,7 @@ button.dia { cursor: pointer; }
     <h1 id="titulo-conversa" tabindex="-1">Conversa</h1>
     <!-- A faixa do atraso (E3 do mensal recorrente, 02/12; plano, seção 11): discreta, com a assinatura mensal em atraso e ainda no prazo. Some quando a cobrança passa. -->
     <p id="faixa-atraso" class="aviso" hidden><span id="faixa-atraso-texto"></span> <a id="faixa-atraso-ligacao" href="../pagamento/">Resolver pagamento</a></p>
-    <p class="dica">A assistente informa e acolhe com conteúdo revisado pela equipe. Ela não faz diagnóstico, não interpreta exames e não indica remédios. <span id="aviso-da-conversa">Esta conversa não fica guardada: ao sair, ela some desta tela.</span></p>
+    <p class="dica">A assistente informa e acolhe sobre endometriose e saúde da mulher, com conteúdo de fontes oficiais de saúde, em revisão contínua pela equipe. Ela não faz diagnóstico, não interpreta exames e não indica remédios. <span id="aviso-da-conversa">Esta conversa não fica guardada: ao sair, ela some desta tela.</span></p>
 
     <!-- "Conversas guardadas" (23/12/2026): a lista por tema, antes da conversa e sempre fechada na chegada (o tema só aparece depois que ela abre); escondida na visita quieta. Montada pelo script. -->
     <details id="mem-guardadas" class="cartao mem-guardadas" hidden>
@@ -1055,6 +1055,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
           turnos.push(fala);
         }
         memoriaDaResposta(dados);
+        if (dados.tipo === "recusa") mostrarPerguntasProximas(dados.sugestoes);
         mostrarRestantes(dados.restantes);
         if (dados.tipo === "seguranca") caixa.focus();
         return;
@@ -1222,6 +1223,28 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       campo.focus();
     });
     seguirEm.appendChild(outro);
+    seguirEm.hidden = false;
+  }
+
+  // Recusa útil (23/12/2026): perguntas prontas de assuntos próximos, para quem escreveu de um jeito que a base não achou.
+  function mostrarPerguntasProximas(perguntas) {
+    esconderSeguir();
+    if (!seguirEm || visitaQuieta || memoria.risco || !Array.isArray(perguntas)) return;
+    var validas = perguntas.filter(function (p) { return typeof p === "string" && p.trim() !== ""; }).slice(0, 3);
+    if (validas.length === 0) return;
+    var titulo = C.no("p", "dica", "Talvez ajude uma destas perguntas:");
+    titulo.id = "mem-seguir-titulo";
+    seguirEm.setAttribute("aria-labelledby", "mem-seguir-titulo");
+    seguirEm.appendChild(titulo);
+    validas.forEach(function (pergunta) {
+      var botao = botaoDaMemoria(pergunta, false);
+      botao.addEventListener("click", function () {
+        if (enviando || memoria.ocupada) return;
+        enviarPergunta(pergunta);
+        campo.focus();
+      });
+      seguirEm.appendChild(botao);
+    });
     seguirEm.hidden = false;
   }
 
