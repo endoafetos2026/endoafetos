@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-uJM552QcT+aH0VGfw89r4UadseMRY+dHb8qoGpsh9hU=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-0Gzn1x5TByGMwXUae3V1xQlIe7Ny+BDlswGJGRyc7sM='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'self' blob:; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-YinyE/XOHFony8q/1S2etknjo/mQCoNcvzAq/9qqNsk=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-0Gzn1x5TByGMwXUae3V1xQlIe7Ny+BDlswGJGRyc7sM='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'self' blob:; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -215,7 +215,7 @@ button.dia { cursor: pointer; }
     <h1 id="titulo-conversa" tabindex="-1">Conversa</h1>
     <!-- A faixa do atraso (E3 do mensal recorrente, 02/12; plano, seção 11): discreta, com a assinatura mensal em atraso e ainda no prazo. Some quando a cobrança passa. -->
     <p id="faixa-atraso" class="aviso" hidden><span id="faixa-atraso-texto"></span> <a id="faixa-atraso-ligacao" href="../pagamento/">Resolver pagamento</a></p>
-    <p class="dica">A assistente informa e acolhe com conteúdo revisado pela equipe. Ela não faz diagnóstico, não interpreta exames e não indica remédios. <span id="aviso-da-conversa">Esta conversa não fica guardada: ao sair, ela some desta tela.</span></p>
+    <p class="dica">A assistente informa e acolhe sobre endometriose e saúde da mulher, com conteúdo de fontes oficiais de saúde, em revisão contínua pela equipe. Ela não faz diagnóstico, não interpreta exames e não indica remédios. <span id="aviso-da-conversa">Esta conversa não fica guardada: ao sair, ela some desta tela.</span></p>
 
     <!-- "Conversas guardadas" (23/12/2026): a lista por tema, antes da conversa e sempre fechada na chegada (o tema só aparece depois que ela abre); escondida na visita quieta. Montada pelo script. -->
     <details id="mem-guardadas" class="cartao mem-guardadas" hidden>
@@ -1222,7 +1222,8 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
   // Envia uma pergunta: a do campo ou a pronta de um botão "Seguir em:" (o rascunho do campo, nesse caso, fica).
   // `assuntos`: os do "Seguir em:", que voltam se o envio falhar. `daConversa`: se ela encerrou ou trocou de conversa antes
   // da resposta, a resposta é da conversa que saiu e não entra na nova; só a de segurança aparece sempre.
-  function enviarPergunta(texto, assuntos) {
+  // `proximas`: as perguntas prontas da recusa, que também voltam.
+  function enviarPergunta(texto, assuntos, proximas) {
     enviando = true;
     var daConversa = conversaDaTela;
     esconderSeguir();
@@ -1263,6 +1264,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
           turnos.push(fala);
         }
         memoriaDaResposta(dados);
+        if (dados.tipo === "recusa") mostrarPerguntasProximas(dados.sugestoes);
         mostrarRestantes(dados.restantes);
         if (dados.tipo === "seguranca") caixa.focus();
         return;
@@ -1276,6 +1278,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       // Falha sem resposta: a pergunta volta ao campo, se ele estiver vazio.
       mensagem("msg--assistente", AUTOR_DA_ASSISTENTE, dados.erro === "muitas_requisicoes" ? C.frase("muitas_requisicoes") : FALHA);
       if (assuntos && memoria.fio) mostrarSeguir(assuntos);
+      else if (proximas) mostrarPerguntasProximas(proximas);
       else if (campo.value === "") campo.value = texto;
     });
   }
@@ -1430,6 +1433,28 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       campo.focus();
     });
     seguirEm.appendChild(outro);
+    seguirEm.hidden = false;
+  }
+
+  // Recusa útil (23/12/2026): perguntas prontas de assuntos próximos, para quem escreveu de um jeito que a base não achou.
+  function mostrarPerguntasProximas(perguntas) {
+    esconderSeguir();
+    if (!seguirEm || visitaQuieta || memoria.risco || !Array.isArray(perguntas)) return;
+    var validas = perguntas.filter(function (p) { return typeof p === "string" && p.trim() !== ""; }).slice(0, 3);
+    if (validas.length === 0) return;
+    var titulo = C.no("p", "dica", "Talvez ajude uma destas perguntas:");
+    titulo.id = "mem-seguir-titulo";
+    seguirEm.setAttribute("aria-labelledby", "mem-seguir-titulo");
+    seguirEm.appendChild(titulo);
+    validas.forEach(function (pergunta) {
+      var botao = botaoDaMemoria(pergunta, false);
+      botao.addEventListener("click", function () {
+        if (enviando || memoria.ocupada) return;
+        enviarPergunta(pergunta, null, validas);
+        campo.focus();
+      });
+      seguirEm.appendChild(botao);
+    });
     seguirEm.hidden = false;
   }
 
