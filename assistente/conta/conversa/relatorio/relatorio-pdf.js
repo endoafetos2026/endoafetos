@@ -26,6 +26,38 @@ const aspas = (texto) => `“${texto}”`;
 // As versões de cada peça no fim da página; as sugestões (01/12) só nos modelos que as trazem.
 const versoes = (m) => [m.versoes.modelo, m.versoes.adaptador, m.versoes.calculos, m.versoes.sugestoes].filter(Boolean).join(' · ');
 
+// De onde vem a menstruação (23/12/2026, calendário menstrual). O modelo de antes não traz `origem`: vale a do diário, e o PDF
+// sai igual ao de sempre.
+//   'calendario'     só a marca do calendário: há dias marcados sem nota de dor (nunca nota zero), dias cujo registro não
+//                    abriu (não se sabe a nota) e sangramento fora dela;
+//   'indisponivel'   o calendário não abriu ou não cobre o período: nunca aparece como "nenhum dia marcado".
+const origemDaMenstruacao = (m) => m.menstruacao.origem ?? 'diario';
+const NADA = Object.freeze({ dias: 0, quando: '' });
+const doCalendario = (m, campo) => (origemDaMenstruacao(m) === 'calendario' ? m.menstruacao[campo] ?? NADA : NADA);
+const semNotaDeDor = (m) => doCalendario(m, 'sem_nota');
+const semLeitura = (m) => doCalendario(m, 'sem_leitura');
+const sangramentoFora = (m) => doCalendario(m, 'fora');
+const indisponivel = (m) => origemDaMenstruacao(m) === 'indisponivel';
+/** A frase fixa das marcas do calendário: a mesma no fim do texto de "Copiar as datas" (painel.js). */
+const FRASE_DO_CALENDARIO = 'Dias marcados pela própria pessoa. Dia sem marca não quer dizer que não houve menstruação. O calendário não pergunta sobre hormônio, DIU ou gravidez.';
+const comDias = (item) => `${item.quando} (${plural(item.dias, 'dia', 'dias')})`;
+/** O valor e a nota do quadro "menstruação" do topo. */
+function quadroDaMenstruacao(m) {
+  if (indisponivel(m)) return ['—', 'marcas do calendário não disponíveis'];
+  const [comNota, sem, fechados] = [m.menstruacao.dias_marcados, semNotaDeDor(m).dias, semLeitura(m).dias];
+  const partes = [`${comNota} com nota de dor`, sem > 0 && `${sem} sem`, fechados > 0 && plural(fechados, 'não lido', 'não lidos')].filter(Boolean);
+  return [plural(comNota + sem + fechados, 'dia', 'dias'), partes.length > 1 ? partes.join(', ') : m.menstruacao.quando];
+}
+/** No fim do anexo, os dias marcados no calendário que não estão na tabela: os sem registro e os que têm registro, mas não abriu. */
+function marcasForaDoAnexo(t, m) {
+  const deFora = m.serie.filter((d) => d.dor === null && d.calendario);
+  const escrever = (dias) => dias.map((d) => `${d.dia.slice(8, 10)}/${d.dia.slice(5, 7)}${d.calendario === 'fora' ? ` (${t.legendaFora})` : ''}`).join(', ');
+  return [[t.semNotaNoAnexo, deFora.filter((d) => !d.sem_leitura)], [t.semLeituraNoAnexo, deFora.filter((d) => d.sem_leitura)]]
+    .filter(([, dias]) => dias.length > 0).map(([titulo, dias]) => `${titulo}: ${escrever(dias)}.`);
+}
+/** O rodapé diz de onde vieram os dados. */
+const rodapeDoModelo = (t, m) => (origemDaMenstruacao(m) === 'calendario' ? t.rodape.replace('no diário da', () => 'no diário e no calendário da') : t.rodape);
+
 // Termos com explicação na primeira ocorrência (só na linguagem do profissional).
 const TERMOS = {
   ao_evacuar: ['disquezia', 'dor ao evacuar'],
@@ -64,7 +96,7 @@ function profissional(termo) {
         ['Dias com registro', `${m.dias_com_registro} de ${m.periodo.dias}`, `${m.dias_sem_registro} sem registro`],
         ['Nota de dor mais alta', m.dor.maxima ? `${m.dor.maxima.valor}/10` : '—', m.dor.maxima && m.dor.maxima.valor > 0 ? m.dor.maxima.datas : ''],
         ['Dias com nota 7 a 10', `${m.dor.dias_forte} de ${m.dias_com_registro}`, m.dor.datas_forte],
-        ['Menstruação marcada', plural(m.menstruacao.dias_marcados, 'dia', 'dias'), m.menstruacao.quando],
+        ['Menstruação marcada', ...quadroDaMenstruacao(m)],
         ['Trabalho ou estudo afetado', plural(trabalho ? trabalho.dias : 0, 'dia', 'dias'), trabalho ? trabalho.quando : ''],
       ];
     },
@@ -81,16 +113,21 @@ function profissional(termo) {
         const lado = s.com_menstruacao === 0 ? (s.dias === 1 ? 'sem menstruação marcada' : `os ${s.dias} sem menstruação marcada`)
           : s.sem_menstruacao === 0 ? (s.dias === 1 ? 'com menstruação marcada' : `os ${s.dias} com menstruação marcada`)
           : `${s.com_menstruacao} com e ${s.sem_menstruacao} sem menstruação marcada`;
-        itens.push([termo(s.codigo), `${plural(s.dias, 'dia', 'dias')} (${s.quando}); nota ${s.dias === 1 ? '' : 'mais alta '}${s.maxima}; ${lado}.`]);
+        itens.push([termo(s.codigo), `${plural(s.dias, 'dia', 'dias')} (${s.quando}); nota ${s.dias === 1 ? '' : 'mais alta '}${s.maxima}${indisponivel(m) ? '' : `; ${lado}`}.`]);
       }
       const com = m.dor.com_menstruacao;
       if (m.menstruacao.dias_marcados > 0) {
         itens.push(['Dor em dias com menstruação marcada', com.dias_com_dor === 0
           ? `${m.menstruacao.quando}; nota 0 em todos.`
           : `${m.menstruacao.quando} (${plural(com.dias, 'dia', 'dias')}); nota mais alta ${com.maxima.valor} (${com.maxima.datas})${com.media ? `; média ${decimal(com.media.valor)} nos ${com.media.dias} dias` : ''}.`]);
-      } else if (m.dias_com_registro > 0) {
+      } else if (indisponivel(m)) {
+        itens.push(['Menstruação', 'não foi possível ler as marcas do calendário neste período; isso não quer dizer que não houve marca.']);
+      } else if (m.dias_com_registro > 0 && semNotaDeDor(m).dias + semLeitura(m).dias === 0) {
         itens.push(['Menstruação', 'nenhum dia marcado no período.']);
       }
+      if (semNotaDeDor(m).dias > 0) itens.push(['Menstruação marcada em dias sem nota de dor', `${comDias(semNotaDeDor(m))}; esses dias não entram nas contas de dor.`]);
+      if (semLeitura(m).dias > 0) itens.push(['Menstruação marcada em dias com registro que não pôde ser lido', `${comDias(semLeitura(m))}; esses dias não entram nas contas de dor.`]);
+      if (sangramentoFora(m).dias > 0) itens.push(['Sangramento fora da menstruação, marcado pela pessoa', `${comDias(sangramentoFora(m))}.`]);
       if (m.impacto.length) {
         const nomes = { trabalho: 'trabalho ou estudo', sono: 'sono', intimidade: 'intimidade' };
         itens.push([termo('impacto'), juntar(m.impacto.map((a, i) => `${nomes[a.codigo]} em ${i === 0 ? plural(a.dias, 'dia', 'dias') : a.dias}`)) + '.']);
@@ -129,9 +166,16 @@ function profissional(termo) {
     colunasImpacto: ['Área', 'Dias', 'Datas'],
     notaImpacto: 'O diário registra se a dor afetou cada área, não como nem quanto.',
     menstruacaoTitulo: 'Menstruação',
-    menstruacaoTexto: (m) => m.menstruacao.dias_marcados
-      ? `Dias marcados pela pessoa: ${m.menstruacao.quando} (${plural(m.menstruacao.dias_marcados, 'dia', 'dias')}). O diário registra só a marcação do dia; não registra fluxo, nem início ou fim do ciclo.`
-      : 'Nenhum dia marcado no período. O diário registra só a marcação do dia; não registra fluxo, nem início ou fim do ciclo.',
+    menstruacaoTexto: (m) => {
+      if (indisponivel(m)) return 'As marcas do calendário não estão disponíveis neste período. Isso não quer dizer que não houve marca nem menstruação.';
+      if (origemDaMenstruacao(m) === 'calendario') {
+        const partes = [m.menstruacao.dias_marcados > 0 && `${m.menstruacao.quando} (${plural(m.menstruacao.dias_marcados, 'dia', 'dias')}), com nota de dor`, semNotaDeDor(m).dias > 0 && `${comDias(semNotaDeDor(m))}, sem nota de dor`, semLeitura(m).dias > 0 && `${comDias(semLeitura(m))}, com registro que não pôde ser lido`].filter(Boolean);
+        return `${partes.length ? `Menstruação marcada no calendário: ${partes.join('; ')}.` : 'Nenhum dia de menstruação marcado no período.'}${sangramentoFora(m).dias > 0 ? ` Sangramento fora da menstruação: ${comDias(sangramentoFora(m))}.` : ''} ${FRASE_DO_CALENDARIO}`;
+      }
+      return m.menstruacao.dias_marcados
+        ? `Dias marcados pela pessoa: ${m.menstruacao.quando} (${plural(m.menstruacao.dias_marcados, 'dia', 'dias')}). O diário registra só a marcação do dia; não registra fluxo, nem início ou fim do ciclo.`
+        : 'Nenhum dia marcado no período. O diário registra só a marcação do dia; não registra fluxo, nem início ou fim do ciclo.';
+    },
     remediosTitulo: 'Medicamentos registrados',
     colunasRemedios: ['Medicamento (texto da pessoa)', 'Dias', 'Datas'],
     notaRemedios: 'Texto do campo “Remédio que tomei”, sem correção. Não indica dose recomendada, eficácia nem segurança.',
@@ -140,7 +184,13 @@ function profissional(termo) {
     colunasAnexo: ['Data', 'Dor', 'Menstruação', 'Local e situação', 'Afetou', 'Remédio (texto)', 'Palavras da pessoa'],
     curto: { pelve: 'pelve', lombar: 'lombar', ao_evacuar: 'ao evacuar', ao_urinar: 'ao urinar', na_relacao: 'relação sexual', trabalho: 'trabalho ou estudo', sono: 'sono', intimidade: 'intimidade' },
     marcada: 'marcada',
+    fora: 'sangrou fora dela',
+    legendaFora: 'sangramento fora da menstruação',
+    naoDisponivel: 'não disponível',
+    semNotaNoAnexo: 'Dias com marca no calendário e sem registro no diário (fora desta tabela)',
+    semLeituraNoAnexo: 'Dias com marca no calendário e com registro no diário que não pôde ser lido (fora desta tabela)',
     semRegistroNoAnexo: 'Dias sem registro (fora desta tabela)',
+    semRegistroOuLeituraNoAnexo: 'Dias sem registro, ou com registro que não pôde ser lido (fora desta tabela)',
     rodape: 'Documento elaborado a partir dos registros informados pela própria usuária no diário da {assistente}. Organiza autorrelatos e não constitui diagnóstico, laudo, prontuário ou orientação médica. Dias sem registro não significam ausência de sintomas.',
     pagina: (a, b) => `Página ${a} de ${b}`,
     emissao: (m) => `PDF gerado em ${m.emissao.texto} (horário de Brasília) · ${versoes(m)}`,
@@ -162,7 +212,7 @@ function simples() {
         ['Dias que registrei', `${m.dias_com_registro} de ${m.periodo.dias}`, `${m.dias_sem_registro} sem registro`],
         ['Dor mais forte', m.dor.maxima ? `${m.dor.maxima.valor} de 10` : '—', m.dor.maxima && m.dor.maxima.valor > 0 ? m.dor.maxima.datas : ''],
         ['Dor forte (7 a 10)', plural(m.dor.dias_forte, 'dia', 'dias'), m.dor.datas_forte],
-        ['Marquei menstruação', plural(m.menstruacao.dias_marcados, 'dia', 'dias'), m.menstruacao.quando],
+        ['Marquei menstruação', ...quadroDaMenstruacao(m)],
         ['Atrapalhou trabalho ou estudo', plural(trabalho ? trabalho.dias : 0, 'dia', 'dias'), trabalho ? trabalho.quando : ''],
       ];
     },
@@ -181,16 +231,21 @@ function simples() {
         const lado = s.com_menstruacao === 0 ? (s.dias === 1 ? 'Sem menstruação marcada.' : `Os ${s.dias} sem menstruação marcada.`)
           : s.sem_menstruacao === 0 ? (s.dias === 1 ? 'Com menstruação marcada.' : `Os ${s.dias} com menstruação marcada.`)
           : `${s.com_menstruacao} com e ${s.sem_menstruacao} sem menstruação marcada.`;
-        itens.push([nomes[s.codigo], `em ${plural(s.dias, 'dia', 'dias')} (${s.quando}). ${s.dias === 1 ? 'Nota' : 'Nota mais alta'}: ${s.maxima}. ${lado}`]);
+        itens.push([nomes[s.codigo], `em ${plural(s.dias, 'dia', 'dias')} (${s.quando}). ${s.dias === 1 ? 'Nota' : 'Nota mais alta'}: ${s.maxima}.${indisponivel(m) ? '' : ` ${lado}`}`]);
       }
       const com = m.dor.com_menstruacao;
       if (m.menstruacao.dias_marcados > 0) {
         itens.push(['Dor nos dias em que marquei menstruação', com.dias_com_dor === 0
           ? `marquei menstruação em ${m.menstruacao.quando}, e a nota foi 0 em todos esses dias.`
           : `marquei menstruação em ${m.menstruacao.quando} (${plural(com.dias, 'dia', 'dias')}). A nota mais alta foi ${com.maxima.valor}${com.media ? `, e a média, ${decimal(com.media.valor)}` : ''}.`]);
-      } else if (m.dias_com_registro > 0) {
+      } else if (indisponivel(m)) {
+        itens.push(['Menstruação', 'não deu para ler as marcas do meu calendário neste período. Isso não quer dizer que eu não marquei.']);
+      } else if (m.dias_com_registro > 0 && semNotaDeDor(m).dias + semLeitura(m).dias === 0) {
         itens.push(['Menstruação', 'não marquei nenhum dia no período.']);
       }
+      if (semNotaDeDor(m).dias > 0) itens.push(['Marquei menstruação em dias sem nota de dor', `${comDias(semNotaDeDor(m))}. Esses dias não entram nas contas de dor.`]);
+      if (semLeitura(m).dias > 0) itens.push(['Marquei menstruação em dias com registro que não deu para ler', `${comDias(semLeitura(m))}. Esses dias não entram nas contas de dor.`]);
+      if (sangramentoFora(m).dias > 0) itens.push(['Marquei sangramento fora da menstruação', `${comDias(sangramentoFora(m))}.`]);
       if (m.impacto.length) {
         const nomesArea = { trabalho: 'o trabalho ou estudo', sono: 'o sono', intimidade: 'a intimidade' };
         itens.push(['A dor atrapalhou', juntar(m.impacto.map((a) => `${nomesArea[a.codigo]} em ${plural(a.dias, 'dia', 'dias')}`)) + '.']);
@@ -229,9 +284,16 @@ function simples() {
     colunasImpacto: ['O quê', 'Dias', 'Quando'],
     notaImpacto: 'Registrei se atrapalhou, não o quanto.',
     menstruacaoTitulo: 'Menstruação',
-    menstruacaoTexto: (m) => m.menstruacao.dias_marcados
-      ? `Marquei menstruação em ${m.menstruacao.quando} (${plural(m.menstruacao.dias_marcados, 'dia', 'dias')}).`
-      : 'Não marquei menstruação no período.',
+    menstruacaoTexto: (m) => {
+      if (indisponivel(m)) return 'As marcas do meu calendário não estão disponíveis neste período. Isso não quer dizer que eu não marquei.';
+      if (origemDaMenstruacao(m) === 'calendario') {
+        const partes = [m.menstruacao.dias_marcados > 0 && `${m.menstruacao.quando} (${plural(m.menstruacao.dias_marcados, 'dia', 'dias')}), com nota de dor`, semNotaDeDor(m).dias > 0 && `${comDias(semNotaDeDor(m))}, sem nota de dor`, semLeitura(m).dias > 0 && `${comDias(semLeitura(m))}, com registro que não deu para ler`].filter(Boolean);
+        return `${partes.length ? `Marquei menstruação no calendário: ${partes.join('; ')}.` : 'Não marquei menstruação no período.'}${sangramentoFora(m).dias > 0 ? ` Marquei sangramento fora da menstruação: ${comDias(sangramentoFora(m))}.` : ''} ${FRASE_DO_CALENDARIO}`;
+      }
+      return m.menstruacao.dias_marcados
+        ? `Marquei menstruação em ${m.menstruacao.quando} (${plural(m.menstruacao.dias_marcados, 'dia', 'dias')}).`
+        : 'Não marquei menstruação no período.';
+    },
     remediosTitulo: 'Remédios que anotei',
     colunasRemedios: ['Remédio (como escrevi)', 'Dias', 'Quando'],
     notaRemedios: 'Como escrevi no campo “Remédio que tomei”.',
@@ -240,7 +302,13 @@ function simples() {
     colunasAnexo: ['Dia', 'Dor', 'Menstruação', 'Onde e quando', 'Atrapalhou', 'Remédio', 'Minhas palavras'],
     curto: { pelve: 'pelve', lombar: 'lombar', ao_evacuar: 'ao evacuar', ao_urinar: 'ao urinar', na_relacao: 'na relação', trabalho: 'trabalho ou estudo', sono: 'sono', intimidade: 'intimidade' },
     marcada: 'sim',
+    fora: 'sangrei fora dela',
+    legendaFora: 'sangramento fora da menstruação',
+    naoDisponivel: 'não disponível',
+    semNotaNoAnexo: 'Dias que marquei no calendário e não registrei no diário',
+    semLeituraNoAnexo: 'Dias que marquei no calendário e com registro no diário que não deu para ler',
     semRegistroNoAnexo: 'Dias que não registrei',
+    semRegistroOuLeituraNoAnexo: 'Dias que não registrei, ou com registro que não deu para ler',
     rodape: 'Feito com os meus registros no diário da {assistente}. Organiza o que eu mesma registrei e não é diagnóstico, laudo, prontuário nem orientação médica. Dia sem registro não quer dizer dia sem sintomas.',
     pagina: (a, b) => `Página ${a} de ${b}`,
     emissao: (m) => `PDF gerado em ${m.emissao.texto} (horário de Brasília) · ${versoes(m)}`,
@@ -283,6 +351,9 @@ async function gerarPdf({ PDFLib, fontkit, fontes, logos, modelo: m, opcoes = {}
   const C = Object.fromEntries(Object.entries(CORES).map(([nome, hex]) => [nome, cor(hex)]));
   const t = textos(opcoes.linguagem === 'simples' ? 'simples' : 'profissional', IDENTIDADE.nome);
   const anexo = opcoes.anexo !== false && m.diario.length > 0;
+  // 23/12: com a menstruação indisponível, nada do PDF diz "com" nem "sem"; com o calendário, a marca vale também no dia sem nota.
+  const semSaber = origemDaMenstruacao(m) === 'indisponivel';
+  const marcaNaSerie = (d) => d.calendario ?? (d.menstruacao ? 'menstruacao' : null);
   const nome = typeof opcoes.nome === 'string' ? opcoes.nome.trim() : '';
 
   const doc = await PDFDocument.create();
@@ -650,7 +721,9 @@ async function gerarPdf({ PDFLib, fontkit, fontes, logos, modelo: m, opcoes = {}
     });
     serie.forEach((d, i) => {
       const meio = esq + i * passo + passo / 2;
-      if (d.menstruacao) pagina.drawRectangle({ x: esq + i * passo + 0.5, y: chao - 7, width: passo - 1, height: 4, color: C.rosa });
+      const marca = marcaNaSerie(d);
+      if (marca === 'menstruacao') pagina.drawRectangle({ x: esq + i * passo + 0.5, y: chao - 7, width: passo - 1, height: 4, color: C.rosa });
+      if (marca === 'fora') pagina.drawRectangle({ x: esq + i * passo + 1, y: chao - 6.6, width: passo - 2, height: 3.2, borderColor: C.rosa, borderWidth: 0.8 });
       if (d.dor !== null && d.dor > 0) {
         const faixa = d.dor >= 7 ? 'forte' : d.dor >= 4 ? 'media' : 'leve';
         const h = (d.dor / 10) * alto;
@@ -699,12 +772,15 @@ async function gerarPdf({ PDFLib, fontkit, fontes, logos, modelo: m, opcoes = {}
       } else if (codigo === 'menstruacao') {
         pagina.drawRectangle({ x: ax, y: yb + 3, width: 12, height: 4, color: C.banda });
         pagina.drawRectangle({ x: ax, y: yb, width: 12, height: 3, color: C.rosa });
+      } else if (codigo === 'fora') {
+        pagina.drawRectangle({ x: ax + 0.4, y: yb + 1.5, width: 11.2, height: 3.2, borderColor: C.rosa, borderWidth: 0.8 });
       } else {
         pagina.drawRectangle({ x: ax, y: yb, width: 12, height: 7, color: tom[codigo] });
       }
     };
     garantir(14);
-    for (const [codigo, rotulo] of t.legenda) {
+    const legenda = t.legenda.filter(([codigo]) => codigo !== 'menstruacao' || !semSaber).concat(sangramentoFora(m).dias > 0 ? [['fora', t.legendaFora]] : []);
+    for (const [codigo, rotulo] of legenda) {
       const w = 16 + largura(rotulo, F.regular, 7.8) + 12;
       if (x + w > X0 + LARGURA) { x = X0; y -= 12; garantir(12); }
       amostra(codigo, x, y);
@@ -713,7 +789,7 @@ async function gerarPdf({ PDFLib, fontkit, fontes, logos, modelo: m, opcoes = {}
     }
     y -= 16;
     const valores = m.serie.filter((d) => d.dor !== null).map((d) => `${d.dia.slice(8, 10)}/${d.dia.slice(5, 7)}: ${d.dor}${d.menstruacao ? ' (M)' : ''}`);
-    if (valores.length) paragrafo(`${t.valoresPorDia} (M = ${t.legenda[5][1]}): ${valores.join(' · ')}.`, { tamanho: 7.8, cor: C.suave, depois: 2 });
+    if (valores.length) paragrafo(`${t.valoresPorDia}${semSaber ? '' : ` (M = ${t.legenda[5][1]})`}: ${valores.join(' · ')}.`, { tamanho: 7.8, cor: C.suave, depois: 2 });
   }
 
   // ----- folha 1: resumo para a consulta
@@ -735,18 +811,19 @@ async function gerarPdf({ PDFLib, fontkit, fontes, logos, modelo: m, opcoes = {}
   y -= 26;
   titulo(t.graficoTitulo, { proximo: 150 });
   grafico();
+  const comESem = (item) => (semSaber ? ['—', '—'] : [String(item.com_menstruacao), String(item.sem_menstruacao)]);
   if (m.locais.length) {
     titulo(t.locaisTitulo);
     tabela(
       [{ titulo: t.colunasLocal[0], largura: 0.2 }, { titulo: t.colunasLocal[1], largura: 0.08 }, { titulo: t.colunasLocal[2], largura: 0.12 }, { titulo: t.colunasLocal[3], largura: 0.15 }, { titulo: t.colunasLocal[4], largura: 0.15 }, { titulo: t.colunasLocal[5], largura: 0.3 }],
-      m.locais.map((l) => [t.local[l.codigo], String(l.dias), String(l.maxima), String(l.com_menstruacao), String(l.sem_menstruacao), l.quando]),
+      m.locais.map((l) => [t.local[l.codigo], String(l.dias), String(l.maxima), ...comESem(l), l.quando]),
     );
   }
   titulo(t.situacoesTitulo);
   if (m.situacoes.length) {
     tabela(
       [{ titulo: t.colunasSituacao[0], largura: 0.2 }, { titulo: t.colunasSituacao[1], largura: 0.08 }, { titulo: t.colunasSituacao[2], largura: 0.12 }, { titulo: t.colunasSituacao[3], largura: 0.15 }, { titulo: t.colunasSituacao[4], largura: 0.15 }, { titulo: t.colunasSituacao[5], largura: 0.3 }],
-      m.situacoes.map((s) => [t.situacao(s.codigo), String(s.dias), String(s.maxima), String(s.com_menstruacao), String(s.sem_menstruacao), s.quando]),
+      m.situacoes.map((s) => [t.situacao(s.codigo), String(s.dias), String(s.maxima), ...comESem(s), s.quando]),
       { nota: t.naoSomar },
     );
   } else {
@@ -771,6 +848,7 @@ async function gerarPdf({ PDFLib, fontkit, fontes, logos, modelo: m, opcoes = {}
     novaPagina();
     escrever(t.anexoTitulo, X0, y, F.titulo, 17);
     y -= 30;
+    const diasFora = new Set(m.serie.filter((d) => d.calendario === 'fora').map((d) => d.dia));
     const nomesCurtos = (codigos) => juntar(codigos.map((c) => t.curto[c])) || '—';
     tabela(
       [
@@ -781,7 +859,7 @@ async function gerarPdf({ PDFLib, fontkit, fontes, logos, modelo: m, opcoes = {}
       m.diario.map((d) => [
         d.data,
         String(d.dor),
-        d.menstruacao === 'marcada' ? t.marcada : '—',
+        semSaber ? t.naoDisponivel : d.menstruacao === 'marcada' ? t.marcada : diasFora.has(d.dia) ? t.fora : '—',
         nomesCurtos([...d.locais, ...d.situacoes]),
         nomesCurtos(d.impacto),
         d.remedio === null ? '—' : d.remedio,
@@ -789,12 +867,13 @@ async function gerarPdf({ PDFLib, fontkit, fontes, logos, modelo: m, opcoes = {}
       ]),
       { tamanho: 8.4, cabecalho: 7.2 },
     );
-    if (m.dias_sem_registro > 0) paragrafo(`${t.semRegistroNoAnexo}: ${m.sem_registro}.`, { tamanho: 8.2, cor: C.suave });
+    for (const frase of marcasForaDoAnexo(t, m)) paragrafo(frase, { tamanho: 8.2, cor: C.suave });
+    if (m.dias_sem_registro > 0) paragrafo(`${m.ilegiveis > 0 ? t.semRegistroOuLeituraNoAnexo : t.semRegistroNoAnexo}: ${m.sem_registro}.`, { tamanho: 8.2, cor: C.suave });
   }
 
   // ----- rodapé de todas as páginas (agora que o total é conhecido)
   const total = paginas.length;
-  const rodape = quebrar(t.rodape, F.regular, 7.2, LARGURA - 78);
+  const rodape = quebrar(rodapeDoModelo(t, m), F.regular, 7.2, LARGURA - 78);
   paginas.forEach((p, i) => {
     pagina = p;
     linhaH(X0, X0 + LARGURA, LINHA_DO_RODAPE, 0.6, C.linha);

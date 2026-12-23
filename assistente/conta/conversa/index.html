@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-nOa9cD/wnn7kvbwr6snDiNsJlkvOaI9iafPPTlq8Igg=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-sNmNLk2U/h3YecUu/PXAKN1Ekf4Mzxd1pu+1GG+LGj8='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'self' blob:; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-uJM552QcT+aH0VGfw89r4UadseMRY+dHb8qoGpsh9hU=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-0Gzn1x5TByGMwXUae3V1xQlIe7Ny+BDlswGJGRyc7sM='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'self' blob:; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -61,7 +61,7 @@ html[data-cara="v1"][data-luz="clara"] { --dor-leve: #e7e0f6; --dor-media: #d9a9
 
 /* Diário: o mês num olhar. A faixa da dor: leve até 3, média até 6, forte de 7. */
 .mes { display: flex; align-items: center; justify-content: space-between; }
-.mes h2 { flex: 1 1 auto; margin: 0 .5rem; font-size: 1.2rem; text-align: center; }
+.mes h2, .mes h4 { flex: 1 1 auto; margin: 0 .5rem; font-size: 1.2rem; text-align: center; }
 .calendario { width: 100%; border-collapse: collapse; table-layout: fixed; margin: .5rem 0 .75rem; }
 .calendario th { padding: 0 0 .25rem; font-size: .75rem; font-weight: 800; text-align: center; }
 .calendario abbr { text-decoration: none; }
@@ -77,6 +77,8 @@ button.dia { cursor: pointer; }
 .dor--media { background: var(--dor-media); color: var(--dor-media-texto); }
 .dor--forte { background: var(--dor-forte); color: var(--dor-forte-texto); }
 .dia__ciclo { display: inline-block; width: 9px; height: 9px; margin-top: .2rem; border-radius: 0 50% 50% 50%; background: var(--rose); transform: rotate(45deg); }
+/* 23/12/2026: o sangramento fora da menstruação é a mesma gota, vazada: a diferença é da forma, e não da cor. */
+.dia__ciclo--fora { width: 10px; height: 10px; border: 2px solid var(--rose-dark); background: transparent; }
 .legenda-cal { display: flex; flex-wrap: wrap; margin: 0 -.5rem; padding: 0; list-style: none; font-size: .85rem; }
 .legenda-cal li { display: inline-flex; align-items: center; margin: 0 .5rem .35rem; }
 .legenda-cal .dia__dor, .legenda-cal .dia__ciclo { margin: 0 .35rem 0 0; }
@@ -143,6 +145,30 @@ button.dia { cursor: pointer; }
 .mem-acrescentar summary { min-height: 44px; padding: .6rem 0; cursor: pointer; }
 .mem-confirmar, .mem-ver { margin: .5rem 0 0; padding: .5rem 0 0; border-top: 1px dashed var(--line); }
 .mem-senha .legenda input { display: block; width: 100%; max-width: 22rem; min-height: 44px; margin-top: .3rem; font-weight: 400; }
+
+/* Calendário menstrual (23/12/2026), no topo do Diário: o mês, o quadro do dia e as listas. */
+.cal h3 { margin: 1.25rem 0 .5rem; font-size: 1.15rem; }
+.cal h4 { margin: .75rem 0 .25rem; font-size: 1rem; }
+.cal .mes h4 { margin: 0 .5rem; font-size: 1.15rem; }
+.cal h2 { margin-top: 0; }
+.cal .status { min-height: 0; margin: .5rem 0; }
+.cal .status:empty { margin: 0; }
+.cal input[type="radio"] { accent-color: var(--rose); }
+.cal > .acoes { margin-top: .5rem; }
+.cal-quadro { margin: 1rem 0; padding: .25rem .9rem .75rem; border: 2px solid var(--rose); border-radius: var(--radius-sm); }
+.cal-quadro h3 { margin-top: .6rem; }
+.cal-quadro .aviso .btn { display: block; margin: .5rem 0 0; }
+.cal-marcas .btn { display: flex; align-items: center; justify-content: flex-start; width: 100%; min-height: 52px; margin: 0 0 .5rem; text-align: left; }
+.cal-marcas .btn .dia__ciclo { flex: none; margin: 0 .7rem 0 .2rem; }
+/* A escolhida: contorno grosso, fundo e o visto (o leitor de tela lê o aria-pressed). */
+.cal-marcas .btn[aria-pressed="true"] { border-color: var(--ink); background: var(--lavender-soft); color: var(--ink); }
+.cal-marcas .btn[aria-pressed="true"]::after { content: "\2713"; margin-left: auto; padding-left: .5rem; font-weight: 800; }
+.cal-dobra { margin: .75rem 0; border-top: 1px solid var(--line); }
+.cal-dobra summary { display: list-item; min-height: 44px; padding: .6rem 0; font-weight: 700; color: var(--rose-dark); cursor: pointer; }
+.cal-dobra + .cal-parte { border-top: 1px solid var(--line); }
+.cal-parte > .cal-dobra:first-child { margin-top: 0; border-top: 0; }
+.cal-parte .caixa { margin: 0 0 .75rem; }
+.cal .registro-dia .acoes { margin-top: .4rem; }
 </style>
 </head>
 <body>
@@ -224,6 +250,157 @@ button.dia { cursor: pointer; }
   <!-- Diário ("bitácora" até 01/12; os ids ficaram com o nome de antes): nos três planos desde a regra de 23/12, com a autorização própria. Nada dele vai à inteligência artificial. As telas "fora do plano" e "leitura" só aparecem quando a API as diz. -->
   <section id="tela-bitacora" class="tela" aria-labelledby="titulo-bitacora" hidden>
     <h1 id="titulo-bitacora" tabindex="-1">Diário</h1>
+    <!-- O calendário menstrual (23/12/2026, PLANO-CALENDARIO-MENSTRUAL.md, passo 3), igual nos três planos. Fechado, só o título e os
+         dois botões: a palavra menstruação só aparece depois do toque, e o cartão fecha quando ela troca de aba. Só registra e
+         mostra: nunca prevê, nem avalia. As frases das datas vêm prontas do servidor. Com o aceite dos documentos pendente, o script
+         leva o cartão para fora desta tela (só ver, copiar, tirar marcas e apagar). -->
+    <section id="cal-cartao" class="cartao cal" aria-labelledby="cal-titulo" hidden>
+      <h2 id="cal-titulo" tabindex="-1">Calendário</h2>
+      <p id="cal-parado" class="aviso aviso--breve" hidden></p>
+      <p id="cal-botoes" class="acoes">
+        <button id="cal-marcar-hoje" class="btn" type="button">Marcar hoje</button>
+        <button id="cal-ver" class="btn btn--contorno" type="button">Ver minhas datas</button>
+      </p>
+      <p id="cal-fechar-em-cima" class="acoes" hidden><button class="btn btn--contorno btn--pequeno" type="button" data-cal-fechar>Fechar o calendário</button></p>
+      <p id="cal-geral-status" class="status" role="status" aria-live="polite"></p>
+      <button id="cal-tentar" class="btn btn--contorno" type="button" hidden>Tentar de novo</button>
+
+      <div id="cal-corpo" hidden>
+        <div id="cal-mes" hidden>
+          <h3 id="cal-mes-cabeca" tabindex="-1">Minhas datas</h3>
+          <div id="cal-texto-novo" class="aviso aviso--breve" hidden>
+            <p>O texto da autorização mudou. Para marcar dias, leia e autorize de novo. Ver, copiar, tirar marcas e apagar continuam valendo.</p>
+            <button id="cal-ler-texto" class="btn btn--contorno btn--pequeno" type="button">Ler o texto</button>
+          </div>
+          <p id="cal-so-ler" class="aviso aviso--breve" hidden>Agora não dá para marcar dias novos. Você pode ver, copiar, tirar marcas e apagar.</p>
+          <div class="mes">
+            <button id="cal-mes-anterior" class="btn btn--contorno btn--icone" type="button" aria-label="Mês anterior do calendário"><span aria-hidden="true">‹</span></button>
+            <h4 id="cal-mes-titulo" tabindex="-1" aria-live="polite"></h4>
+            <button id="cal-mes-seguinte" class="btn btn--contorno btn--icone" type="button" aria-label="Mês seguinte do calendário"><span aria-hidden="true">›</span></button>
+          </div>
+          <p id="cal-dica" class="dica"></p>
+          <table class="calendario" aria-labelledby="cal-mes-titulo">
+            <thead><tr><th scope="col"><abbr title="domingo">dom</abbr></th><th scope="col"><abbr title="segunda-feira">seg</abbr></th><th scope="col"><abbr title="terça-feira">ter</abbr></th><th scope="col"><abbr title="quarta-feira">qua</abbr></th><th scope="col"><abbr title="quinta-feira">qui</abbr></th><th scope="col"><abbr title="sexta-feira">sex</abbr></th><th scope="col"><abbr title="sábado">sáb</abbr></th></tr></thead>
+            <tbody id="cal-dias"></tbody>
+          </table>
+          <ul class="legenda-cal">
+            <li><span class="dia__ciclo" aria-hidden="true"></span> menstruação (gota cheia)</li>
+            <li><span class="dia__ciclo dia__ciclo--fora" aria-hidden="true"></span> sangramento fora da menstruação (gota vazada)</li>
+          </ul>
+        </div>
+
+        <div id="cal-quadro" class="cal-quadro" role="group" aria-labelledby="cal-quadro-titulo" hidden>
+          <h3 id="cal-quadro-titulo" tabindex="-1"></h3>
+          <p id="cal-quadro-agora"></p>
+          <p class="aviso">O calendário não avisa sobre riscos. Sangramento com dor forte, desmaio, falta de ar ou chance de gravidez: procure atendimento agora ou ligue 192. <button id="cal-ir-atendimento" class="btn btn--contorno btn--pequeno" type="button">Quando procurar atendimento</button></p>
+          <div class="cal-marcas">
+            <button class="btn btn--contorno" type="button" data-cal-marca="menstruacao" aria-pressed="false"><span class="dia__ciclo" aria-hidden="true"></span> <span>Menstruação</span></button>
+            <button class="btn btn--contorno" type="button" data-cal-marca="fora" aria-pressed="false"><span class="dia__ciclo dia__ciclo--fora" aria-hidden="true"></span> <span>Sangramento fora da menstruação</span></button>
+            <button class="btn btn--contorno" type="button" data-cal-marca="nenhuma" aria-pressed="false"><span>Sem marca</span></button>
+          </div>
+          <p id="cal-quadro-status" class="status" role="status" aria-live="polite"></p>
+          <button class="btn btn--contorno btn--pequeno" type="button" data-cal-desfazer="quadro" hidden>Desfazer</button>
+          <div id="cal-quadro-ajustes"></div>
+          <p class="acoes"><button id="cal-ir-datas" class="btn btn--contorno btn--pequeno" type="button">Ver minhas datas</button></p>
+        </div>
+
+        <!-- Igual para todas: não muda com o que ela marcou. Provisório até a assinatura da médica; parte dos cartões SHM-03, SHM-18 e FASE-007. -->
+        <details id="cal-atendimento" class="cal-dobra">
+          <summary>Quando procurar atendimento</summary>
+          <h4>Agora, ou ligue 192</h4>
+          <ul class="itens">
+            <li>Sangramento intenso com tontura, desmaio, palidez, falta de ar ou fraqueza importante.</li>
+            <li>Sangramento ou dor forte na barriga quando há gravidez ou chance de gravidez.</li>
+            <li>Na gravidez, também: febre, dor de cabeça forte ou que não passa, visão turva ou pontos brilhantes, inchaço repentino do rosto, das mãos ou das pernas, falta de ar, convulsão, desmaio ou o bebê mexendo bem menos que o habitual.</li>
+            <li>Perda de líquido na gravidez: procure a maternidade ou o pronto atendimento.</li>
+          </ul>
+          <h4>Marque uma avaliação</h4>
+          <ul class="itens">
+            <li>Logo, sem esperar a próxima consulta de rotina: sangramento depois de 12 meses seguidos sem menstruar, mesmo que seja pouco; fluxo bem mais intenso que o seu de costume; ou tontura que costuma vir junto com o fluxo.</li>
+            <li>Fluxo que atrapalha a vida: trocar o absorvente a cada uma ou duas horas, vazar na roupa ou na cama, ter coágulos grandes ou deixar de sair.</li>
+            <li>Sangramento entre as menstruações ou depois da relação sexual.</li>
+          </ul>
+          <p>As causas possíveis são várias, e só a avaliação profissional permite saber o que está acontecendo.</p>
+          <p class="dica">Este texto é igual para todas. Ele não muda com o que você marca.</p>
+        </details>
+
+        <form id="cal-autorizar" class="cal-parte" novalidate aria-labelledby="cal-autorizar-titulo" hidden>
+          <h3 id="cal-autorizar-titulo" tabindex="-1">Antes de começar o calendário</h3>
+          <div id="cal-autorizar-texto">
+            <p>Aqui você marca os dias de menstruação e de sangramento fora dela. É dado de saúde. Fica guardado cifrado, ligado à sua conta, para você ver as suas datas e para elas entrarem nos seus relatórios, inclusive no automático. O relatório só sai se você também anotar no diário.</p>
+            <p>Não vai para a inteligência artificial, e nenhuma tela da equipe mostra as suas datas. A EndoAfetos tem a chave e pode ser obrigada pela Justiça a abrir.</p>
+            <p>O calendário não acompanha você nem avisa sobre riscos. Não faz diagnóstico e não serve para evitar nem para planejar gravidez.</p>
+            <p>Guardamos os últimos 24 meses e o mês atual. O que passa disso é apagado quando você abre o calendário. Se você ficar 24 meses sem abrir, ele é apagado inteiro. Por isso, se você parar de usar, uma data pode ficar guardada por pouco mais de 4 anos.</p>
+            <p>Você apaga um dia ou tudo quando quiser. O que você apaga some das cópias de segurança quando elas vencem. Para retirar esta autorização, apague o calendário. Os PDFs que você já baixou continuam no seu aparelho.</p>
+            <p>Você pode dizer não: a conversa, o plano e o diário continuam iguais. Os fornecedores, os seus direitos e o contato estão na Política de Privacidade.</p>
+            <p id="cal-copia" hidden></p>
+          </div>
+          <label class="caixa"><input id="cal-autorizar-caixa" type="checkbox" aria-describedby="cal-autorizar-texto"> <span id="cal-autorizar-rotulo"></span></label>
+          <p id="cal-autorizar-status" class="status" role="status" aria-live="polite"></p>
+          <button id="cal-autorizar-sim" class="btn" type="submit">Autorizar e abrir</button>
+          <button class="btn btn--contorno" type="button" data-cal-fechar>Agora não</button>
+        </form>
+
+        <p id="cal-ilegivel" class="aviso" hidden>Não foi possível abrir o seu calendário. Isso não quer dizer que ele está sem marcas. Avise a equipe da EndoAfetos ou, se preferir, apague o calendário aqui embaixo.</p>
+
+        <div id="cal-resto" class="cal-parte" hidden>
+          <details id="cal-varios" class="cal-dobra">
+            <summary id="cal-varios-titulo">Marcar vários dias</summary>
+            <form id="cal-varios-form" novalidate aria-label="Marcar vários dias">
+              <p id="cal-varios-dica" class="dica"></p>
+              <div class="campo"><label for="cal-varios-de">Do dia</label><input id="cal-varios-de" type="date" aria-describedby="cal-varios-dica"></div>
+              <div class="campo"><label for="cal-varios-ate">Até o dia</label><input id="cal-varios-ate" type="date" aria-describedby="cal-varios-dica"></div>
+              <fieldset>
+                <legend class="legenda">Marcar como</legend>
+                <label class="caixa"><input type="radio" name="cal-varios-marca" value="menstruacao" checked> <span>Menstruação</span></label>
+                <label class="caixa"><input type="radio" name="cal-varios-marca" value="fora"> <span>Sangramento fora da menstruação</span></label>
+                <label class="caixa"><input type="radio" name="cal-varios-marca" value="nenhuma"> <span>Sem marca</span></label>
+              </fieldset>
+              <p id="cal-varios-status" class="status" role="status" aria-live="polite"></p>
+              <button class="btn btn--contorno btn--pequeno" type="button" data-cal-desfazer="varios" hidden>Desfazer</button>
+              <button id="cal-varios-marcar" class="btn" type="submit">Marcar estes dias</button>
+            </form>
+          </details>
+
+          <h3 id="cal-datas-titulo" tabindex="-1">Dias marcados</h3>
+          <p id="cal-nada">Nenhum dia marcado. Dá para lançar meses anteriores.</p>
+          <div id="cal-menstruacoes-bloco"><h4>Menstruações</h4><ul id="cal-menstruacoes" class="itens"></ul></div>
+          <div id="cal-fora-bloco"><h4>Sangramento fora da menstruação</h4><ul id="cal-fora" class="itens"></ul></div>
+          <p id="cal-so-as-novas" class="dica" hidden>Aqui aparecem as 6 mais novas de cada lista. O texto de "Copiar as datas" leva todas.</p>
+          <div id="cal-intervalos-bloco"><h4>Do começo de uma menstruação ao começo da outra</h4><p id="cal-intervalos-dica" class="dica">Se a conta saiu errada, ajuste aqui: as marcas não mudam. Para voltar atrás depois, toque num dia dessa menstruação no mês.</p><ul id="cal-intervalos" class="registros"></ul></div>
+          <p id="cal-lista-status" class="status" role="status" aria-live="polite"></p>
+          <button class="btn btn--contorno btn--pequeno" type="button" data-cal-desfazer="lista" hidden>Desfazer</button>
+          <p>Se algum mês ficou sem anotar, o número junta mais de um ciclo. O calendário não avisa sobre riscos e não serve para evitar nem para planejar gravidez.</p>
+
+          <h3>Levar à consulta</h3>
+          <p id="cal-copiar-dica" class="dica">O texto copiado sai da sua conta e pode ficar guardado no teclado do celular.</p>
+          <button id="cal-copiar" class="btn btn--contorno" type="button" aria-describedby="cal-copiar-dica">Copiar as datas</button>
+          <p id="cal-copiar-status" class="status" role="status" aria-live="polite"></p>
+          <div id="cal-copiar-texto-bloco" class="campo" hidden><label for="cal-copiar-texto">Texto das datas</label><textarea id="cal-copiar-texto" rows="8" readonly></textarea></div>
+        </div>
+
+        <details id="cal-apagar" class="cal-dobra" hidden>
+          <summary>Apagar o calendário</summary>
+          <p>Não perguntamos o motivo. Não dá para desfazer. O que você apaga some das cópias de segurança quando elas vencem.</p>
+          <ul class="itens">
+            <li><strong>Só o calendário:</strong> apaga as marcas e a autorização dele, também as marcas feitas pela caixa do diário depois que você abriu o calendário. No diário, volta a valer o que já estava marcado lá antes, até a marca que você tinha tirado aqui. Um relatório antigo, aberto de novo, é refeito com as marcas que restaram.</li>
+            <li><strong>Tudo:</strong> apaga também os registros do diário, os relatórios e a autorização do diário.</li>
+          </ul>
+          <p>Para tirar um dia só, toque nele no mês. Para apagar só o diário e os relatórios, use "Apagar o diário", mais embaixo.</p>
+          <p id="cal-apagar-botoes" class="acoes">
+            <button class="btn btn--contorno" type="button" data-cal-apagar="so">Apagar só o calendário</button>
+            <button class="btn btn--contorno" type="button" data-cal-apagar="tudo">Apagar o calendário, o diário e os relatórios</button>
+          </p>
+          <div id="cal-apagar-confirmar" class="aviso" tabindex="-1" hidden>
+            <p id="cal-apagar-pergunta"></p>
+            <button id="cal-apagar-sim" class="btn" type="button"></button>
+            <button id="cal-apagar-nao" class="btn btn--contorno" type="button">Não apagar</button>
+          </div>
+          <p id="cal-apagar-status" class="status" role="status" aria-live="polite"></p>
+        </details>
+        <p id="cal-fechar-embaixo" class="acoes"><button class="btn btn--contorno btn--pequeno" type="button" data-cal-fechar>Fechar o calendário</button></p>
+      </div>
+    </section>
     <p id="bit-carregando" class="dica" role="status" hidden>Carregando o seu diário.</p>
     <p id="bit-aviso" class="status" role="status" aria-live="polite"></p>
     <button id="bit-tentar" class="btn btn--contorno" type="button" hidden>Tentar de novo</button>
@@ -288,8 +465,11 @@ button.dia { cursor: pointer; }
         <fieldset class="linha">
           <legend class="legenda">Menstruação</legend>
           <div class="pilulas">
-            <label class="pilula"><input id="bit-ciclo" type="checkbox"> <span id="bit-ciclo-texto">Estou menstruada hoje</span></label>
+            <label id="bit-ciclo-caixa" class="pilula"><input id="bit-ciclo" type="checkbox"> <span id="bit-ciclo-texto">Estou menstruada hoje</span></label>
           </div>
+          <!-- Com o calendário aberto, a menstruação vem só dele (23/12/2026): o dia que já tem marca mostra isto no lugar da caixa. -->
+          <p id="bit-ciclo-marcado" hidden><span id="bit-ciclo-marcado-texto"></span> <button id="bit-ciclo-mudar" class="btn btn--contorno btn--pequeno" type="button">Mudar</button></p>
+          <p id="bit-ciclo-indisponivel" class="dica" hidden>A menstruação não está disponível agora, porque o calendário não abriu. O resto do registro pode ser guardado.</p>
         </fieldset>
         <fieldset class="linha">
           <legend class="legenda">Isso afetou</legend>
@@ -321,6 +501,7 @@ button.dia { cursor: pointer; }
           <button id="bit-mes-seguinte" class="btn btn--contorno btn--icone" type="button" aria-label="Mês seguinte"><span aria-hidden="true">›</span></button>
         </div>
         <p class="dica">O número é a dor que você mesma informou, de 0 a 10. <span id="bit-dica-tocar">Toque num dia dos últimos 60 para registrar ou corrigir.</span></p>
+        <p id="bit-mes-indisponivel" class="aviso aviso--breve" hidden>A menstruação não aparece neste mês, porque o calendário não abriu. Isso não quer dizer que não houve marca.</p>
         <table class="calendario" aria-labelledby="bit-mes-titulo">
           <thead><tr><th scope="col"><abbr title="domingo">dom</abbr></th><th scope="col"><abbr title="segunda-feira">seg</abbr></th><th scope="col"><abbr title="terça-feira">ter</abbr></th><th scope="col"><abbr title="quarta-feira">qua</abbr></th><th scope="col"><abbr title="quinta-feira">qui</abbr></th><th scope="col"><abbr title="sexta-feira">sex</abbr></th><th scope="col"><abbr title="sábado">sáb</abbr></th></tr></thead>
           <tbody id="bit-calendario"></tbody>
@@ -330,6 +511,7 @@ button.dia { cursor: pointer; }
           <li><span class="dia__dor dor--media" aria-hidden="true">5</span> dor média (4 a 6)</li>
           <li><span class="dia__dor dor--forte" aria-hidden="true">8</span> dor forte (7 a 10)</li>
           <li><span class="dia__ciclo" aria-hidden="true"></span> menstruação</li>
+          <li id="bit-legenda-fora" hidden><span class="dia__ciclo dia__ciclo--fora" aria-hidden="true"></span> sangramento fora da menstruação</li>
         </ul>
       </div>
 
@@ -348,7 +530,7 @@ button.dia { cursor: pointer; }
     <p id="apagar-bitacora-texto">Apaga todos os registros, os relatórios e a sua autorização. Não dá para desfazer.</p>
     <button id="bit-apagar-tudo" class="btn btn--contorno" type="button">Apagar todo o diário</button>
     <div id="bit-confirmar-tudo" class="aviso" hidden tabindex="-1">
-      <p>Tem certeza? Tudo o que você registrou e os relatórios somem agora, de vez.</p>
+      <p>Tem certeza? Tudo o que você registrou no diário e os relatórios são apagados agora, e somem das cópias de segurança quando elas vencem.</p>
       <button id="bit-sim-apagar-tudo" class="btn" type="button">Sim, apagar tudo</button>
       <button id="bit-nao-apagar-tudo" class="btn btn--contorno" type="button">Não apagar</button>
     </div>
@@ -524,6 +706,7 @@ button.dia { cursor: pointer; }
           <li>Renovam toda sexta-feira, às 00h01</li>
           <li>Nada da conversa fica guardado</li>
           <li>Diário para registrar o dia a dia</li>
+          <li>Calendário da menstruação, guardado só com a sua autorização</li>
           <li>1 relatório por mês, para levar à consulta</li>
         </ul>
         <p id="selo-gratuito" class="selo" hidden></p>
@@ -537,6 +720,7 @@ button.dia { cursor: pointer; }
           <li>Todas liberadas desde o começo da semana</li>
           <li>Renovam toda sexta-feira, às 00h01</li>
           <li>Diário para registrar o dia a dia</li>
+          <li>Calendário da menstruação, guardado só com a sua autorização</li>
           <li>Até 3 relatórios por mês, no máximo 1 por semana, para levar à consulta</li>
           <li>Conversas guardadas: com a sua autorização, até 3 resumos que você confere, para retomar depois.</li>
         </ul>
@@ -549,6 +733,7 @@ button.dia { cursor: pointer; }
         <ul class="itens">
           <li>105 perguntas escritas por semana, na mesma regra do Essencial</li>
           <li>Diário para registrar o dia a dia</li>
+          <li>Calendário da menstruação, guardado só com a sua autorização</li>
           <li>Até 6 relatórios por mês, no máximo 2 por semana, para levar à consulta</li>
           <li>Conversas guardadas: com a sua autorização, até 3 resumos que você confere, para retomar depois.</li>
         </ul>
@@ -613,6 +798,8 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
   var ANCORA_DO_DIARIO = "diario";
   // A âncora do voucher (03/12/2026): a ligação de Minha conta (./conversa/#voucher) abre a aba Plano com o foco no código.
   var ANCORA_DO_VOUCHER = "voucher";
+  // A âncora do calendário menstrual (23/12/2026): #calendario abre a aba Diário com o foco no cartão.
+  var ANCORA_DO_CALENDARIO = "calendario";
   var PLANOS = ["gratuito", "essencial", "completo"];
   var NOMES_DOS_PLANOS = { gratuito: "Gratuito", essencial: "Essencial", completo: "Completo" };
   // "leitura" (02/12): o plano acabou, e a pessoa relê (e apaga) o que guardou, sem nada novo.
@@ -713,6 +900,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     // O plano da conta também sai da barra (03/12).
     limparSeloDoPlano();
     document.getElementById(aviso === "sem-sessao" ? "sem-sessao" : "aceite-pendente").hidden = false;
+    calendarioNoBloqueio();
     atualizarApagarTudo();
     atualizarApagarGuardadas();
   }
@@ -721,7 +909,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
   function telaDoEndereco() {
     var pedido = String(window.location.hash || "").replace(/^#/, "");
     if (pedido === "campo") return "conversa";
-    if (pedido === ANCORA_DO_DIARIO) return "bitacora";
+    if (pedido === ANCORA_DO_DIARIO || pedido === ANCORA_DO_CALENDARIO) return "bitacora";
     if (pedido === ANCORA_DO_VOUCHER) return "plano";
     return TELAS.indexOf(pedido) !== -1 ? pedido : null;
   }
@@ -729,10 +917,14 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
   function focoDoEndereco() {
     var pedido = String(window.location.hash || "");
     if (pedido === "#campo") return "campo";
+    if (pedido === "#" + ANCORA_DO_CALENDARIO) return "calendario";
     return pedido === "#" + ANCORA_DO_VOUCHER ? "voucher" : true;
   }
-  // Ao abrir a página, só a âncora do voucher leva o foco: a pessoa veio de Minha conta para digitar o código.
-  function focoAoAbrir() { return focoDoEndereco() === "voucher" ? "voucher" : false; }
+  // Ao abrir a página, só a âncora do voucher e a do calendário levam o foco: a pessoa veio de uma ligação para aquilo.
+  function focoAoAbrir() {
+    var foco = focoDoEndereco();
+    return foco === "voucher" || foco === "calendario" ? foco : false;
+  }
   function marcarAba(nome) {
     TELAS.forEach(function (outra) {
       if (outra === nome) abas[outra].setAttribute("aria-current", "page");
@@ -834,12 +1026,19 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     if (nome !== "conversa") ofertaBitacora.hidden = true;
     // A aba aberta de um dia para o outro: a bitácora e os relatórios lidos ontem recomeçam antes de aparecer.
     if (nome === "bitacora" || nome === "relatorio") conferirDia();
-    if (nome === "bitacora") mostrarBitacora();
+    if (nome === "bitacora") {
+      conferirCalendario();
+      mostrarBitacora();
+    } else if (cal.vista !== null || cal.abrindo) {
+      // O calendário fecha quando ela sai da aba, também no meio da abertura: ao voltar, só o título e os botões.
+      fecharCalendario(false);
+    }
     if (nome === "relatorio") abrirRelatorio();
     if (nome === "plano") abrirPlano();
     atualizarApagarTudo();
     if (focar === "campo") campo.focus();
     else if (focar === "voucher") focarVoucher();
+    else if (focar === "calendario" && !calCartao.hidden) calTitulo.focus();
     else if (focar) titulos[nome].focus();
   }
   window.addEventListener("hashchange", function () {
@@ -949,6 +1148,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       travarPlanos(false);
       // A volta pelo Voltar é uma chegada: a lista das conversas guardadas não reaparece aberta.
       recolherGuardadas();
+      if (cal.vista !== null || cal.abrindo) fecharCalendario(false);
     }
   });
 
@@ -2284,7 +2484,9 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
   function bitacoraNova() {
     return {
       carregada: false, carregando: false, lidaEm: null, modo: null, mes: null, hoje: null, registros: [], registroDeHoje: null, ilegiveis: 0,
-      consentimento: null, diaDoFormulario: null, confirmarApagar: null, apagandoDia: false, gravando: false, rascunho: null, diaDoRascunho: null
+      consentimento: null, diaDoFormulario: null, confirmarApagar: null, apagandoDia: false, gravando: false, rascunho: null, diaDoRascunho: null, rascunhoDeOntem: false,
+      // De onde vem a menstruação do mês (23/12/2026): null (do próprio diário), "calendario" ou "indisponivel".
+      menstruacao: null
     };
   }
   var bit = bitacoraNova();
@@ -2381,6 +2583,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       bit.registros = (Array.isArray(dados.registros) ? dados.registros : []).map(normalizarRegistro).filter(function (r) { return r !== null; });
       if (bit.mes === bit.hoje.slice(0, 7)) bit.registroDeHoje = registroDoDia(bit.hoje);
       // Registros que o servidor não conseguiu abrir: só a contagem, para o aviso (sem dia nem detalhe).
+      bit.menstruacao = dados.menstruacao === "calendario" || dados.menstruacao === "indisponivel" ? dados.menstruacao : null;
       bit.ilegiveis = numero(dados.ilegiveis) !== null && dados.ilegiveis > 0 ? dados.ilegiveis : 0;
       bit.confirmarApagar = null;
       mostrarBitacora();
@@ -2393,18 +2596,23 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
 
   // O dia mudou desde a leitura: a bitácora e os relatórios recomeçam (o "hoje", o mês, o contador do mês). O que
   // estava no formulário da bitácora fica como rascunho e volta a ele, no dia de hoje novo ou no dia em correção.
+  function recomecarDiario(comRascunho) {
+    var dia = bit.diaDoFormulario;
+    var rascunho = comRascunho && dia && bit.carregada && !bitAberta.hidden ? lerFormulario() : null;
+    var eraHoje = dia === bit.hoje;
+    var lidoEm = bit.lidaEm;
+    bit = bitacoraNova();
+    if (!rascunho) return;
+    bit.rascunho = rascunho;
+    bit.diaDoRascunho = eraHoje ? null : dia;
+    bit.rascunhoDeOntem = lidoEm !== hojeEmSalvador();
+  }
   function conferirDia() {
+    calendarioDeOntem();
     var agora = hojeEmSalvador();
     var mudou = false;
     if (bit.carregada && bit.lidaEm !== agora) {
-      var dia = bit.diaDoFormulario;
-      var rascunho = dia && !bitAberta.hidden ? lerFormulario() : null;
-      var eraHoje = dia === bit.hoje;
-      bit = bitacoraNova();
-      if (rascunho) {
-        bit.rascunho = rascunho;
-        bit.diaDoRascunho = eraHoje ? null : dia;
-      }
+      recomecarDiario(true);
       mudou = true;
     }
     if (rel.carregada && rel.lidaEm !== agora) {
@@ -2462,11 +2670,12 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       prepararFormulario(bit.diaDoRascunho || bit.hoje);
       if (bit.rascunho) {
         aplicarRascunho(bit.rascunho);
-        C.anunciar(bitStatus, "O dia mudou desde que o diário abriu. Confira o registro e guarde de novo.", "");
+        C.anunciar(bitStatus, bit.rascunhoDeOntem ? "O dia mudou desde que o diário abriu. Confira o registro e guarde de novo." : "O diário foi lido de novo. O que você estava escrevendo continua aqui, ainda sem guardar.", "");
       }
       bit.rascunho = null;
       bit.diaDoRascunho = null;
     }
+    atualizarCicloDoFormulario();
     desenharMes();
   }
 
@@ -2521,7 +2730,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
   // O que está no formulário, na forma do pedido de gravar (sem o dia).
   function lerFormulario() {
     return {
-      dor: Math.max(0, Math.min(10, Math.round(Number(bitDor.value) || 0))), ciclo: bitCiclo.checked === true,
+      dor: Math.max(0, Math.min(10, Math.round(Number(bitDor.value) || 0))), ciclo: bitCiclo.checked === true && !document.getElementById("bit-ciclo-caixa").hidden,
       onde: marcados("onde"), afetou: marcados("afetou"),
       remedio: bitRemedio.value.trim().slice(0, 80), fala: bitFala.value.trim().slice(0, 280)
     };
@@ -2551,6 +2760,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     marcar("afetou", atual ? atual.afetou : []);
     bitRemedio.value = atual ? atual.remedio : "";
     bitFala.value = atual ? atual.fala : "";
+    atualizarCicloDoFormulario();
     bitCancelar.hidden = hoje;
     bitAlerta.hidden = true;
     C.anunciar(bitStatus, "", "");
@@ -2602,12 +2812,22 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       alvo.gravando = false;
       botao.disabled = false;
       if (!resposta.ok) return recusaDaBitacora(resposta, bitStatus);
+      var noCalendario = resposta.json.calendario && typeof resposta.json.calendario === "object" ? resposta.json.calendario : null;
       // Com a bitácora recomeçada no meio, o mês na tela é outro: ele vem de novo do servidor. O alerta vale sempre.
       if (alvo === bit && bit.carregada) {
         guardarNoMes(normalizarRegistro(resposta.json.registro) || normalizarRegistro(corpo));
+        // Com o calendário, a caixa marca lá: a página lê o calendário de novo, sem contar como uso.
+        if (noCalendario && corpo.ciclo) relerCalendario();
+        if (!noCalendario && temCalendario()) {
+          // Apagado em outro aparelho: a menstruação volta a ser a do diário.
+          bit.menstruacao = null;
+          relerCalendario();
+        }
+        atualizarCicloDoFormulario();
         desenharMes();
       }
       var frase = dia === bit.hoje ? "Registro de hoje guardado." : "Registro de " + curta(dia) + " guardado.";
+      if (noCalendario && corpo.ciclo && noCalendario.marcado !== true) frase += fraseDaMarcaPerdida(noCalendario.motivo);
       if (resposta.json.alerta === true) {
         // Dor forte com o alerta: a cena se aquieta (nada de pétalas), e os canais de ajuda ficam em primeiro plano.
         visitaQuieta = true;
@@ -2642,14 +2862,14 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       dor.setAttribute("aria-hidden", "true");
       caixa.appendChild(dor);
       leitura.push("dor " + atual.dor + " de 10");
-      if (atual.ciclo) {
-        var gota = C.no("span", "dia__ciclo");
-        gota.setAttribute("aria-hidden", "true");
-        caixa.appendChild(gota);
-        leitura.push("menstruação");
-      }
     } else if (iso <= bit.hoje) {
       leitura.push("sem registro");
+    }
+    // A gota aparece também no dia sem registro, quando a marca vem do calendário (23/12/2026).
+    var marca = marcaDoDia(iso, atual);
+    if (marca !== null) {
+      caixa.appendChild(gotaDa(marca));
+      leitura.push(NOMES_DAS_MARCAS[marca]);
     }
     if (iso === bit.hoje) leitura.push("hoje");
     caixa.appendChild(C.no("span", "so-leitor", leitura.join(", ")));
@@ -2680,6 +2900,8 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       linha.appendChild(celula);
     }
     bitSeguinte.disabled = bit.mes >= bit.hoje.slice(0, 7);
+    document.getElementById("bit-legenda-fora").hidden = bitCalendario.querySelector(".dia__ciclo--fora") === null;
+    document.getElementById("bit-mes-indisponivel").hidden = !menstruacaoIndisponivel();
     desenharLista();
   }
 
@@ -2712,6 +2934,11 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     if (nome) botao.setAttribute("aria-label", nome);
     return botao;
   }
+  function fraseDaMenstruacao(atual) {
+    if (menstruacaoIndisponivel()) return " Menstruação: não disponível agora.";
+    var marca = marcaDoDia(atual.dia, atual);
+    return marca === null ? "" : marca === "fora" ? " Sangramento fora da menstruação." : " Menstruação.";
+  }
   function desenharLista() {
     limpar(bitLista);
     var ordenados = bit.registros.slice().sort(function (a, b) { return a.dia < b.dia ? 1 : -1; });
@@ -2719,7 +2946,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     ordenados.forEach(function (atual) {
       var item = C.no("li", "registro-dia");
       item.appendChild(C.no("h3", null, porExtenso(atual.dia)));
-      item.appendChild(C.no("p", null, "Dor " + atual.dor + " de 10 (" + (atual.dor === 0 ? "sem dor" : nomeDaFaixa(atual.dor)) + ")." + (atual.ciclo ? " Menstruação." : "")));
+      item.appendChild(C.no("p", null, "Dor " + atual.dor + " de 10 (" + (atual.dor === 0 ? "sem dor" : nomeDaFaixa(atual.dor)) + ")." + fraseDaMenstruacao(atual)));
       if (atual.onde.length > 0) item.appendChild(C.no("p", null, "Onde ou quando: " + rotulosDe(atual.onde, ONDE) + "."));
       if (atual.afetou.length > 0) item.appendChild(C.no("p", null, "Afetou: " + rotulosDe(atual.afetou, AFETOU) + "."));
       if (atual.remedio !== "") item.appendChild(C.no("p", null, "Remédio: " + atual.remedio));
@@ -2765,7 +2992,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       if (dia === bit.hoje) bit.registroDeHoje = null;
       if (bit.diaDoFormulario === dia) prepararFormulario(dia);
       desenharMes();
-      C.anunciar(bitAviso, "Registro de " + curta(dia) + " apagado.", "ok");
+      C.anunciar(bitAviso, "Registro de " + curta(dia) + " apagado." + (podeTirar() && marcaGuardada(dia) !== null ? " A marca do calendário nesse dia continua." : ""), "ok");
       titulos.bitacora.focus();
     });
   }
@@ -2815,8 +3042,10 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       bitApagarTudo.hidden = false;
       return;
     }
-    document.getElementById("apagar-bitacora-texto").textContent = bloqueado ? TEXTOS_DO_APAGAR.semAceite
-      : soLeitura() || (bit.consentimento && bit.consentimento.aceito === true) ? TEXTOS_DO_APAGAR.aberta : TEXTOS_DO_APAGAR.semAutorizacao;
+    // Com calendário, o texto diz que ele não vai junto (23/12/2026): apagar o calendário é no cartão dele.
+    document.getElementById("apagar-bitacora-texto").textContent = (bloqueado ? TEXTOS_DO_APAGAR.semAceite
+      : soLeitura() || (bit.consentimento && bit.consentimento.aceito === true) ? TEXTOS_DO_APAGAR.aberta : TEXTOS_DO_APAGAR.semAutorizacao)
+      + (temCalendario() ? " O calendário não é apagado aqui: ele tem o próprio \"Apagar o calendário\"." : "");
     // Sem o aceite, depois de apagar não há mais o que fazer aqui: fica só a confirmação.
     if (bloqueado && apagouSemAceite) {
       bitApagarTudo.hidden = true;
@@ -2876,6 +3105,980 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     });
   });
 
+  // ----- Calendário menstrual (23/12/2026, PLANO-CALENDARIO-MENSTRUAL.md, passo 3), igual nos três planos. O cartão no topo do
+  // Diário só registra e mostra: as contas e as frases vêm prontas do servidor (calendario-pessoal.mjs), e nada aqui prevê nem
+  // avalia. Vale só quando /api/conta traz "calendario": "aberto" (pode autorizar e marcar) ou "so_ler" (só ver, copiar, tirar
+  // marcas e apagar o que já tem). A leitura que a aba faz sozinha não conta como uso; o toque em "Ver minhas datas" ou "Marcar
+  // hoje" conta, e renova o prazo de 24 meses. As datas só saem daqui para /api/calendario.
+
+  // A versão do texto da autorização que esta página mostra.
+  var VERSAO_DO_CALENDARIO = "consentimento-calendario-beta-1";
+  var MAXIMO_DE_DIAS_POR_VEZ = 31;
+  var MAXIMO_NA_LISTA = 6;
+  // Quantos dias antes do fim dos 24 meses parados o cartão avisa.
+  var AVISO_DO_FIM = 31;
+  var FRASE_DO_COPIADO = "Dias marcados pela própria pessoa. Dia sem marca não quer dizer que não houve menstruação. O calendário não pergunta sobre hormônio, DIU ou gravidez.";
+  var NOMES_DAS_MARCAS = { menstruacao: "menstruação", fora: "sangramento fora da menstruação" };
+
+  var calCartao = document.getElementById("cal-cartao");
+  var calTitulo = document.getElementById("cal-titulo");
+  var calBotoes = document.getElementById("cal-botoes");
+  var calMarcarHoje = document.getElementById("cal-marcar-hoje");
+  var calVer = document.getElementById("cal-ver");
+  var calGeral = document.getElementById("cal-geral-status");
+  var calTentar = document.getElementById("cal-tentar");
+  var calCorpo = document.getElementById("cal-corpo");
+  var calMesTitulo = document.getElementById("cal-mes-titulo");
+  var calMesAnterior = document.getElementById("cal-mes-anterior");
+  var calMesSeguinte = document.getElementById("cal-mes-seguinte");
+  var calDias = document.getElementById("cal-dias");
+  var calQuadro = document.getElementById("cal-quadro");
+  var calQuadroTitulo = document.getElementById("cal-quadro-titulo");
+  var calAjustes = document.getElementById("cal-quadro-ajustes");
+  var calAtendimento = document.getElementById("cal-atendimento");
+  var calAutorizar = document.getElementById("cal-autorizar");
+  var calCaixa = document.getElementById("cal-autorizar-caixa");
+  var calAutorizarStatus = document.getElementById("cal-autorizar-status");
+  var calAutorizarSim = document.getElementById("cal-autorizar-sim");
+  var calVarios = document.getElementById("cal-varios-form");
+  var calVariosDe = document.getElementById("cal-varios-de");
+  var calVariosAte = document.getElementById("cal-varios-ate");
+  var calIntervalos = document.getElementById("cal-intervalos");
+  var calCopiarStatus = document.getElementById("cal-copiar-status");
+  var calCopiarTexto = document.getElementById("cal-copiar-texto");
+  var calApagarConfirmar = document.getElementById("cal-apagar-confirmar");
+  var calApagarStatus = document.getElementById("cal-apagar-status");
+  var CAL_STATUS = {
+    quadro: document.getElementById("cal-quadro-status"), varios: document.getElementById("cal-varios-status"), lista: document.getElementById("cal-lista-status")
+  };
+
+  // `dados` é a última leitura do servidor (null enquanto não houve nenhuma); `vista` é o que está aberto: null (fechado),
+  // "hoje", "datas" ou "autorizar". `lidaEm`, como no diário, é o dia do aparelho. `abrindo` é o número da leitura que vai abrir o
+  // cartão (0 quando não há nenhuma), e `relerDepois` diz que o diário marcou um dia no meio dela.
+  function calendarioNovo() {
+    return {
+      dados: null, marcas: {}, lidaEm: null, falhou: false, apagado: false, vista: null, mes: null, dia: null, copia: 0, depois: null,
+      lendo: false, abrindo: 0, relerDepois: false, gravando: false, desfazer: null, abertoPor: null, apagarQual: null
+    };
+  }
+  var cal = calendarioNovo();
+  var leiturasDoCalendario = 0;
+
+  function calendarioNaConta() { return Boolean(conta) && (conta.calendario === "aberto" || conta.calendario === "so_ler"); }
+  function calendarioAberto() { return calendarioNaConta() && conta.calendario === "aberto" && !bloqueado; }
+  function temCalendario() { return Boolean(cal.dados) && cal.dados.tem; }
+  function podeTirar() { return temCalendario() && cal.dados.legivel && cal.dados.gravavel; }
+  function podeMarcar() { return podeTirar() && cal.dados.aceita && calendarioAberto(); }
+
+  function diaDaqui(texto) { return typeof texto === "string" && DIA_ISO.test(texto) ? texto : null; }
+  // "23 de dezembro", com o ano quando não é o de hoje.
+  function diaPorNome(iso) {
+    var p = partesDe(iso);
+    var ano = cal.dados ? cal.dados.hoje.slice(0, 4) : hojeEmSalvador().slice(0, 4);
+    return (p[2] === 1 ? "1º" : p[2]) + " de " + MESES[p[1] - 1] + (iso.slice(0, 4) === ano ? "" : " de " + iso.slice(0, 4));
+  }
+  function listaCom(valor, campos) {
+    return (Array.isArray(valor) ? valor : []).filter(function (item) {
+      return Boolean(item) && typeof item === "object" && typeof item.frase === "string" && campos.every(function (nome) { return diaDaqui(item[nome]) !== null; });
+    });
+  }
+  // As marcas e as listas da resposta, na forma que a página usa.
+  function receberListas(dados, json) {
+    dados.hoje = diaDaqui(json.hoje) || dados.hoje || hojeEmSalvador();
+    dados.apagarEm = diaDaqui(json.apagar_em);
+    dados.de = diaDaqui(json.de) || dados.hoje;
+    dados.dias = (Array.isArray(json.dias) ? json.dias : []).filter(function (item) {
+      return Boolean(item) && diaDaqui(item.dia) !== null && Object.prototype.hasOwnProperty.call(NOMES_DAS_MARCAS, item.marca);
+    });
+    dados.menstruacoes = listaCom(json.menstruacoes, ["inicio", "fim"]);
+    dados.fora = listaCom(json.fora, ["inicio", "fim"]);
+    dados.intervalos = listaCom(json.intervalos, ["de", "dia"]);
+    cal.dados = dados;
+    cal.marcas = {};
+    dados.dias.forEach(function (item) { cal.marcas[item.dia] = item.marca; });
+    cal.lidaEm = hojeEmSalvador();
+    cal.falhou = false;
+    cal.apagado = false;
+  }
+  function receberCalendario(json) {
+    var autorizacao = json.autorizacao && typeof json.autorizacao === "object" ? json.autorizacao : {};
+    if (conta && (json.estado === "aberto" || json.estado === "so_ler")) conta.calendario = json.estado;
+    receberListas({
+      tem: json.tem === true, legivel: json.legivel === true, gravavel: json.gravavel === true,
+      aceita: autorizacao.aceita === true, versao: typeof autorizacao.versao === "string" ? autorizacao.versao : "", hoje: null
+    }, json);
+  }
+
+  function limparStatusDoCalendario() {
+    C.anunciar(calGeral, "", "");
+    ["quadro", "varios", "lista"].forEach(function (onde) { C.anunciar(CAL_STATUS[onde], "", ""); });
+    C.anunciar(calCopiarStatus, "", "");
+    C.anunciar(calApagarStatus, "", "");
+    C.anunciar(calAutorizarStatus, "", "");
+  }
+
+  // Recusas de /api/calendario. Devolve true quando a tela já disse o que houve (e o que estava aberto mudou).
+  function recusaDoCalendario(resposta, saida) {
+    var erro = resposta.json.erro;
+    if (erro === "token_invalido") { semEntrada(); return true; }
+    if (erro === "aceite_pendente") { aceitePendente(); return true; }
+    if (erro === "calendario_indisponivel") {
+      conta.calendario = "so_ler";
+      if (cal.vista === "autorizar" || cal.vista === "hoje") fecharCalendario(false);
+      desenharCalendario();
+      C.anunciar(cal.vista === null ? calGeral : saida, "O calendário não está aberto para marcar agora. Nada foi mudado.", "");
+      return true;
+    }
+    if (erro === "autorizacao_pendente") {
+      if (cal.dados) cal.dados.aceita = false;
+      desenharCalendario();
+      C.anunciar(saida, "O texto da autorização mudou. Para marcar, leia e autorize de novo. Nada foi mudado.", "");
+      return true;
+    }
+    if (erro === "sem_calendario") {
+      // Apagado em outro aparelho.
+      cal = calendarioNovo();
+      recomecarDiario(true);
+      fecharCalendario(true);
+      C.anunciar(calGeral, "Este calendário não existe mais: ele foi apagado em outro aparelho ou em outra aba.", "");
+      conferirCalendario();
+      return true;
+    }
+    if (erro === "calendario_ilegivel" || erro === "calendario_so_leitura") {
+      if (cal.dados && erro === "calendario_ilegivel") cal.dados.legivel = false;
+      if (cal.dados) cal.dados.gravavel = false;
+      if (cal.vista === "hoje" || cal.vista === "autorizar") cal.vista = "datas";
+      desenharCalendario();
+      atualizarMenstruacaoDoDiario();
+      C.anunciar(calGeral, "O calendário não abriu para mudar. Nada foi mudado.", "");
+      return true;
+    }
+    C.anunciar(saida, erro === "calendario_ocupado" ? "O calendário estava sendo mudado em outro aparelho. Nada foi mudado aqui. Tente de novo." : C.frase(erro), "");
+    return false;
+  }
+
+  // Lê o calendário. `para` vazio é a leitura que a aba faz sozinha; uma leitura nova vale mais que a de antes.
+  // Toda leitura chama uma das três: `pronto`, `falhou` ou `trocada` (outra leitura ou uma marca tomou o lugar dela, ou o
+  // calendário recomeçou), para quem pediu soltar o que travou. Devolve o número da leitura.
+  function lerCalendario(para, pronto, falhou, trocada) {
+    var alvo = cal;
+    var numeroDaLeitura = ++leiturasDoCalendario;
+    C.pedir("GET", "/api/calendario" + (para ? "?para=" + para : ""), undefined, token).then(function (resposta) {
+      if (alvo !== cal || numeroDaLeitura !== leiturasDoCalendario) return trocada();
+      if (!resposta.ok) return falhou(resposta);
+      receberCalendario(resposta.json);
+      pronto(resposta.json);
+    });
+    return numeroDaLeitura;
+  }
+  // A leitura de uma abertura ("ver" ou "autorizar"): os botões esperam por ela e, terminada de qualquer jeito, voltam a valer. A
+  // que foi fechada no meio não abre nada, nem solta a seguinte.
+  function lerParaAbrir(para, pronto, falhou) {
+    var alvo = cal;
+    var minha = 0;
+    function terminar(seguir) {
+      return function (dado) {
+        if (alvo.abrindo !== minha) return;
+        alvo.abrindo = 0;
+        if (alvo !== cal) return;
+        C.anunciar(calGeral, "", "");
+        if (seguir) seguir(dado);
+        if (cal.relerDepois && !cal.abrindo) relerCalendario();
+      };
+    }
+    C.anunciar(calGeral, "Abrindo o calendário.", "");
+    minha = lerCalendario(para, terminar(pronto), terminar(falhou), terminar(null));
+    alvo.abrindo = minha;
+  }
+  // A leitura silenciosa: uma por vez que a página carrega (ou recomeça), só quando a conta tem o campo.
+  function conferirCalendario() {
+    if (!calendarioNaConta() || (bloqueado && !semAceite) || cal.dados || cal.falhou || cal.abrindo || cal.lendo) return desenharCalendario();
+    var alvo = cal;
+    alvo.lendo = true;
+    desenharCalendario();
+    lerCalendario("", function () {
+      alvo.lendo = false;
+      desenharCalendario();
+      atualizarMenstruacaoDoDiario();
+      atualizarApagarTudo();
+    }, function (resposta) {
+      alvo.lendo = false;
+      if (resposta.json.erro === "token_invalido") return semEntrada();
+      cal.falhou = true;
+      desenharCalendario();
+    }, function () {
+      alvo.lendo = false;
+      // A que tomou o lugar foi cancelada antes de trazer algo: a aba lê de novo.
+      if (alvo === cal && !cal.dados) conferirCalendario();
+    });
+  }
+  // Depois que o diário marcou um dia no calendário: lê de novo sem contar como uso. Se não der, a próxima abertura lê. No meio de
+  // uma abertura, espera ela terminar: derrubá-la travaria os botões, e ela pode ter saído do servidor antes da marca.
+  function relerCalendario() {
+    cal.relerDepois = Boolean(cal.abrindo);
+    if (cal.relerDepois) return;
+    function nada() { /* fica o que já estava na tela */ }
+    lerCalendario("", function () {
+      desenharCalendario();
+      atualizarMenstruacaoDoDiario();
+    }, nada, nada);
+  }
+
+  // O dia mudou com a página aberta: o calendário fecha e é lido de novo antes de qualquer marca.
+  function calendarioDeOntem() {
+    if (!cal.dados || cal.lidaEm === hojeEmSalvador()) return false;
+    var estavaAberto = cal.vista !== null;
+    fecharCalendario(estavaAberto);
+    cal = calendarioNovo();
+    if (estavaAberto) C.anunciar(calGeral, "O dia mudou desde que o calendário abriu. Nada foi mudado agora. Abra de novo.", "");
+    return true;
+  }
+
+  // ----- Calendário: abrir e fechar
+
+  // `depois` diz o que ela pediu: "hoje", "datas" ou "dia" (o "Mudar" do diário, com o dia).
+  function abrirCalendario(depois, botao, dia) {
+    if (cal.abrindo || cal.gravando || !calendarioNaConta()) return;
+    calendarioDeOntem();
+    cal.abertoPor = botao;
+    limparStatusDoCalendario();
+    lerParaAbrir("ver", function () {
+      cal.depois = { vista: depois, dia: dia || null };
+      atualizarMenstruacaoDoDiario();
+      if (!cal.dados.tem) {
+        if (calendarioAberto()) return abrirAutorizacao();
+        desenharCalendario();
+        return C.anunciar(calGeral, "Não há calendário guardado nesta conta.", "");
+      }
+      if (depois === "hoje" && cal.dados.legivel && cal.dados.gravavel && !cal.dados.aceita && calendarioAberto()) return abrirAutorizacao();
+      seguirDepoisDeAbrir();
+    }, function (resposta) { recusaDoCalendario(resposta, calGeral); });
+  }
+  function seguirDepoisDeAbrir() {
+    var pedido = cal.depois || { vista: "datas", dia: null };
+    cal.depois = null;
+    cal.dia = null;
+    if (pedido.vista === "hoje" && podeMarcar()) {
+      cal.vista = "hoje";
+      cal.dia = cal.dados.hoje;
+    } else {
+      cal.vista = "datas";
+      if (pedido.dia && cal.dados.legivel && pedido.dia >= cal.dados.de) cal.dia = pedido.dia;
+    }
+    cal.mes = (cal.dia || cal.dados.hoje).slice(0, 7);
+    prepararVarios();
+    desenharCalendario();
+    if (cal.dia) return calQuadroTitulo.focus();
+    if (!cal.dados.legivel) return calTitulo.focus();
+    document.getElementById("cal-mes-cabeca").focus();
+  }
+  function abrirAutorizacao() {
+    lerParaAbrir("autorizar", function (json) {
+      // Outro aparelho pode ter autorizado no meio.
+      if (cal.dados.tem && cal.dados.aceita) return seguirDepoisDeAbrir();
+      if (!calendarioAberto()) return desenharCalendario();
+      mostrarAutorizacao(json);
+    }, function (resposta) { recusaDoCalendario(resposta, calGeral); });
+  }
+  function mostrarAutorizacao(json) {
+    var copia = json.copia && numero(json.copia.dias) !== null && json.copia.dias > 0 ? json.copia.dias : 0;
+    var umDia = copia === 1;
+    cal.copia = copia;
+    cal.vista = "autorizar";
+    var texto = document.getElementById("cal-copia");
+    texto.hidden = copia === 0;
+    texto.textContent = copia === 0 ? "" : (umDia ? "O dia de menstruação que você marcou no diário é copiado para cá e continua também no diário." : "Os " + copia + " dias de menstruação que você marcou no diário são copiados para cá e continuam também no diário.")
+      + " Para tirar um de lá, é preciso apagar o dia inteiro no diário, com a nota de dor e o que você escreveu.";
+    document.getElementById("cal-autorizar-rotulo").textContent = "Tenho 18 anos ou mais e autorizo a EndoAfetos a guardar os dias que eu marcar no calendário"
+      + (copia === 0 ? "" : umDia ? " e a copiar para ele o dia que marquei no diário" : " e a copiar para ele os " + copia + " dias que marquei no diário")
+      + ", para eu ver as minhas datas e usá-las nos meus relatórios.";
+    calCaixa.checked = false;
+    var antiga = cal.dados.versao !== "" && cal.dados.versao !== VERSAO_DO_CALENDARIO;
+    calAutorizarSim.disabled = antiga;
+    C.anunciar(calAutorizarStatus, antiga ? "O texto da autorização mudou. Recarregue a página para ler o texto novo." : "", "");
+    desenharCalendario();
+    document.getElementById("cal-autorizar-titulo").focus();
+  }
+  function fecharCalendario(focar) {
+    var botao = cal.abertoPor;
+    var faltaReler = cal.relerDepois;
+    // Fechado no meio de uma abertura, a resposta que ainda vem não abre nada.
+    if (cal.abrindo) leiturasDoCalendario += 1;
+    cal.abrindo = 0;
+    cal.relerDepois = false;
+    cal.vista = null;
+    cal.dia = null;
+    cal.depois = null;
+    cal.desfazer = null;
+    cal.apagarQual = null;
+    cal.abertoPor = null;
+    limparStatusDoCalendario();
+    calCaixa.checked = false;
+    calCopiarTexto.value = "";
+    document.getElementById("cal-copiar-texto-bloco").hidden = true;
+    calAtendimento.open = false;
+    document.getElementById("cal-varios").open = false;
+    document.getElementById("cal-apagar").open = false;
+    desenharCalendario();
+    if (faltaReler && !bloqueado) relerCalendario();
+    if (!focar) return;
+    // O "Mudar" do diário pode ter dado lugar à caixa: nesse caso, o foco fica no título do cartão.
+    if (botao && !botao.hidden && !botao.parentNode.hidden) botao.focus();
+    else calTitulo.focus();
+  }
+
+  // Bloqueada a página: sem a entrada, nenhuma data fica na tela; com o aceite pendente, o cartão fecha e fica o que vale sem ele.
+  function calendarioNoBloqueio() {
+    fecharCalendario(false);
+    if (semAceite) return conferirCalendario();
+    cal = calendarioNovo();
+    leiturasDoCalendario += 1;
+    [calDias, calAjustes, calIntervalos, document.getElementById("cal-menstruacoes"), document.getElementById("cal-fora")].forEach(limpar);
+    desenharCalendario();
+  }
+
+  // ----- Calendário: desenhar
+
+  function desenharCalendario() {
+    var d = cal.dados;
+    var vista = cal.vista;
+    var na = calendarioNaConta();
+    // A chave fechou com o texto da autorização na tela: não há o que autorizar.
+    if (vista === "autorizar" && !calendarioAberto()) vista = cal.vista = null;
+    var limitado = bloqueado || (na && conta.calendario !== "aberto");
+    var mostrar = na && (bloqueado ? semAceite : liberado) && (!limitado || temCalendario() || cal.falhou || cal.apagado);
+    // Com o aceite pendente, as telas somem: o cartão vai para junto do "Apagar o diário", que também vale sem o aceite.
+    if (mostrar && bloqueado) {
+      var vizinho = document.getElementById("apagar-bitacora");
+      if (calCartao.parentNode !== vizinho.parentNode) vizinho.parentNode.insertBefore(calCartao, vizinho);
+    }
+    calCartao.hidden = !mostrar;
+    if (!mostrar) {
+      calCorpo.hidden = true;
+      return;
+    }
+    var fechado = vista === null;
+    var falhou = limitado && cal.falhou;
+    calBotoes.hidden = !fechado || (limitado && !temCalendario());
+    calMarcarHoje.hidden = limitado || (temCalendario() && !podeTirar());
+    calVer.className = "btn" + (calMarcarHoje.hidden ? "" : " btn--contorno");
+    document.getElementById("cal-fechar-em-cima").hidden = fechado;
+    calTentar.hidden = !falhou;
+    if (falhou && fechado) C.anunciar(calGeral, "Não foi possível ver se há um calendário guardado nesta conta.", "");
+    var parado = document.getElementById("cal-parado");
+    parado.hidden = !(fechado && temCalendario() && d.apagarEm && diasEntre(d.hoje, d.apagarEm) <= AVISO_DO_FIM);
+    parado.textContent = parado.hidden ? "" : "Este calendário está sem uso há quase 24 meses e será apagado em " + comAno(d.apagarEm) + "." + (podeTirar() ? " Para guardar por mais tempo, toque em \"Ver minhas datas\"." : "");
+
+    calCorpo.hidden = fechado;
+    if (fechado) return;
+    var datas = vista === "datas";
+    var legivel = d.tem && d.legivel;
+    document.getElementById("cal-mes").hidden = !(datas && legivel);
+    document.getElementById("cal-ilegivel").hidden = !(datas && !legivel);
+    document.getElementById("cal-resto").hidden = !(datas && legivel);
+    document.getElementById("cal-apagar").hidden = !d.tem;
+    calAutorizar.hidden = vista !== "autorizar";
+    // Na autorização, quem fecha embaixo é o "Agora não".
+    document.getElementById("cal-fechar-embaixo").hidden = vista === "autorizar";
+    calQuadro.hidden = !(cal.dia && legivel && vista !== "autorizar");
+    if (datas && legivel) {
+      desenharMesDoCalendario();
+      desenharDatas();
+    }
+    if (!calQuadro.hidden) desenharQuadro();
+    atualizarDesfazer();
+    desenharApagarDoCalendario();
+  }
+
+  function gotaDa(marca) {
+    var gota = C.no("span", "dia__ciclo" + (marca === "fora" ? " dia__ciclo--fora" : ""));
+    gota.setAttribute("aria-hidden", "true");
+    return gota;
+  }
+  function desenharMesDoCalendario() {
+    var d = cal.dados;
+    var pode = podeMarcar();
+    document.getElementById("cal-texto-novo").hidden = !(podeTirar() && !d.aceita && calendarioAberto());
+    var soLer = document.getElementById("cal-so-ler");
+    soLer.hidden = pode || !document.getElementById("cal-texto-novo").hidden;
+    soLer.textContent = podeTirar() ? "Agora não dá para marcar dias novos. Você pode ver, copiar, tirar marcas e apagar." : "Agora não dá para mudar as marcas. Você pode ver, copiar e apagar.";
+    var dica = document.getElementById("cal-dica");
+    dica.hidden = !podeTirar();
+    dica.textContent = pode ? "Toque num dia para marcar, corrigir ou tirar a marca." : "Toque num dia marcado para tirar a marca.";
+    var partes = cal.mes.split("-");
+    var ano = Number(partes[0]);
+    var mes = Number(partes[1]);
+    var nome = MESES[mes - 1];
+    if (calMesTitulo.textContent !== nome + " de " + ano) calMesTitulo.textContent = nome + " de " + ano;
+    var primeiro = new Date(Date.UTC(ano, mes - 1, 1)).getUTCDay();
+    var quantos = new Date(Date.UTC(ano, mes, 0)).getUTCDate();
+    var casas = Math.ceil((primeiro + quantos) / 7) * 7;
+    limpar(calDias);
+    var linha = null;
+    for (var i = 0; i < casas; i += 1) {
+      if (i % 7 === 0) {
+        linha = document.createElement("tr");
+        calDias.appendChild(linha);
+      }
+      var celula = document.createElement("td");
+      var dia = i - primeiro + 1;
+      if (dia >= 1 && dia <= quantos) celula.appendChild(diaDoCalendario(cal.mes + "-" + dois(dia), dia, nome, pode));
+      linha.appendChild(celula);
+    }
+    calMesAnterior.disabled = cal.mes <= d.de.slice(0, 7);
+    calMesSeguinte.disabled = cal.mes >= d.hoje.slice(0, 7);
+  }
+  function diaDoCalendario(iso, dia, nomeDoMes, pode) {
+    var d = cal.dados;
+    var marca = marcaGuardada(iso);
+    var toca = iso >= d.de && iso <= d.hoje && (pode || (marca !== null && podeTirar()));
+    var caixa = C.no(toca ? "button" : "span", "dia" + (iso === d.hoje ? " dia--hoje" : "") + (toca ? "" : " dia--fora") + (iso === cal.dia ? " dia--escolhido" : ""));
+    if (toca) {
+      caixa.setAttribute("type", "button");
+      caixa.setAttribute("data-cal-dia", iso);
+    }
+    var numeroDoDia = C.no("span", "dia__numero", String(dia));
+    numeroDoDia.setAttribute("aria-hidden", "true");
+    caixa.appendChild(numeroDoDia);
+    var leitura = [dia + " de " + nomeDoMes];
+    if (marca !== null) {
+      caixa.appendChild(gotaDa(marca));
+      leitura.push(NOMES_DAS_MARCAS[marca]);
+    } else if (iso >= d.de && iso <= d.hoje) {
+      leitura.push("sem marca");
+    }
+    if (iso === d.hoje) leitura.push("hoje");
+    if (iso === cal.dia) leitura.push("aberto no quadro abaixo");
+    caixa.appendChild(C.no("span", "so-leitor", leitura.join(", ")));
+    return caixa;
+  }
+  function marcaGuardada(iso) { return Object.prototype.hasOwnProperty.call(cal.marcas, iso) ? cal.marcas[iso] : null; }
+
+  function desenharQuadro() {
+    var d = cal.dados;
+    var marca = marcaGuardada(cal.dia);
+    var pode = podeMarcar();
+    calQuadroTitulo.textContent = (cal.dia === d.hoje ? "Hoje, " : "") + diaPorNome(cal.dia);
+    document.getElementById("cal-quadro-agora").textContent = marca === null ? (pode ? "Este dia está sem marca. O que você quer marcar?" : "Este dia está sem marca.") : "Marcado: " + NOMES_DAS_MARCAS[marca] + ".";
+    var botoes = calQuadro.querySelectorAll("button[data-cal-marca]");
+    for (var i = 0; i < botoes.length; i += 1) {
+      var desta = botoes[i].getAttribute("data-cal-marca");
+      var atual = (marca === null ? "nenhuma" : marca) === desta;
+      botoes[i].setAttribute("aria-pressed", atual ? "true" : "false");
+      botoes[i].hidden = desta === "nenhuma" ? (cal.vista === "hoje" && marca === null && !cal.desfazer) || !podeTirar() : !pode;
+    }
+    document.getElementById("cal-ir-datas").parentNode.hidden = cal.vista !== "hoje";
+    desenharAjustes(marca, pode);
+  }
+  // Os ajustes da menstruação deste dia, para voltar atrás: a linha escondida não tem onde tocar na lista.
+  function desenharAjustes(marca, pode) {
+    var d = cal.dados;
+    limpar(calAjustes);
+    if (marca !== "menstruacao") return;
+    var desta = d.menstruacoes.filter(function (m) { return m.inicio <= cal.dia && cal.dia <= m.fim; })[0];
+    if (!desta) return;
+    d.dias.forEach(function (item) {
+      if (!item.ajuste || item.dia < desta.inicio || item.dia > desta.fim) return;
+      var recomeca = item.ajuste === "recomeca";
+      calAjustes.appendChild(C.no("p", null, recomeca ? "A conta recomeça nesta menstruação." : "Os dias a partir de " + diaPorNome(item.dia) + " estão contados como a mesma menstruação de antes."));
+      if (!pode) return;
+      var botao = C.no("button", "btn btn--contorno btn--pequeno", recomeca ? "Não recomeçar a conta aqui" : "Contar como outra menstruação");
+      botao.setAttribute("type", "button");
+      botao.setAttribute("data-cal-ajuste", item.dia);
+      calAjustes.appendChild(botao);
+    });
+  }
+
+  function encherLista(id, itens) {
+    var no = document.getElementById(id);
+    limpar(no);
+    itens.slice(0, MAXIMO_NA_LISTA).forEach(function (item) { no.appendChild(C.no("li", null, item.frase)); });
+    document.getElementById(id + "-bloco").hidden = itens.length === 0;
+  }
+  function botaoDoIntervalo(texto, tipo, item) {
+    var botao = C.no("button", "btn btn--contorno btn--pequeno", texto);
+    botao.setAttribute("type", "button");
+    botao.setAttribute("data-cal-tipo", tipo);
+    botao.setAttribute("data-cal-dia", item.dia);
+    // O nome começa pelo texto à vista e diz de qual linha se trata.
+    botao.setAttribute("aria-label", texto + ", " + item.frase.charAt(0).toLowerCase() + item.frase.slice(1));
+    return botao;
+  }
+  function desenharDatas() {
+    var d = cal.dados;
+    var pode = podeMarcar();
+    encherLista("cal-menstruacoes", d.menstruacoes);
+    encherLista("cal-fora", d.fora);
+    document.getElementById("cal-nada").hidden = d.dias.length > 0;
+    document.getElementById("cal-nada").textContent = "Nenhum dia marcado." + (pode ? " Dá para lançar meses anteriores." : "");
+    document.getElementById("cal-so-as-novas").hidden = d.menstruacoes.length <= MAXIMO_NA_LISTA && d.fora.length <= MAXIMO_NA_LISTA;
+    limpar(calIntervalos);
+    document.getElementById("cal-intervalos-bloco").hidden = d.intervalos.length === 0;
+    d.intervalos.forEach(function (item) {
+      var linha = C.no("li", "registro-dia");
+      linha.appendChild(C.no("p", null, item.frase));
+      if (pode) {
+        var acoes = C.no("p", "acoes");
+        acoes.appendChild(botaoDoIntervalo("É a mesma menstruação", "continuar", item));
+        acoes.appendChild(botaoDoIntervalo("Recomeçar a conta aqui", "recomecar", item));
+        linha.appendChild(acoes);
+      }
+      calIntervalos.appendChild(linha);
+    });
+    document.getElementById("cal-intervalos-dica").hidden = !pode;
+    // Vários dias: marcar pede a autorização em vigor; tirar marcas, não.
+    document.getElementById("cal-varios").hidden = !podeTirar();
+    document.getElementById("cal-varios-titulo").textContent = pode ? "Marcar vários dias" : "Tirar a marca de vários dias";
+    document.getElementById("cal-varios-marcar").textContent = pode ? "Marcar estes dias" : "Tirar as marcas";
+    var opcoes = calVarios.querySelectorAll('input[name="cal-varios-marca"]');
+    for (var i = 0; i < opcoes.length; i += 1) opcoes[i].parentNode.hidden = !pode && opcoes[i].value !== "nenhuma";
+    // Quem só podia tirar e passou a poder marcar não fica com "Sem marca" escolhido debaixo de "Marcar estes dias".
+    if (pode !== variosMarca) escolherEmVarios(pode);
+  }
+  // A opção de partida de "Marcar vários dias": menstruação para quem pode marcar, "Sem marca" para quem só pode tirar.
+  var variosMarca = null;
+  function escolherEmVarios(pode) {
+    var opcoes = calVarios.querySelectorAll('input[name="cal-varios-marca"]');
+    for (var i = 0; i < opcoes.length; i += 1) opcoes[i].checked = opcoes[i].value === (pode ? "menstruacao" : "nenhuma");
+    variosMarca = pode;
+  }
+
+  // ----- Calendário: marcar, ajustar e desfazer
+
+  function ajustesDe(dias) {
+    var achados = {};
+    dias.forEach(function (item) { if (item.ajuste) achados[item.dia] = item.ajuste; });
+    return achados;
+  }
+  // O primeiro ajuste que está em `a` e não está igual em `b`.
+  function ajusteDiferente(a, b) {
+    var dias = Object.keys(a).filter(function (dia) { return a[dia] !== b[dia]; }).sort();
+    return dias.length > 0 ? dias[0] : null;
+  }
+  // Desfazer pede marcar quando repõe uma marca ou mexe num ajuste; tirar a marca que acabou de entrar, não.
+  function desfazerPedeMarcar(feito) {
+    var agora = ajustesDe(cal.dados.dias);
+    return feito.contrarias.some(function (item) { return item.marca !== "nenhuma"; }) || ajusteDiferente(agora, feito.ajustes) !== null || ajusteDiferente(feito.ajustes, agora) !== null;
+  }
+  function atualizarDesfazer() {
+    var botoes = calCorpo.querySelectorAll("button[data-cal-desfazer]");
+    for (var i = 0; i < botoes.length; i += 1) {
+      var feito = cal.desfazer;
+      botoes[i].hidden = !(feito && feito.onde === botoes[i].getAttribute("data-cal-desfazer") && (podeMarcar() || (podeTirar() && !desfazerPedeMarcar(feito))));
+    }
+  }
+  function travarCalendario(travado) {
+    cal.gravando = travado;
+    var botoes = calCorpo.querySelectorAll("button[data-cal-marca], button[data-cal-tipo], button[data-cal-ajuste], button[data-cal-desfazer]");
+    for (var i = 0; i < botoes.length; i += 1) botoes[i].setAttribute("aria-disabled", travado ? "true" : "false");
+    document.getElementById("cal-varios-marcar").setAttribute("aria-disabled", travado ? "true" : "false");
+  }
+  // Um pedido de mudança. `onde` é o lugar da frase: "quadro", "varios" ou "lista".
+  function mudarCalendario(corpo, onde, pronto) {
+    var alvo = cal;
+    travarCalendario(true);
+    return C.pedir("POST", "/api/calendario/marcar", corpo, token).then(function (resposta) {
+      if (alvo !== cal) return;
+      travarCalendario(false);
+      if (!resposta.ok) {
+        // A resposta que não chegou pode ter gravado: a página lê de novo para mostrar o que ficou.
+        var disse = recusaDoCalendario(resposta, CAL_STATUS[onde]);
+        if (!disse && resposta.json.erro === "rede") relerCalendario();
+        if (cal.vista !== null) atualizarDesfazer();
+        return;
+      }
+      // Uma leitura que saiu antes desta mudança não a cobre.
+      leiturasDoCalendario += 1;
+      receberListas(cal.dados, resposta.json);
+      pronto();
+      atualizarMenstruacaoDoDiario();
+    });
+  }
+  function marcarDias(mudancas, onde, frase) {
+    if (cal.gravando) return;
+    if (calendarioDeOntem()) return conferirCalendario();
+    var novas = mudancas.filter(function (item) { return (marcaGuardada(item.dia) || "nenhuma") !== item.marca; });
+    limparStatusDoCalendario();
+    cal.desfazer = null;
+    if (novas.length === 0) {
+      desenharCalendario();
+      return C.anunciar(CAL_STATUS[onde], mudancas.length === 1 ? "Este dia já está assim." : "Estes dias já estão assim.", "");
+    }
+    var feito = {
+      onde: onde, ajustes: ajustesDe(cal.dados.dias),
+      contrarias: novas.map(function (item) { return { dia: item.dia, marca: marcaGuardada(item.dia) || "nenhuma" }; })
+    };
+    C.anunciar(CAL_STATUS[onde], "Guardando.", "");
+    mudarCalendario({ mudancas: novas }, onde, function () {
+      if (cal.vista === null) return desenharCalendario();
+      cal.desfazer = feito;
+      desenharCalendario();
+      C.anunciar(CAL_STATUS[onde], frase(novas), "ok");
+    });
+  }
+  function ajustarCalendario(dia, tipo, onde, frase) {
+    if (cal.gravando) return;
+    if (calendarioDeOntem()) return conferirCalendario();
+    var feito = { onde: onde, ajustes: ajustesDe(cal.dados.dias), contrarias: [] };
+    limparStatusDoCalendario();
+    cal.desfazer = null;
+    C.anunciar(CAL_STATUS[onde], "Guardando.", "");
+    mudarCalendario({ ajuste: { dia: dia, tipo: tipo } }, onde, function () {
+      if (cal.vista === null) return desenharCalendario();
+      cal.desfazer = feito;
+      desenharCalendario();
+      C.anunciar(CAL_STATUS[onde], frase, "ok");
+      // O botão tocado some da lista: o foco vai para o Desfazer, junto da frase.
+      calCorpo.querySelector('button[data-cal-desfazer="' + onde + '"]').focus();
+    });
+  }
+  // As marcas contrárias primeiro; depois, um a um, o ajuste que apareceu e o que sumiu, até ficar como antes.
+  function desfazerNoCalendario() {
+    var feito = cal.desfazer;
+    if (!feito || cal.gravando) return;
+    if (calendarioDeOntem()) return conferirCalendario();
+    var passos = 0;
+    var foco = feito.onde === "quadro" ? calQuadroTitulo : feito.onde === "varios" ? document.getElementById("cal-varios-titulo") : document.getElementById("cal-datas-titulo");
+    cal.desfazer = null;
+    C.anunciar(CAL_STATUS[feito.onde], "Desfazendo.", "");
+    function seguir() {
+      var agora = ajustesDe(cal.dados.dias);
+      var sobrou = ajusteDiferente(agora, feito.ajustes);
+      var falta = ajusteDiferente(feito.ajustes, agora);
+      passos += 1;
+      if ((sobrou || falta) && passos <= 8) {
+        var corpo = sobrou ? { dia: sobrou, tipo: "desfazer" } : { dia: falta, tipo: feito.ajustes[falta] === "recomeca" ? "recomecar" : "continuar" };
+        return mudarCalendario({ ajuste: corpo }, feito.onde, seguir);
+      }
+      desenharCalendario();
+      if (cal.vista === null) return;
+      C.anunciar(CAL_STATUS[feito.onde], sobrou || falta ? "As marcas voltaram a ser como antes. Confira a conta entre as datas." : "Desfeito: voltou a ser como antes.", "ok");
+      foco.focus();
+    }
+    if (feito.contrarias.length > 0) mudarCalendario({ mudancas: feito.contrarias }, feito.onde, seguir);
+    else seguir();
+  }
+
+  function fraseDaMarca(novas) {
+    var item = novas[0];
+    if (item.marca !== "nenhuma") return diaPorNome(item.dia) + " marcado.";
+    // A nota de dor é do diário: tirar a marca daqui não mexe nela.
+    return diaPorNome(item.dia) + " sem marca." + (bit.carregada && registroDoDia(item.dia) ? " O registro desse dia no diário continua." : "");
+  }
+  calQuadro.addEventListener("click", function (evento) {
+    var alvo = subirAte(evento.target, calQuadro, ["data-cal-marca", "data-cal-ajuste"]);
+    if (!alvo || !cal.dia) return;
+    if (alvo.getAttribute("data-cal-ajuste")) return ajustarCalendario(alvo.getAttribute("data-cal-ajuste"), "desfazer", "quadro", "A conta entre as datas foi mudada.");
+    marcarDias([{ dia: cal.dia, marca: alvo.getAttribute("data-cal-marca") }], "quadro", fraseDaMarca);
+  });
+  function subirAte(no, limite, atributos) {
+    while (no && no !== limite) {
+      for (var i = 0; i < atributos.length; i += 1) if (no.hasAttribute && no.hasAttribute(atributos[i])) return no;
+      no = no.parentNode;
+    }
+    return null;
+  }
+
+  function prepararVarios() {
+    var d = cal.dados;
+    calVariosDe.value = "";
+    calVariosAte.value = "";
+    escolherEmVarios(podeMarcar());
+    [calVariosDe, calVariosAte].forEach(function (entrada) {
+      entrada.setAttribute("min", d.de);
+      entrada.setAttribute("max", d.hoje);
+    });
+    document.getElementById("cal-varios-dica").textContent = "De " + comAno(d.de) + " até hoje, no máximo " + MAXIMO_DE_DIAS_POR_VEZ + " dias por vez. Marque um período de cada vez.";
+  }
+  calVarios.addEventListener("submit", function (evento) {
+    evento.preventDefault();
+    if (cal.gravando || !podeTirar()) return;
+    var d = cal.dados;
+    var de = calVariosDe.value;
+    var ate = calVariosAte.value;
+    var saida = CAL_STATUS.varios;
+    if (!DIA_ISO.test(de) || !DIA_ISO.test(ate)) return C.anunciar(saida, "Preencha as duas datas.", "");
+    if (ate < de) return C.anunciar(saida, "A segunda data vem antes da primeira. Confira as duas.", "");
+    if (ate > d.hoje) return C.anunciar(saida, "Só dá para marcar até hoje.", "");
+    if (de < d.de) return C.anunciar(saida, "O calendário guarda a partir de " + comAno(d.de) + ".", "");
+    var quantos = diasEntre(de, ate) + 1;
+    if (quantos > MAXIMO_DE_DIAS_POR_VEZ) return C.anunciar(saida, "São no máximo " + MAXIMO_DE_DIAS_POR_VEZ + " dias por vez. Marque em partes.", "");
+    var opcoes = calVarios.querySelectorAll('input[name="cal-varios-marca"]');
+    var marca = "nenhuma";
+    for (var i = 0; i < opcoes.length; i += 1) if (opcoes[i].checked) marca = opcoes[i].value;
+    var mudancas = [];
+    for (var j = 0; j < quantos; j += 1) mudancas.push({ dia: somarDias(de, j), marca: marca });
+    // O mês na tela passa a ser o do período, e o quadro do dia fecha: a frase e o Desfazer ficam aqui.
+    cal.mes = ate.slice(0, 7);
+    cal.dia = null;
+    marcarDias(mudancas, "varios", function (novas) {
+      return plural(novas.length, "dia", "dias") + (marca === "nenhuma" ? " sem marca" : novas.length === 1 ? " marcado" : " marcados") + (de === ate ? ": " + diaPorNome(de) : ", de " + diaPorNome(de) + " a " + diaPorNome(ate)) + ".";
+    });
+  });
+  calIntervalos.addEventListener("click", function (evento) {
+    var alvo = subirAte(evento.target, calIntervalos, ["data-cal-tipo"]);
+    if (!alvo) return;
+    var tipo = alvo.getAttribute("data-cal-tipo");
+    ajustarCalendario(alvo.getAttribute("data-cal-dia"), tipo, "lista", tipo === "continuar" ? "Pronto: contada como a mesma menstruação." : "Pronto: a conta recomeça aqui, e esta linha saiu da lista.");
+  });
+  calDias.addEventListener("click", function (evento) {
+    var alvo = subirAte(evento.target, calDias, ["data-cal-dia"]);
+    if (!alvo || cal.gravando) return;
+    limparStatusDoCalendario();
+    cal.desfazer = null;
+    cal.dia = alvo.getAttribute("data-cal-dia");
+    desenharCalendario();
+    calQuadroTitulo.focus();
+  });
+  function mudarMesDoCalendario(passo) {
+    if (!cal.mes) return;
+    var partes = cal.mes.split("-");
+    var data = new Date(Date.UTC(Number(partes[0]), Number(partes[1]) - 1 + passo, 1));
+    var novo = data.getUTCFullYear() + "-" + dois(data.getUTCMonth() + 1);
+    if (novo > cal.dados.hoje.slice(0, 7) || novo < cal.dados.de.slice(0, 7)) return;
+    cal.mes = novo;
+    // O quadro é de um dia do mês de antes: fecha junto com a frase dele.
+    if (cal.dia && cal.dia.slice(0, 7) !== novo) {
+      cal.dia = null;
+      if (cal.desfazer && cal.desfazer.onde === "quadro") cal.desfazer = null;
+      C.anunciar(CAL_STATUS.quadro, "", "");
+    }
+    desenharCalendario();
+    // O botão que chegou à ponta trava: o foco vai para o nome do mês.
+    if ((passo < 0 ? calMesAnterior : calMesSeguinte).disabled) calMesTitulo.focus();
+  }
+  calMesAnterior.addEventListener("click", function () { mudarMesDoCalendario(-1); });
+  calMesSeguinte.addEventListener("click", function () { mudarMesDoCalendario(1); });
+  calMarcarHoje.addEventListener("click", function () { abrirCalendario("hoje", calMarcarHoje); });
+  calVer.addEventListener("click", function () { abrirCalendario("datas", calVer); });
+  document.getElementById("cal-ir-datas").addEventListener("click", function () {
+    cal.desfazer = null;
+    limparStatusDoCalendario();
+    cal.depois = null;
+    seguirDepoisDeAbrir();
+  });
+  document.getElementById("cal-ler-texto").addEventListener("click", function () {
+    if (cal.abrindo || cal.gravando) return;
+    cal.depois = { vista: "datas", dia: cal.dia };
+    abrirAutorizacao();
+  });
+  document.getElementById("cal-ir-atendimento").addEventListener("click", function () {
+    calAtendimento.open = true;
+    var resumo = calAtendimento.querySelector("summary");
+    try { resumo.scrollIntoView({ block: "start" }); } catch (e) { /* sem rolagem */ }
+    resumo.focus();
+  });
+  calTentar.addEventListener("click", function () {
+    cal.falhou = false;
+    C.anunciar(calGeral, "", "");
+    conferirCalendario();
+  });
+  calCorpo.addEventListener("click", function (evento) {
+    if (subirAte(evento.target, calCorpo, ["data-cal-desfazer"])) desfazerNoCalendario();
+  });
+  calCartao.addEventListener("click", function (evento) {
+    if (subirAte(evento.target, calCartao, ["data-cal-fechar"])) fecharCalendario(true);
+  });
+
+  calAutorizar.addEventListener("submit", function (evento) {
+    evento.preventDefault();
+    if (cal.gravando || cal.abrindo || calAutorizarSim.disabled) return;
+    if (!calCaixa.checked) return C.anunciar(calAutorizarStatus, "Para começar, marque a autorização.", "");
+    if (calendarioDeOntem()) return conferirCalendario();
+    var alvo = cal;
+    alvo.gravando = true;
+    calAutorizarSim.disabled = true;
+    C.anunciar(calAutorizarStatus, "Guardando a autorização.", "");
+    C.pedir("POST", "/api/calendario/autorizar", { versao: VERSAO_DO_CALENDARIO, avisou_copia: cal.copia > 0 }, token).then(function (resposta) {
+      if (alvo !== cal) return;
+      alvo.gravando = false;
+      calAutorizarSim.disabled = false;
+      // Ela fechou ou trocou de aba antes da resposta: o resultado vale, e o cartão continua fechado.
+      var naTela = cal.vista === "autorizar";
+      if (!resposta.ok) {
+        var erro = resposta.json.erro;
+        calCaixa.checked = false;
+        if (erro === "aceite_invalido") {
+          calAutorizarSim.disabled = true;
+          return C.anunciar(calAutorizarStatus, "O texto da autorização mudou. Recarregue a página para ler o texto novo.", "");
+        }
+        if (erro === "copia_sem_aviso") {
+          // O diário ganhou marcas entre a leitura do texto e a autorização: o texto certo aparece antes de autorizar.
+          if (!naTela) return;
+          C.anunciar(calAutorizarStatus, "", "");
+          return lerParaAbrir("autorizar", function (json) {
+            mostrarAutorizacao(json);
+            C.anunciar(calAutorizarStatus, "O diário tem dias marcados que ainda não estavam neste texto. Leia de novo e autorize.", "");
+          }, function (outra) { recusaDoCalendario(outra, calAutorizarStatus); });
+        }
+        return recusaDoCalendario(resposta, calAutorizarStatus);
+      }
+      leiturasDoCalendario += 1;
+      var copiados = numero(resposta.json.copiados) || 0;
+      var ilegiveis = numero(resposta.json.ilegiveis) || 0;
+      receberCalendario(resposta.json);
+      bit.menstruacao = "calendario";
+      calCaixa.checked = false;
+      C.anunciar(calAutorizarStatus, "", "");
+      atualizarMenstruacaoDoDiario();
+      atualizarApagarTudo();
+      if (naTela) seguirDepoisDeAbrir();
+      else desenharCalendario();
+      C.anunciar(calGeral, (naTela ? "Pronto: o calendário está aberto." : "Pronto: a autorização foi guardada.") + (copiados > 0 ? " " + plural(copiados, "dia veio", "dias vieram") + " do diário." : "") + (ilegiveis > 0 ? " " + plural(ilegiveis, "registro do diário não abriu e não veio.", "registros do diário não abriram e não vieram.") : ""), "ok");
+    });
+  });
+
+  // ----- Calendário: copiar e apagar
+
+  function textoDasDatas() {
+    var d = cal.dados;
+    var linhas = ["Calendário menstrual, copiado em " + comAno(d.hoje)];
+    [["Menstruações", d.menstruacoes], ["Sangramento fora da menstruação", d.fora], ["Do começo de uma menstruação ao começo da outra" + (d.intervalos.length < MAXIMO_NA_LISTA ? "" : " (as " + MAXIMO_NA_LISTA + " contas mais novas)"), d.intervalos]].forEach(function (parte) {
+      if (parte[1].length === 0) return;
+      linhas.push("", parte[0] + ":");
+      parte[1].forEach(function (item) { linhas.push("- " + item.frase); });
+    });
+    linhas.push("", FRASE_DO_COPIADO);
+    return linhas.join("\n");
+  }
+  function copiarNaMao(texto) {
+    var bloco = document.getElementById("cal-copiar-texto-bloco");
+    bloco.hidden = false;
+    calCopiarTexto.value = texto;
+    calCopiarTexto.focus();
+    try { calCopiarTexto.select(); } catch (e) { /* ela seleciona */ }
+    var copiou = false;
+    try { copiou = document.execCommand("copy") === true; } catch (e) { copiou = false; }
+    C.anunciar(calCopiarStatus, copiou ? "Datas copiadas." : "Não foi possível copiar sozinho. Selecione o texto abaixo e copie.", copiou ? "ok" : "");
+    if (!copiou) return;
+    bloco.hidden = true;
+    calCopiarTexto.value = "";
+    document.getElementById("cal-copiar").focus();
+  }
+  document.getElementById("cal-copiar").addEventListener("click", function () {
+    if (!cal.dados) return;
+    if (cal.dados.dias.length === 0) return C.anunciar(calCopiarStatus, "Não há dias marcados para copiar.", "");
+    var texto = textoDasDatas();
+    var alvo = cal;
+    var pedido = null;
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") pedido = navigator.clipboard.writeText(texto);
+    } catch (e) { pedido = null; }
+    if (!pedido || typeof pedido.then !== "function") return copiarNaMao(texto);
+    pedido.then(function () {
+      if (alvo === cal && cal.vista !== null) C.anunciar(calCopiarStatus, "Datas copiadas.", "ok");
+    }, function () {
+      if (alvo === cal && cal.vista !== null) copiarNaMao(texto);
+    });
+  });
+
+  function desenharApagarDoCalendario() {
+    var escolheu = cal.apagarQual !== null;
+    document.getElementById("cal-apagar-botoes").hidden = escolheu;
+    calApagarConfirmar.hidden = !escolheu;
+    if (!escolheu) return;
+    var tudo = cal.apagarQual === "tudo";
+    document.getElementById("cal-apagar-pergunta").textContent = tudo
+      ? "Tem certeza? O calendário, todos os registros do diário, os relatórios e as duas autorizações são apagados agora."
+      : "Tem certeza? Todas as marcas do calendário e a autorização dele são apagadas agora. O diário e os relatórios continuam.";
+    document.getElementById("cal-apagar-sim").textContent = tudo ? "Sim, apagar tudo" : "Sim, apagar só o calendário";
+  }
+  document.getElementById("cal-apagar-botoes").addEventListener("click", function (evento) {
+    var alvo = subirAte(evento.target, calCorpo, ["data-cal-apagar"]);
+    if (!alvo || cal.gravando) return;
+    cal.apagarQual = alvo.getAttribute("data-cal-apagar");
+    C.anunciar(calApagarStatus, "", "");
+    desenharApagarDoCalendario();
+    calApagarConfirmar.focus();
+  });
+  document.getElementById("cal-apagar-nao").addEventListener("click", function () {
+    var qual = cal.apagarQual;
+    cal.apagarQual = null;
+    desenharApagarDoCalendario();
+    calCorpo.querySelector('button[data-cal-apagar="' + (qual === "tudo" ? "tudo" : "so") + '"]').focus();
+  });
+  document.getElementById("cal-apagar-sim").addEventListener("click", function () {
+    if (cal.gravando || cal.apagarQual === null) return;
+    var tudo = cal.apagarQual === "tudo";
+    var alvo = cal;
+    var botao = document.getElementById("cal-apagar-sim");
+    alvo.gravando = true;
+    botao.disabled = true;
+    C.anunciar(calApagarStatus, "Apagando.", "");
+    C.pedir("POST", "/api/calendario/apagar", { com_diario: tudo }, token).then(function (resposta) {
+      botao.disabled = false;
+      if (alvo !== cal) return;
+      alvo.gravando = false;
+      if (!resposta.ok) {
+        cal.apagarQual = null;
+        desenharApagarDoCalendario();
+        if (resposta.json.erro === "token_invalido") return semEntrada();
+        return C.anunciar(calApagarStatus, C.frase(resposta.json.erro), "");
+      }
+      var registros = numero(resposta.json.registros) || 0;
+      var relatorios = numero(resposta.json.relatorios) || 0;
+      cal = calendarioNovo();
+      leiturasDoCalendario += 1;
+      cal.apagado = true;
+      // A leitura nova é dispensada: não há mais nada, e a autorização começa do zero no próximo toque.
+      cal.dados = { tem: false, legivel: false, gravavel: false, aceita: false, versao: "", hoje: hojeEmSalvador(), apagarEm: null, de: hojeEmSalvador(), dias: [], menstruacoes: [], fora: [], intervalos: [] };
+      cal.lidaEm = hojeEmSalvador();
+      // O mês do diário e os relatórios mudam de origem: são lidos de novo.
+      recomecarDiario(!tudo);
+      rel = relatoriosNovos();
+      fecharVista();
+      if (tudo && bloqueado) apagouSemAceite = true;
+      if (tudo && soLeitura()) {
+        conta.bitacora = "fora_do_plano";
+        conta.relatorio = "fora_do_plano";
+      }
+      fecharCalendario(false);
+      C.anunciar(calGeral, tudo
+        ? "O calendário, o diário e os relatórios foram apagados: " + plural(registros, "registro", "registros") + " e " + plural(relatorios, "relatório", "relatórios") + "."
+        : "O calendário foi apagado. O diário e os relatórios continuam.", "ok");
+      if (!bloqueado && telaAtual === "bitacora") mostrarBitacora();
+      else atualizarApagarTudo();
+      calTitulo.focus();
+    });
+  });
+
+  // ----- Calendário e diário: com o calendário aberto, a menstruação do diário vem só dele
+
+  // A menstruação que o diário mostra num dia: "menstruacao", "fora" ou null.
+  function marcaDoDia(iso, registroDele) {
+    if (podeTirar()) return marcaGuardada(iso);
+    return registroDele && registroDele.ciclo ? "menstruacao" : null;
+  }
+  // O calendário existe e não abriu, ou o mês vem antes do que ele guarda: nunca é "sem marca".
+  function menstruacaoIndisponivel() { return bit.menstruacao === "indisponivel" || (temCalendario() && !podeTirar()); }
+  // No formulário do dia: a caixa, ou "Marcado no calendário. Mudar", ou o aviso de que não abriu.
+  function atualizarCicloDoFormulario() {
+    var dia = bit.diaDoFormulario;
+    if (!dia) return;
+    var manda = bit.menstruacao === "calendario" || temCalendario();
+    var fechada = menstruacaoIndisponivel();
+    var marca = manda && !fechada ? marcaDoDia(dia, dia === bit.hoje ? bit.registroDeHoje : registroDoDia(dia)) : null;
+    document.getElementById("bit-ciclo-caixa").hidden = fechada || marca !== null;
+    document.getElementById("bit-ciclo-indisponivel").hidden = !fechada;
+    document.getElementById("bit-ciclo-marcado").hidden = marca === null;
+    document.getElementById("bit-ciclo-marcado-texto").textContent = marca === null ? "" : marca === "fora" ? "Sangramento fora da menstruação marcado no calendário." : "Marcado no calendário.";
+    document.getElementById("bit-ciclo-mudar").hidden = !calendarioNaConta();
+  }
+  function atualizarMenstruacaoDoDiario() {
+    if (!bit.carregada || bitAberta.hidden || bloqueado) return;
+    atualizarCicloDoFormulario();
+    desenharMes();
+  }
+  document.getElementById("bit-ciclo-mudar").addEventListener("click", function () {
+    abrirCalendario("dia", document.getElementById("bit-ciclo-mudar"), bit.diaDoFormulario);
+  });
+  // A frase quando o registro do dia foi guardado e a marca, não.
+  function fraseDaMarcaPerdida(motivo) {
+    if (motivo === "autorizacao_antiga") return " A menstruação não foi marcada: o texto da autorização do calendário mudou. Abra o calendário para ler.";
+    if (motivo === "ocupado") return " A menstruação não foi marcada agora. Marque pelo calendário.";
+    return " A menstruação não foi marcada, porque o calendário não abriu.";
+  }
+
   // ----- Relatório pessoal para consulta (28/11/2026). Decisões do Carlos: "o pdf é desenhado no aparelho, o relatório
   // é da pessoa"; à noite, até 4 relatórios novos por mês, um por semana (segunda a domingo), com a contagem do mês
   // renovada no dia 1; a semana que fecha sem pedido ganha o relatório automático do tempo não relatado; e a pessoa
@@ -2885,7 +4088,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
   // inteligência artificial, com a data e a hora de cada emissão); o PDF é desenhado aqui, com os arquivos de
   // relatorio/ (carregados só na hora), e só sai do aparelho quando a pessoa baixa ou compartilha.
 
-  var ARQUIVOS_DO_PDF = ["relatorio/pdf-lib.min.js?v=0f9a5cad07", "relatorio/fontkit.min.js?v=d8df561b9f", "relatorio/relatorio-pdf.js?v=db22206cbb"];
+  var ARQUIVOS_DO_PDF = ["relatorio/pdf-lib.min.js?v=0f9a5cad07", "relatorio/fontkit.min.js?v=d8df561b9f", "relatorio/relatorio-pdf.js?v=431dcddb52"];
   var relAberto = document.getElementById("rel-aberto");
   var relAviso = document.getElementById("rel-aviso");
   var relForm = document.getElementById("rel-form");
