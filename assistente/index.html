@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-xTXDh4gi3zHt+yI0c2U+5iBbbFLTC9IgVMLBqOsE9Co=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-Q9ctEFLVX0zOKM2f8yPUpgLhtmHn/LYGGkrGGwq9WUs='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-OOXQcvBb8fViSZ0pP2Mv2ZVJDDD4Q4xuild9os4h/F4=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-Q9ctEFLVX0zOKM2f8yPUpgLhtmHn/LYGGkrGGwq9WUs='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- remover quando o conteúdo for assinado -->
@@ -954,7 +954,8 @@ const CONFIG = {
   conversa_sem_conta: false,
   // Termo de Uso e Politica de Privacidade: o PDF da versao em vigor de cada um fica neste caminho. A 1.0 (termo-1.0 e
   // politica-1.0) e de 03/12/2026; a 1.1 (termo-1.1 e politica-1.1) foi preparada em 16/12/2026 e 23/12/2026
-  // e entra junto com a troca da versao no servidor. Versao nova troca o arquivo aqui, a versao no servidor e o resumo
+  // e entrou em 24/12/2026; a 1.2 (termo-1.2 e politica-1.2) e do mesmo dia: a deteccao de risco tambem usa inteligencia
+  // artificial na conversa. Entra junto com a troca da versao no servidor. Versao nova troca o arquivo aqui, a versao no servidor e o resumo
   // em TEXTOS.novo_aceite.mudancas.
   documentos: {
     termo: "../assets/documentos/termo-de-uso.pdf",
@@ -1140,13 +1141,25 @@ const TEXTOS = {
         "As suas palavras no diário também passam pela regra que procura sinais de risco, para mostrar os canais de ajuda. O resultado não é guardado com o registro.",
         "Em todos os planos, contamos só os temas de endometriose e os alertas de segurança. O número de respostas é contado nos planos pagos e nos acessos de instituições. Os temas das áreas novas, como gravidez e ciclo, não são contados."
       ],
+      // A versao 1.2 (24/12/2026): a deteccao de risco com inteligencia artificial na conversa. O primeiro item basta a quem
+      // vem da 1.1; o segundo e para quem vem da 1.0, e a lista inteira traz tambem o resumo da 1.1 (em mostra_tambem).
+      "termo-1.2": [
+        "Na conversa, a inteligência artificial agora também ajuda a reconhecer sinais de emergência, de violência e de risco à vida. Com isso, a assistente pode mostrar telefones de ajuda ou trocar a resposta por um texto fixo de apoio. Essa detecção pode falhar: em emergência, ligue 192. Se ela errar, você pode pedir que a equipe revise. Se você já aceitou a versão 1.1, só isto mudou.",
+        "Se você vem da versão 1.0, mudou também: a assistente fala de saúde da mulher, do ciclo à menopausa, com conteúdo em revisão pelas profissionais de saúde; o diário está nos três planos; há um calendário menstrual; e, nos planos Essencial e Completo, você pode guardar o resumo de uma conversa."
+      ],
+      "politica-1.2": [
+        "Na conversa, o que você escreve vai à Maritaca AI também para procurar sinais de risco. Além do envio que gera a resposta, pode haver um segundo, curto, com a sua mensagem e até 3 mensagens suas anteriores. O resultado não é guardado com o texto da conversa. O diário, o calendário, o relatório e o teste rápido continuam sem inteligência artificial. Se você já aceitou a versão 1.1, só isto mudou.",
+        "Se você vem da versão 1.0, há também dois dados novos, cifrados, cada um com a sua autorização: o resumo das conversas que você guardar e as datas do calendário menstrual. No plano gratuito, pode chegar um aviso por mês por e-mail, que você para de receber quando quiser."
+      ],
       // 09/12/2026: texto novo do consentimento de saude (o nome da Maritaca AI e o que e cifrado de verdade).
       "consentimento-saude-1.0": [
         "O texto diz o nome do serviço que gera as respostas, a Maritaca AI, e deixa claro que tudo o que você escreve vai para ela, não só o que é sobre a sua saúde.",
         "Diz também o que é cifrado: o envio. Saiu a frase de que as conversas não ficam disponíveis para outras pessoas, porque a Maritaca AI recebe o texto para gerar a resposta. O texto da conversa não fica guardado no nosso banco e não é usado para treinar modelos de IA."
       ]
     },
-    principais: { "termo-1.1": [0, 1, 4, 5], "politica-1.1": [0, 1, 3, 4] },
+    principais: { "termo-1.1": [0, 1, 4, 5], "politica-1.1": [0, 1, 3, 4], "termo-1.2": [0, 1], "politica-1.2": [0, 1] },
+    // Quem vem da 1.0 pula a 1.1: a lista inteira da 1.2 termina com a da 1.1.
+    mostra_tambem: { "termo-1.2": "termo-1.1", "politica-1.2": "politica-1.1" },
     documentos: {
       termo_de_uso: { arquivo: "termo", titulo: "Termo de Uso", aceite: "Li e aceito o Termo de Uso e declaro que tenho 18 anos ou mais" },
       politica_de_privacidade: { arquivo: "privacidade", titulo: "Política de Privacidade", aceite: "Li e concordo com a Política de Privacidade" },
@@ -3391,9 +3404,12 @@ var EndoAfetosV1 = (function () {
     (documento.texto || []).forEach(function (paragrafo) { cartao.appendChild(no("p", "aceite__texto", paragrafo)); });
     // So na tela do novo aceite (quem ja tinha conta): o resumo do que mudou na versao em vigor, antes da caixa. No
     // Criar conta nao aparece: quem chega agora nao aceitou versao anterior nenhuma.
-    const mudancas = comResumo === true && Object.prototype.hasOwnProperty.call(textos.mudancas, pendencia.versao)
+    const daVersao = comResumo === true && Object.prototype.hasOwnProperty.call(textos.mudancas, pendencia.versao)
       ? textos.mudancas[pendencia.versao]
       : null;
+    const mudancas = daVersao !== null && Object.prototype.hasOwnProperty.call(textos.mostra_tambem, pendencia.versao)
+      ? daVersao.concat(textos.mudancas[textos.mostra_tambem[pendencia.versao]])
+      : daVersao;
     if (Array.isArray(mudancas) && mudancas.length > 0) {
       const lista = function (itens) {
         const ul = no("ul", "documento__mudancas");
