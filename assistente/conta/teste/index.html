@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CfssFUbWnoWaN6HIt83mxXc16E6i/Adu9TKIqwcpA34=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-r8INYTR1zpIKzZm1bgqFRHYC5fv8/r8XgnpUwSAcDOQ='; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aZk+Q8s7aFqIuHm7aZAjFdY1EHDYd0ehwnDlmD9Oj00=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-JX3LaiaJ2r53Lyqenvaf5dwYkJp66rJsDNaHH7fOzBE='; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -184,7 +184,8 @@ main { padding: .75rem 1rem 1.5rem; }
 }
 .titulo--pergunta { font-size: 1.3rem; font-size: clamp(1.3rem, 5.2vw, 1.7rem); }
 .titulo__nome, .titulo__sub, .progresso, .enunciado { display: block; }
-.titulo__sub { margin-top: .3rem; font-size: .62em; font-style: italic; color: var(--rose-dark); }
+/* Sem itálico (23/12/2026): o recorte itálico da fonte só tem as letras de "Flor", e o subtítulo saía com duas fontes misturadas. */
+.titulo__sub { margin-top: .3rem; font-size: .62em; color: var(--rose-dark); }
 .progresso {
   margin-bottom: .5rem;
   font-family: var(--sans);
@@ -1262,10 +1263,10 @@ const TEXTOS = comIdentidade({
   provisoria: " (provisória)",
   privacidade_final: "Este resultado some quando você fecha a página: nada foi enviado nem guardado. Para levar à consulta, salve, imprima ou mande o resumo para você.",
   conversar_titulo: "Conheça a {assistente}",
-  conversar_texto: "A {assistente} é a assistente virtual da EndoAfetos: ela tira dúvidas sobre endometriose e ajuda você a organizar o que perguntar na consulta. Para conversar, é preciso ter conta, com 18 anos ou mais, e a conta gratuita já basta para começar. Ela também não faz diagnóstico, e este resultado não vai junto para a conversa: conte só o que quiser.",
+  conversar_texto: "A {assistente} é a assistente virtual da EndoAfetos: ela tira dúvidas sobre endometriose e saúde da mulher e ajuda você a organizar o que perguntar na consulta. Para conversar, é preciso ter conta, com 18 anos ou mais, e a conta gratuita já basta para começar. Ela também não faz diagnóstico, e este resultado não vai junto para a conversa: conte só o que quiser.",
   botao_conversar: "Conhecer a {assistente}",
   conversar_titulo_app: "Quer conversar sobre isso?",
-  conversar_texto_app: "Na conversa, a {assistente} tira dúvidas sobre endometriose e ajuda você a organizar o que perguntar na consulta. Ela também não faz diagnóstico, e este resultado não vai junto para a conversa: conte só o que quiser.",
+  conversar_texto_app: "Na conversa, a {assistente} tira dúvidas sobre endometriose e saúde da mulher e ajuda você a organizar o que perguntar na consulta. Ela também não faz diagnóstico, e este resultado não vai junto para a conversa: conte só o que quiser.",
   botao_conversar_app: "Voltar à conversa",
   indicado: "Este teste chegou até você por uma indicação. Que bom ter você aqui.",
   indicar_chamada: "Conhece alguém que vive com cólica forte ou com uma dor que atrapalha a vida? Indique o teste: é gratuito e sem cadastro.",

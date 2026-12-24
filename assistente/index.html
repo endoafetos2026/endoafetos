@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-1+u4VU5dCjenDf9Pj8WtQpphGZEITE40MvHyLalokBk=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-ygyHQ5NimXj9oETY4caTuAF0nTpkx/mZyPO6lTP9ImU='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-xTXDh4gi3zHt+yI0c2U+5iBbbFLTC9IgVMLBqOsE9Co=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-Q9ctEFLVX0zOKM2f8yPUpgLhtmHn/LYGGkrGGwq9WUs='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- remover quando o conteúdo for assinado -->
@@ -190,6 +190,8 @@ main { padding: 1rem 1rem 1.5rem; }
 .desafio:empty { margin: 0; }
 /* Tela de chegada (26/11): texto justificado, como o texto corrido do site, com hifenizacao em portugues. */
 .aceite__texto { margin: 0 0 .85em; text-align: justify; -webkit-hyphens: auto; hyphens: auto; }
+/* No celular (23/12/2026), a esquerda: na coluna estreita, o justificado abre buracos entre as palavras. */
+@media (max-width: 40em) { .aceite__texto { text-align: left; -webkit-hyphens: manual; hyphens: manual; } }
 .aceite__chamada { margin: 1.1em 0 .9em; font-weight: 700; color: var(--rose-dark); text-align: left; }
 /* Bloco "Ja tenho conta": discreto, depois do Comecar. */
 .entrada { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
@@ -469,6 +471,9 @@ main > .rodape-documentos { max-width: none; margin-left: 0; margin-right: 0; }
 .documento__mudou { margin: 0 0 .35em; font-weight: 700; color: var(--ink); }
 .documento__mudancas { margin: 0 0 .85em; padding-left: 1.25rem; }
 .documento__mudancas li { margin: 0 0 .35em; }
+.documento__todas { margin: 0 0 .85em; }
+.documento__todas summary { min-height: 44px; padding: .6rem 0; font-weight: 700; color: var(--rose-dark); cursor: pointer; }
+.saida__acao { margin: 0 0 1.25rem; }
 .cadastro__nota { margin: 0 0 1rem; }
 .btn[disabled] { opacity: .65; cursor: default; transform: none; }
 
@@ -936,6 +941,10 @@ const CONFIG = {
   // comum/conta.js (guardarToken), que a conversa da conta le: so nesta aba, nunca no armazenamento que fica.
   conversa_da_conta: "./conta/conversa/",
   recuperar_senha: "./conta/?recuperar=1",
+  minha_conta: "./conta/",
+  // 23/12/2026: o endereco com que a conversa da conta e Minha conta trazem quem precisa aceitar os documentos novos, ja
+  // com a entrada desta aba. So com ele a pagina le o token guardado.
+  marca_do_aceite: "#aceite",
   chave_do_token: "endoafetos.assinante",
   senha_max: 200,
   // 26/11 (Carlos: "Ninguem pode conversar sem conta cadastrada"): a chegada so tem Entrar e Criar conta. A conversa
@@ -943,8 +952,10 @@ const CONFIG = {
   // depois do BTX" (o evento acabou em 07/12/2026): religar so com o Carlos. Quem fecha a porta de verdade e o
   // servidor (TEXTO_LIVRE desligado na producao).
   conversa_sem_conta: false,
-  // Termo de Uso e Politica de Privacidade em versao 1.0 (termo-1.0 e politica-1.0), de 03/12/2026: o PDF de cada um
-  // fica neste caminho. Versao nova troca o arquivo aqui, a versao no servidor e o resumo em TEXTOS.novo_aceite.mudancas.
+  // Termo de Uso e Politica de Privacidade: o PDF da versao em vigor de cada um fica neste caminho. A 1.0 (termo-1.0 e
+  // politica-1.0) e de 03/12/2026; a 1.1 (termo-1.1 e politica-1.1) foi preparada em 16/12/2026 e 23/12/2026
+  // e entra junto com a troca da versao no servidor. Versao nova troca o arquivo aqui, a versao no servidor e o resumo
+  // em TEXTOS.novo_aceite.mudancas.
   documentos: {
     termo: "../assets/documentos/termo-de-uso.pdf",
     privacidade: "../assets/documentos/politica-de-privacidade.pdf"
@@ -1044,8 +1055,12 @@ const TEXTOS = {
     titulo_emoji: "🌸",
     paragrafos: [
       "A {assistente} é uma assistente virtual que utiliza inteligência artificial para conversar, acolher dúvidas e compartilhar informações sobre saúde e bem-estar.",
-      "Ela pode ajudar você a compreender melhor alguns assuntos, mas não substitui uma consulta com profissionais de saúde. Não realiza diagnósticos, não interpreta exames e não prescreve medicamentos."
+      "Ela pode ajudar você a compreender melhor alguns assuntos, mas não substitui uma consulta com profissionais de saúde. Não realiza diagnósticos, não interpreta exames e não prescreve medicamentos.",
+      "O conteúdo está em revisão pelas profissionais de saúde."
     ],
+    // Depois do "Agora nao" da tela do novo aceite (23/12/2026): o que continua valendo sem aceitar.
+    sem_aceitar: "Tudo bem. Sem aceitar, a conversa, o diário e os relatórios ficam fechados. Você ainda pode apagar o que guardou, e ver e copiar o seu calendário.",
+    ir_para_minha_conta: "Ir para Minha conta",
     abas_rotulo: "Entrar ou criar conta",
     aba_entrar: "Entrar",
     aba_criar: "Criar conta",
@@ -1080,6 +1095,10 @@ const TEXTOS = {
     // do que mudou"). A chave e a versao em vigor que o servidor informa; versao sem resumo aqui nao mostra o bloco.
     // O texto vem de _documentos/EndoAfetos-Termo-e-Politica-v1.0-resumo-e-pendencias.md (privado).
     o_que_mudou: "O que mudou nesta versão",
+    // 23/12/2026: na tela ficam as mudancas principais (em principais, as posicoes na lista) e, num toque, a
+    // lista inteira, na ordem do documento. Versao sem escolha aqui mostra as primeiras.
+    ver_tudo: "Ver tudo o que mudou",
+    max_principais: 4,
     mudancas: {
       "termo-1.0": [
         "Os planos pagos estão descritos, com preço e limite: Essencial, até 70 perguntas por semana; Completo, até 105, com o diário e o relatório para a consulta. O gratuito segue com 3 perguntas por semana.",
@@ -1099,12 +1118,35 @@ const TEXTOS = {
         "As respostas do teste rápido de sintomas ficam só no seu aparelho.",
         "Os dados da compra e da nota fiscal ficam guardados por 5 anos, por exigência da lei."
       ],
+      // A versao 1.1 do Termo e da Politica: conversas guardadas (16/12/2026), diario e relatorios em todos os planos,
+      // areas novas, calendario e deteccao de risco (23/12/2026). Igual ao resumo dos documentos 1.1.
+      "termo-1.1": [
+        "A assistente agora fala de saúde da mulher, do ciclo à menopausa, e não só de endometriose. O conteúdo está em revisão pelas profissionais de saúde e pode mudar. Ela continua sem fazer diagnóstico, sem indicar remédio e sem substituir consulta ou emergência.",
+        "Conversas guardadas, nos planos Essencial e Completo: com a sua autorização, no fim de uma conversa você pode guardar um resumo curto, que confere antes, para retomar depois. O texto da conversa não fica guardado, e alguns assuntos não entram, por cuidado.",
+        "São até 3 conversas. Cada uma sai 60 dias depois da última vez que você a retomou ou guardou, e no máximo 90 dias depois de guardada. Você apaga uma ou todas quando quiser, na sua conta; apagar todas também retira a autorização.",
+        "Quando o plano pago termina, você pode ver e apagar o que guardou por até 30 dias, sem retomar; se voltar a um plano pago nesse prazo, pode retomar de novo. Depois, tudo é apagado. Se um reembolso, estorno ou contestação encerrar o plano pago, tudo é apagado na hora.",
+        "O diário agora existe nos três planos. Relatórios novos por mês: 1 no gratuito, até 3 no Essencial e até 6 no Completo; no máximo 1 por semana, ou 2 no Completo.",
+        "Novo: o calendário menstrual, nos três planos, com autorização própria. Ele guarda e mostra as datas que você marca. Não prevê a menstruação nem o período fértil e não serve para evitar nem para planejar gravidez.",
+        "Quando um plano pago termina, o diário e o calendário continuam: você segue registrando no plano gratuito, com o limite de relatórios dele.",
+        "A assistente procura também sinais de alerta na gravidez e depois do parto, para mostrar canais de ajuda. Essa detecção pode falhar: em emergência, ligue 192."
+      ],
+      "politica-1.1": [
+        "Novo dado: o resumo das conversas que você guardar (o tema, até 3 coisas que você contou, até 2 dúvidas em aberto e a data). Pode incluir informação de saúde. Fica cifrado, ligado à sua conta, e não aparece no painel da equipe.",
+        "Quando você retoma uma conversa, o resumo vai junto com as suas perguntas para a Maritaca AI, o serviço que gera as respostas, que não usa o conteúdo para treinar modelos.",
+        "Guardar pede uma autorização própria, separada deste aceite. Retirar a autorização apaga tudo, e a assistente continua funcionando; apagar todas também retira a autorização. A seção 7 agora mostra os prazos das conversas guardadas e diz o que acontece nas cópias de segurança com o que você apaga.",
+        "Novo dado: as datas que você marcar no calendário menstrual. Ficam cifradas, ligadas à sua conta, não vão para a inteligência artificial e não aparecem no painel da equipe. Guardamos os últimos 24 meses e o mês atual. Se você ficar 24 meses sem abrir, tudo é apagado, e você apaga antes quando quiser.",
+        "No plano gratuito, se você usou o diário no mês anterior, pode chegar um e-mail de aviso, no máximo um por mês, sem nada do que você registrou. Ele sai por um serviço fora do Brasil, e você para de receber quando quiser.",
+        "O texto agora diz o que fica cifrado: o conteúdo do diário e as suas perguntas. As datas dos registros do diário e dos relatórios ficam sem cifra, ligadas à sua conta.",
+        "As suas palavras no diário também passam pela regra que procura sinais de risco, para mostrar os canais de ajuda. O resultado não é guardado com o registro.",
+        "Em todos os planos, contamos só os temas de endometriose e os alertas de segurança. O número de respostas é contado nos planos pagos e nos acessos de instituições. Os temas das áreas novas, como gravidez e ciclo, não são contados."
+      ],
       // 09/12/2026: texto novo do consentimento de saude (o nome da Maritaca AI e o que e cifrado de verdade).
       "consentimento-saude-1.0": [
         "O texto diz o nome do serviço que gera as respostas, a Maritaca AI, e deixa claro que tudo o que você escreve vai para ela, não só o que é sobre a sua saúde.",
         "Diz também o que é cifrado: o envio. Saiu a frase de que as conversas não ficam disponíveis para outras pessoas, porque a Maritaca AI recebe o texto para gerar a resposta. O texto da conversa não fica guardado no nosso banco e não é usado para treinar modelos de IA."
       ]
     },
+    principais: { "termo-1.1": [0, 1, 4, 5], "politica-1.1": [0, 1, 3, 4] },
     documentos: {
       termo_de_uso: { arquivo: "termo", titulo: "Termo de Uso", aceite: "Li e aceito o Termo de Uso e declaro que tenho 18 anos ou mais" },
       politica_de_privacidade: { arquivo: "privacidade", titulo: "Política de Privacidade", aceite: "Li e concordo com a Política de Privacidade" },
@@ -1133,7 +1175,7 @@ const TEXTOS = {
   // conversa continua valendo nao escrever o nome completo. A caixa de 18 anos fica separada do aceite.
   cadastro: {
     aceite: "A {assistente} é uma assistente de inteligência artificial. Ela informa e acolhe, mas não faz diagnóstico, não interpreta exames e não indica remédios. O que você escrever na conversa é enviado a um serviço de inteligência artificial para gerar a resposta e pode ser processado fora do Brasil, e a conversa não é guardada. Na conversa, não escreva seu nome completo, documentos nem laudos. Não é um canal de urgência: em emergência de saúde, ligue 192.",
-    finalidade: "Pedimos o nome completo e o e-mail para identificar o seu cadastro, contar as 3 perguntas do dia e atender pedidos sobre os seus dados. Eles não vão para a inteligência artificial.",
+    finalidade: "Pedimos o nome completo e o e-mail para identificar o seu cadastro, contar as 3 perguntas da semana e atender pedidos sobre os seus dados. Eles não vão para a inteligência artificial.",
     nome_rotulo: "Nome completo",
     email_rotulo: "E-mail",
     caixa_aceite: "Li e concordo",
@@ -1248,8 +1290,8 @@ const TEXTOS = {
     conheca_texto: "Um espaço de informação, acolhimento e conexão. Venha conhecer nossa proposta, conversar com nossa equipe e descobrir como podemos caminhar juntas.",
     ofertas_intro: "A {assistente} pode acompanhar você de dois jeitos:",
     ofertas: [
-      { titulo: "Apoio educativo no dia a dia", texto: "Para tirar dúvidas sobre endometriose quando você precisar, com conteúdo educativo preparado pela equipe da EndoAfetos." },
-      { titulo: "Diário e relatório para a consulta (plano Completo)", texto: "Para registrar como você está no dia a dia e gerar um relatório que ajuda na consulta médica ou no atendimento profissional." }
+      { titulo: "Apoio educativo no dia a dia", texto: "Para tirar dúvidas sobre endometriose e saúde da mulher quando você precisar, com conteúdo educativo em revisão pelas profissionais de saúde." },
+      { titulo: "Diário, calendário e relatório para a consulta (em todos os planos)", texto: "Para registrar como você está no dia a dia, marcar os dias de menstruação e gerar um relatório que ajuda na consulta médica ou no atendimento profissional." }
     ],
     conheca_botao: "Conhecer a EndoAfetos",
     conheca_seta: "→",
@@ -3090,8 +3132,26 @@ var EndoAfetosV1 = (function () {
       if (serie !== estado.serie) return;
       estado.saude = resposta.ok ? lerSaude(resposta.dados) : null;
       if (!estado.saude) telaFalha(resposta.mensagem);
+      else if (entradaDaAba && estado.saude.inscricao === true) return abrirAceiteDaEntrada(entradaDaAba);
       else if (CONFIG.conversa_sem_conta) telaAceite(null, focar);
       else telaChegada(focar);
+    });
+  }
+
+  // O que falta aceitar na conta que ja entrou (23/12/2026): quem diz e o servidor. Sem resposta, ou com a entrada vencida,
+  // fica a chegada de sempre. Ja em dia (aceitou em outra aba), segue para a conversa.
+  function abrirAceiteDaEntrada(entrada) {
+    entradaDaAba = null;
+    const serie = estado.serie;
+    pedir("/api/conta", { token: entrada.token }).then(function (resposta) {
+      if (serie !== estado.serie) return;
+      const dados = resposta.ok ? resposta.dados : null;
+      const pendencias = dados && dados.aceite_em_dia === false && Array.isArray(dados.aceite_pendente)
+        ? lerPendenciasDoAceite(dados.aceite_pendente, TEXTOS.novo_aceite.documentos) : null;
+      if (dados && dados.aceite_em_dia === true) return irParaConversaDaConta();
+      if (pendencias !== null && pendencias.length > 0) return telaDoNovoAceite(entrada, pendencias, null, true);
+      esquecerTokenDaConta();
+      telaChegada(true);
     });
   }
 
@@ -3118,9 +3178,13 @@ var EndoAfetosV1 = (function () {
 
   // Unica gravacao no navegador (26/11): o token de quem entrou pelo bloco "Ja tenho conta", so nesta aba, com a
   // chave e o formato de comum/conta.js, para a conversa da conta o ler. Quem nao entra nao grava nada.
+  // 23/12/2026: com o selo das conversas guardadas, quando a entrada o traz, como em comum/conta.js: sem ele, a conversa
+  // da conta pedia a senha de novo logo depois da entrada.
   function guardarTokenDaConta(dados) {
+    const entrada = { token: dados.token, expira_em: dados.expira_em, plano: dados.plano };
+    if (textoOuNulo(dados.selo)) entrada.selo = dados.selo;
     try {
-      window.sessionStorage.setItem(CONFIG.chave_do_token, JSON.stringify({ token: dados.token, expira_em: dados.expira_em, plano: dados.plano }));
+      window.sessionStorage.setItem(CONFIG.chave_do_token, JSON.stringify(entrada));
       return true;
     } catch (falha) {
       return false;
@@ -3128,7 +3192,7 @@ var EndoAfetosV1 = (function () {
   }
 
   // Aparelho do estande e compartilhado: cada chegada a esta pagina (ao abrir e ao voltar pelo botao Voltar) esquece
-  // a entrada de quem usou a aba antes. Nunca le o que estava guardado.
+  // a entrada de quem usou a aba antes. So le o que estava guardado em lerTokenDaConta, abaixo.
   function esquecerTokenDaConta() {
     try {
       window.sessionStorage.removeItem(CONFIG.chave_do_token);
@@ -3137,14 +3201,31 @@ var EndoAfetosV1 = (function () {
     }
   }
 
-  // Unica troca de pagina feita pelo script: depois da entrada, para a conversa da conta, caminho do proprio site.
-  function irParaConversaDaConta() {
+  // Quem veio de "Ler e aceitar" (23/12/2026), na conversa ou em Minha conta, ja entrou nesta aba: a tela dos documentos
+  // abre com essa entrada, sem pedir a senha de novo. Em qualquer outra chegada, nada e lido.
+  function lerTokenDaConta() {
     try {
-      window.location.assign(CONFIG.conversa_da_conta);
+      if (window.location.hash !== CONFIG.marca_do_aceite) return null;
+      const entrada = JSON.parse(window.sessionStorage.getItem(CONFIG.chave_do_token) || "null");
+      return entrada && textoOuNulo(entrada.token) ? entrada : null;
+    } catch (falha) {
+      return null;
+    }
+  }
+
+  // As trocas de pagina feitas pelo script vao so a caminhos do proprio site: depois da entrada, a conversa da conta; no
+  // "Agora nao" dos documentos, Minha conta.
+  function irPara(caminho, semVoltar) {
+    try {
+      if (semVoltar) window.location.replace(caminho);
+      else window.location.assign(caminho);
     } catch (falha) {
       // sem navegacao
     }
   }
+  // Quem veio de "Ler e aceitar" (24/12/2026): a tela dos documentos sai do historico. Com ela la, o Voltar da conversa caia
+  // nela, que ja estava em dia e devolvia a pessoa para a conversa, sem deixar sair.
+  function irParaConversaDaConta() { irPara(CONFIG.conversa_da_conta, window.location.hash === CONFIG.marca_do_aceite); }
 
   // Bloco "Ja tenho conta" (26/11): e-mail e senha pela mesma rota das paginas da conta (POST /api/entrar). O
   // Turnstile so e pedido no toque em Entrar, nunca ao abrir a tela. Deu certo: o token fica nesta aba e a pessoa
@@ -3314,10 +3395,21 @@ var EndoAfetosV1 = (function () {
       ? textos.mudancas[pendencia.versao]
       : null;
     if (Array.isArray(mudancas) && mudancas.length > 0) {
+      const lista = function (itens) {
+        const ul = no("ul", "documento__mudancas");
+        itens.forEach(function (item) { ul.appendChild(no("li", null, item)); });
+        return ul;
+      };
+      const escolhidas = Object.prototype.hasOwnProperty.call(textos.principais, pendencia.versao) ? textos.principais[pendencia.versao] : null;
+      const principais = mudancas.filter(function (item, i) { return escolhidas ? escolhidas.indexOf(i) !== -1 : i < textos.max_principais; });
       cartao.appendChild(no("p", "documento__mudou", textos.o_que_mudou));
-      const lista = no("ul", "documento__mudancas");
-      mudancas.forEach(function (item) { lista.appendChild(no("li", null, item)); });
-      cartao.appendChild(lista);
+      cartao.appendChild(lista(principais));
+      if (principais.length < mudancas.length) {
+        const todas = no("details", "documento__todas");
+        todas.appendChild(no("summary", null, textos.ver_tudo));
+        todas.appendChild(lista(mudancas));
+        cartao.appendChild(todas);
+      }
     }
     const caixa = caixaDeMarcar(prefixo + pendencia.documento, documento.aceite);
     caixa.entrada.setAttribute("aria-describedby", idDoStatus);
@@ -3494,6 +3586,10 @@ var EndoAfetosV1 = (function () {
       const peca = cartaoDoDocumento(pendencia, "novo-aceite-", "status-novo-aceite", true);
       marcas.push(peca.marca);
       formulario.appendChild(peca.cartao);
+      // O aviso "Marque todas" sai quando ela marca: nao fica dizendo que falta o que ja nao falta.
+      peca.marca.addEventListener("change", function () {
+        if (status.textContent === textos.falta_marcar) status.textContent = "";
+      });
     });
     const status = linhaDeStatus("status-novo-aceite");
     if (mensagem) status.textContent = mensagem;
@@ -3512,7 +3608,10 @@ var EndoAfetosV1 = (function () {
       travarBotao(agoraNao, travado);
     }
     agoraNao.addEventListener("click", function () {
-      if (!enviando) telaChegada(true);
+      if (enviando) return;
+      // A chegada nao fica com a entrada na aba: ela so volta no toque em Ir para Minha conta.
+      esquecerTokenDaConta();
+      telaChegada(true, sessao);
     });
     formulario.addEventListener("submit", function (evento) {
       evento.preventDefault();
@@ -3527,7 +3626,10 @@ var EndoAfetosV1 = (function () {
       travar(true);
       status.textContent = textos.enviando;
       const serie = estado.serie;
-      pedir("/api/conta/aceite", { token: sessao.token, corpo: corpoDoNovoAceite(pendencias, CONFIG.campos_do_aceite) }).then(function (resposta) {
+      const corpo = corpoDoNovoAceite(pendencias, CONFIG.campos_do_aceite);
+      // O selo das conversas guardadas desta entrada, para o aceite devolver um que vale na entrada nova.
+      if (textoOuNulo(sessao.selo)) corpo.selo = sessao.selo;
+      pedir("/api/conta/aceite", { token: sessao.token, corpo: corpo }).then(function (resposta) {
         if (serie !== estado.serie) return;
         const dados = resposta.ok ? resposta.dados : null;
         const comToken = Boolean(dados) && Boolean(textoOuNulo(dados.token));
@@ -3571,13 +3673,16 @@ var EndoAfetosV1 = (function () {
 
   // 26/11 (Carlos: "Ninguem pode conversar sem conta cadastrada"): a chegada tem a apresentacao e duas abas, Entrar e
   // Criar conta. Nenhuma conversa abre nesta pagina: quem entra vai para a conversa da conta.
-  function telaChegada(focar) {
+  // `semAceitar`: a entrada de quem tocou em "Agora nao" nos documentos (23/12/2026). A chegada diz o que continua valendo e
+  // leva a Minha conta com ela.
+  function telaChegada(focar, semAceitar) {
     avisarV1("tela", "chegada");
     const demonstracao = !apiAtiva(CONFIG);
     estado.sessao = null;
     definirAvatar("acolhimento");
     const textos = TEXTOS.chegada;
-    const titulo = tituloDaTela(textos.titulo);
+    // O nome nao se parte entre duas linhas no celular (23/12/2026).
+    const titulo = tituloDaTela(textos.titulo.split(TEXTOS.nome).join(TEXTOS.nome.split(" ").join("\u00a0")));
     // O emoji do titulo fica escondido do leitor de tela.
     if (textos.titulo_emoji) {
       titulo.appendChild(document.createTextNode(" "));
@@ -3586,6 +3691,19 @@ var EndoAfetosV1 = (function () {
       titulo.appendChild(flor);
     }
     const blocos = [titulo];
+    let saida = null;
+    if (semAceitar) {
+      const aviso = no("p", "aviso", textos.sem_aceitar);
+      const irAConta = no("button", "btn saida__acao", textos.ir_para_minha_conta);
+      irAConta.type = "button";
+      irAConta.addEventListener("click", function () {
+        if (guardarTokenDaConta(semAceitar)) irPara(CONFIG.minha_conta);
+        else aviso.textContent = TEXTOS.entrada.sem_armazenamento;
+      });
+      aviso.setAttribute("role", "status");
+      saida = [aviso, irAConta];
+      blocos.push(aviso, irAConta);
+    }
     textos.paragrafos.forEach(function (texto) { blocos.push(no("p", "aceite__texto", texto)); });
 
     const contasAbertas = !demonstracao && Boolean(estado.saude) && estado.saude.inscricao === true;
@@ -3651,6 +3769,8 @@ var EndoAfetosV1 = (function () {
       cadastro.remover();
     };
     estado.aoVoltar = function () {
+      // Aparelho compartilhado: de volta pelo Voltar, a entrada de quem saiu nao fica nesta tela.
+      if (saida) return telaChegada(false);
       if (entrada) entrada.voltou();
       cadastro.voltou();
     };
@@ -5422,7 +5542,8 @@ var EndoAfetosV1 = (function () {
     carregarGuiado();
   }
 
-  esquecerTokenDaConta();
+  let entradaDaAba = lerTokenDaConta();
+  if (!entradaDaAba) esquecerTokenDaConta();
   if (typeof window.addEventListener === "function") {
     window.addEventListener("pageshow", function (evento) {
       if (!evento || evento.persisted !== true) return;

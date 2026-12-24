@@ -522,7 +522,7 @@ html[data-cara="v1"] .topo__sub { font-family: var(--sans); font-size: .8rem; fo
 /* ---------- O cartão da chegada no painel: o nome grande, a saudação pela hora e o buquê ---------- */
 html[data-cara="v1"] .v1-chegada { display: flex; align-items: flex-start; justify-content: space-between; }
 .v1-chegada__textos { flex: 1 1 auto; min-width: 0; margin-right: .5rem; }
-.v1-chegada__nome { margin: 0; font-family: var(--serif); font-size: 2rem; font-weight: 600; line-height: 1.15; color: var(--ink); }
+.v1-chegada__nome { margin: 0; font-family: var(--serif); font-size: 2rem; font-size: clamp(1.35rem, 6.9vw, 2rem); font-weight: 600; line-height: 1.15; color: var(--ink); }
 html[data-cara="v1"] .v1-chegada__nome em {
   font-style: normal; color: var(--rose-dark);
   background: linear-gradient(100deg, var(--rose) 0%, var(--lilas) 100%);
@@ -537,6 +537,10 @@ html[data-cara="v1"] .v1-buque .v1-broche { position: absolute; left: 57px; top:
   .v1-saudacao { font-size: 2rem; }
   .v1-buque { width: 160px; height: 122px; }
   html[data-cara="v1"] .v1-buque .v1-broche { left: 89px; top: 13px; width: 64px; height: 64px; }
+}
+/* Celular muito estreito: a margarida do nome cairia sozinha para a linha de baixo; a do buquê, ao lado, fica. */
+@media (max-width: 350px) {
+  html[data-cara="v1"] .v1-chegada__nome .v1-broche { display: none; }
 }
 /* O vento das trocas de cena mexe o ramo e a flor do buquê, como na demonstração. */
 html[data-vento="sim"] .v1-buque .v1-ramo { animation: v1-curvar 3.4s ease-in-out 1; }

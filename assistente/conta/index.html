@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-S/edu6z02nubIWicr9JraNZHhVO6y5WPlCadbStKkcM=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-9SsLKP8lS08D2sNphMIeis7GnJ0LyzczWTtH+BAz1so='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-YvuIQ6i6aeZgluS49W2L7GTAf4SlwHBRBM7EBjXqUiM=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-9SsLKP8lS08D2sNphMIeis7GnJ0LyzczWTtH+BAz1so='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <!-- ==== TITULO:INICIO ==== -->
 <title>Minha conta | Maria FlorIA | EndoAfetos</title>
 <!-- ==== TITULO:FIM ==== -->
-<link rel="stylesheet" href="../comum/estilo.css?v=9984e9e68d">
+<link rel="stylesheet" href="../comum/estilo.css?v=cc32b5b6f7">
 <style>
 /* Meus pagamentos (02/12/2026, DESENHO-PAGAMENTO-NO-SITE.md, seção 10.7): a lista compacta, o "Renovar" discreto e o
    cancelamento recolhido. Espaço por margem, alvos de 44 px e nada que não quebre em 320 px. */
@@ -51,6 +51,12 @@
   <h1 id="titulo" tabindex="-1">Minha conta</h1>
   <!-- A faixa do atraso (E3 do mensal recorrente, 02/12; plano, seção 11): discreta, no alto, com a assinatura mensal em atraso e ainda no prazo. O bloco "Assinatura mensal", mais abaixo, diz o resto. -->
   <p id="faixa-atraso" class="aviso" hidden><span id="faixa-atraso-texto"></span> <a id="faixa-atraso-ligacao" href="./pagamento/">Resolver pagamento</a></p>
+  <!-- Os documentos novos ainda sem aceite, e o plano pago que terminou (23/12/2026): ditos no alto, com o próximo passo. -->
+  <div id="faixa-aceite" class="aviso" hidden>
+    <p>Os documentos mudaram. Para usar a conversa, o diário e os relatórios, leia e aceite o Termo de Uso e a Política de Privacidade em vigor. Sem aceitar, você ainda pode apagar o que guardou, e ver e copiar o seu calendário.</p>
+    <a class="btn" href="../#aceite">Ler e aceitar</a>
+  </div>
+  <p id="faixa-fim" class="aviso" hidden><span id="faixa-fim-texto"></span> <a id="faixa-fim-ligacao" href="./pagamento/">Renovar</a></p>
   <p id="carregando" class="dica" role="status">Carregando a sua conta.</p>
   <div id="sem-resposta" class="aviso" role="alert" hidden>
     <p id="sem-resposta-texto"></p>
@@ -86,20 +92,20 @@
         <dt id="rotulo-valida">Válida até</dt><dd id="valida-ate"></dd>
         <dt id="rotulo-uso">Perguntas escritas hoje</dt><dd id="uso-hoje"></dd>
       </dl>
-      <a class="btn" href="./conversa/">Conversar com a assistente</a>
+      <a id="ir-conversa" class="btn" href="./conversa/">Conversar com a assistente</a>
     </div>
     <div class="cartao" id="bloco-planos" hidden>
       <h2>Quer conversar mais?</h2>
-      <p>No plano gratuito são 3 perguntas escritas por semana. No Essencial são 70 por semana e no Completo, 105, todas liberadas desde o começo da semana; o Completo tem também o diário e até 4 relatórios por mês para a consulta, um por semana.</p>
+      <p>No plano gratuito são 3 perguntas escritas por semana. No Essencial são 70 por semana e no Completo, 105, todas liberadas desde o começo da semana. O diário e o calendário da menstruação estão nos três planos. Os relatórios para a consulta são 1 por mês no gratuito, até 3 no Essencial e até 6 no Completo.</p>
       <a class="btn btn--contorno" href="./conversa/#plano">Ver os planos</a>
-      <p><a class="discreta" href="./conversa/#voucher">Tem um voucher? Ative em Meu painel</a></p>
+      <p><a class="discreta" href="./conversa/#voucher">Tem um voucher? Ative na aba Plano</a></p>
     </div>
     <div class="cartao" id="bloco-bitacora">
       <h2 id="titulo-bitacora">Diário <span id="selo-bitacora" class="em-breve" hidden>em breve</span></h2>
       <p id="texto-bitacora">Um registro guiado de como você está no dia a dia.</p>
       <a id="ir-bitacora" class="btn btn--contorno" href="./conversa/#diario" hidden>Abrir o diário</a>
       <h2 id="titulo-relatorio">Relatório para a consulta <span id="selo-relatorio" class="em-breve" hidden>em breve</span></h2>
-      <p id="texto-relatorio">Até 4 relatórios por mês, um por semana, montados com o que você registrar no diário.</p>
+      <p id="texto-relatorio">Relatórios montados com o que você registrar no diário, para levar à consulta.</p>
       <a id="ir-relatorio" class="btn btn--contorno" href="./conversa/#relatorio" hidden>Abrir os relatórios</a>
     </div>
     <!-- Conversas guardadas (memória da conversa, Etapa 4, D9): apagar todas de uma vez, num bloco próprio, fora de Meus
@@ -148,6 +154,15 @@
       <ul id="pagamentos-lista" class="pagamentos" aria-labelledby="titulo-pagamentos"></ul>
       <a id="renovar" class="discreta" href="./pagamento/" hidden>Renovar</a>
     </div>
+    <!-- 23/12/2026: os caminhos para apagar, num lugar só. O diário e o calendário se apagam na aba Diário; a conta, pelo
+         e-mail da equipe (Política 1.1, seções 7 e 9.3). -->
+    <div class="cartao" id="bloco-apagar">
+      <h2>Apagar meus dados</h2>
+      <p>O diário, os relatórios e o calendário da menstruação você apaga na hora, na aba Diário.</p>
+      <p><a id="apagar-diario" class="discreta" href="./conversa/#diario">Apagar o diário e os relatórios</a></p>
+      <p><a id="apagar-calendario" class="discreta" href="./conversa/#calendario">Apagar o calendário</a></p>
+      <p>Para apagar a conta, escreva para <a href="mailto:endoafetos@endoafetos.com.br?subject=Excluir%20minha%20conta">endoafetos@endoafetos.com.br</a>, do e-mail da sua conta. O pedido é atendido em até 15 dias. Os dados de compra e de nota fiscal ficam pelo tempo que a lei manda.</p>
+    </div>
     <div class="cartao" id="bloco-equipe" hidden>
       <h2>Painel da equipe</h2>
       <p>Este acesso aparece só nas contas de administração. O painel pede de novo a entrada e o código do segundo fator.</p>
@@ -173,7 +188,7 @@
   <!-- ==== CANAIS:FIM ==== -->
 </main>
 <p class="rodape">EndoAfetos, Salvador, Bahia</p>
-<script src="../comum/conta.js?v=cef7bc88ac"></script>
+<script src="../comum/conta.js?v=11b8d66c83"></script>
 <script>
 (function () {
   "use strict";
@@ -189,17 +204,28 @@
   }
 
   var TEXTOS_DA_BITACORA = {
-    leitura: "O plano Completo terminou. O que você registrou continua aqui, para ler e, se quiser, apagar. Para registrar de novo, assine o Completo.",
+    leitura: "O que você registrou continua aqui, para ler e, se quiser, apagar. Nesta conta, agora não dá para registrar um dia novo.",
     disponivel: "Um registro guiado de como você está no dia a dia. Fica guardado cifrado, ligado à sua conta.",
-    em_breve: "Um registro guiado de como você está no dia a dia. Chega em breve no plano Completo.",
-    fora_do_plano: "Um registro guiado de como você está no dia a dia. Faz parte do plano Completo."
+    em_breve: "Um registro guiado de como você está no dia a dia. Chega em breve.",
+    fora_do_plano: "Um registro guiado de como você está no dia a dia. Não está aberto nesta conta agora."
   };
+  // 23/12: o "disponivel" ganha os números da conta (textoDoRelatorio); os outros servem nas duas regras.
   var TEXTOS_DO_RELATORIO = {
-    leitura: "Se você gerou relatórios, eles continuam aqui, para abrir e baixar. Relatório novo, só no plano Completo.",
-    disponivel: "Até 4 relatórios por mês, um por semana, montados com o que você registrar no diário, para levar à consulta.",
-    em_breve: "Até 4 relatórios por mês, um por semana, montados com o diário. Chegam em breve no plano Completo.",
-    fora_do_plano: "No plano Completo, até 4 relatórios por mês, um por semana, montados com o diário."
+    leitura: "Se você gerou relatórios, eles continuam aqui, para abrir e baixar. Nesta conta, agora não dá para gerar um novo.",
+    disponivel: "montados com o que você registrar no diário, para levar à consulta.",
+    em_breve: "Relatórios montados com o diário, para levar à consulta. Chegam em breve.",
+    fora_do_plano: "Relatórios montados com o diário, para levar à consulta. Não estão abertos nesta conta agora."
   };
+  // Quantos relatórios novos cabem nesta conta. Com "relatorios_por_semana" (a regra por plano, 23/12), os números vêm
+  // da API: 1, 3 ou 6 por mês. Sem o campo (Worker de antes ou chave desligada), 4 por mês, um por semana.
+  function textoDoRelatorio(estado, conta) {
+    if (estado !== "disponivel") return TEXTOS_DO_RELATORIO[estado];
+    var porMes = conta.relatorios_por_mes;
+    var porSemana = conta.relatorios_por_semana;
+    if (typeof porSemana !== "number" || typeof porMes !== "number" || !(porMes > 0)) return "Até 4 relatórios por mês, um por semana, " + TEXTOS_DO_RELATORIO.disponivel;
+    if (porMes === 1) return "1 relatório por mês, montado com o que você registrar no diário, para levar à consulta.";
+    return "Até " + porMes + " relatórios por mês, no máximo " + porSemana + " por semana, " + TEXTOS_DO_RELATORIO.disponivel;
+  }
 
   // ----- Meus pagamentos (02/12, pedido do Carlos depois do primeiro teste real; DESENHO-PAGAMENTO-NO-SITE.md, 10.7)
 
@@ -622,7 +648,7 @@
 
   // ----- Conversas guardadas (memória da conversa, Etapa 4, D9; decisão 38): "Apagar minhas conversas guardadas agora",
   // num bloco próprio, fora de Meus pagamentos. Aparece para toda conta que a memória cobre (/api/conta traz "memoria":
-  // "disponivel" ou "guardada_sem_uso"), tenha ela guardado algo ou não: o bloco não diz se havia conversas, nem quantas,
+  // "disponivel", "guardada_sem_uso" ou "so_apagar"), tenha ela guardado algo ou não: o bloco não diz se havia conversas, nem quantas,
   // nem o tema. Sem o campo (a memória desligada, ou a leitura falhou), o bloco some. Vale também com o aceite dos
   // documentos pendente: o servidor aceita o apagar só com a entrada da conta. A confirmação é na própria linha; o selo
   // vai junto quando houver. Em erro, a frase nunca diz que apagou. Os textos são os de worker/dados/memoria-textos.
@@ -651,7 +677,7 @@
   }
   // A conta relida (depois do reembolso ou da suspensão) não mexe num apagar em andamento.
   function mostrarGuardadas(conta) {
-    var coberta = conta.memoria === "disponivel" || conta.memoria === "guardada_sem_uso";
+    var coberta = conta.memoria === "disponivel" || conta.memoria === "guardada_sem_uso" || conta.memoria === "so_apagar";
     if (!coberta) return esconderGuardadas();
     blocoDasGuardadas.hidden = false;
   }
@@ -696,7 +722,11 @@
 
   function preencherPainel(conta, token) {
     escreverConta(conta);
-    carregarAssinatura(conta, token);
+    // Sem o aceite em dia, o servidor recusa a rota da assinatura: fica o que a conta já disse, sem o pedido.
+    if (conta.aceite_em_dia === false) {
+      limparAssinatura();
+      escreverAssinatura(lerAssinatura(conta.assinatura_mensal), token);
+    } else carregarAssinatura(conta, token);
     carregarPagamentos(conta, token);
     mostrar(painel);
   }
@@ -706,13 +736,27 @@
     contasFechadas = true;
     // Quem já tem conta e pagou não lê "as contas abrem em breve".
     document.getElementById("em-breve").textContent = "O acesso às contas está fechado agora.";
-    ["bloco-plano", "bloco-planos", "bloco-bitacora", "bloco-equipe", "renovar"].forEach(function (id) { document.getElementById(id).hidden = true; });
+    ["bloco-plano", "bloco-planos", "bloco-bitacora", "bloco-apagar", "bloco-equipe", "renovar"].forEach(function (id) { document.getElementById(id).hidden = true; });
     mostrarSoASuspensao(token);
     carregarPagamentos(null, token);
     mostrar(painel);
   }
 
+  function esconderFaixas() {
+    ["faixa-aceite", "faixa-fim"].forEach(function (id) { document.getElementById(id).hidden = true; });
+  }
+  function escreverFaixas(conta) {
+    var semAceite = conta.aceite_em_dia === false;
+    document.getElementById("faixa-aceite").hidden = !semAceite;
+    document.getElementById("ir-conversa").hidden = semAceite;
+    var fim = C.textoDoFimDoPlano(conta);
+    document.getElementById("faixa-fim-texto").textContent = fim;
+    document.getElementById("faixa-fim").hidden = fim === "";
+    if (fim !== "") document.getElementById("faixa-fim-ligacao").href = "./pagamento/?plano=" + encodeURIComponent(conta.plano_terminado.plano);
+  }
+
   function escreverConta(conta) {
+    escreverFaixas(conta);
     // 24/11: a conta de admin tem todos os recursos de assinatura; a conta sem assinatura ativa fica no gratuito, com
     // 3 perguntas por semana que renovam na sexta-feira.
     var gratuito = conta.tipo === "gratuito";
@@ -736,8 +780,6 @@
     document.getElementById("rotulo-uso").textContent = uso.janela === "dia" ? "Perguntas escritas hoje" : "Perguntas escritas nesta semana";
     document.getElementById("uso-hoje").textContent = C.textoDoUso(uso);
     document.getElementById("bloco-planos").hidden = !gratuito;
-    // Na leitura (o plano acabou, e a pessoa tem o que reler), o bloco fica também no gratuito.
-    document.getElementById("bloco-bitacora").hidden = gratuito && conta.bitacora !== "leitura";
     // Renovar: só com o plano próprio valendo, no pagamento de dentro da conta, com o plano de agora.
     var renovar = document.getElementById("renovar");
     var renovavel = planoProprio(conta) && (conta.plano === "essencial" || conta.plano === "completo");
@@ -749,18 +791,20 @@
     if (admin) document.getElementById("ir-painel").href = C.CONFIG.api + "/admin";
     // Diário e relatório (27/11; "bitácora" até 01/12): o servidor diz o que cada um é nesta conta ("disponivel",
     // "em_breve", "leitura" ou "fora_do_plano"). Disponível ou em leitura, o botão abre a aba no painel; fora do plano, o
-    // diário leva à aba Plano.
+    // diário leva à aba Plano. No gratuito, o bloco só some fora do plano: desde 23/12 o diário é dos três planos, e na
+    // leitura a pessoa tem o que reler.
     var bitacora = TEXTOS_DA_BITACORA.hasOwnProperty(conta.bitacora) ? conta.bitacora : conta.relatorios_por_mes > 0 ? "em_breve" : "fora_do_plano";
     var relatorio = TEXTOS_DO_RELATORIO.hasOwnProperty(conta.relatorio) ? conta.relatorio : conta.relatorios_por_mes > 0 ? "em_breve" : "fora_do_plano";
+    document.getElementById("bloco-bitacora").hidden = gratuito && bitacora === "fora_do_plano";
     document.getElementById("selo-bitacora").hidden = bitacora !== "em_breve";
     document.getElementById("texto-bitacora").textContent = TEXTOS_DA_BITACORA[bitacora];
     var irBitacora = document.getElementById("ir-bitacora");
     irBitacora.hidden = bitacora === "em_breve";
     var abreODiario = bitacora === "disponivel" || bitacora === "leitura";
-    irBitacora.textContent = bitacora === "leitura" ? "Ler o diário" : abreODiario ? "Abrir o diário" : "Ver o plano Completo";
+    irBitacora.textContent = bitacora === "leitura" ? "Ler o diário" : abreODiario ? "Abrir o diário" : "Ver os planos";
     irBitacora.href = abreODiario ? "./conversa/#diario" : "./conversa/#plano";
     document.getElementById("selo-relatorio").hidden = relatorio !== "em_breve";
-    document.getElementById("texto-relatorio").textContent = TEXTOS_DO_RELATORIO[relatorio];
+    document.getElementById("texto-relatorio").textContent = textoDoRelatorio(relatorio, conta);
     document.getElementById("ir-relatorio").hidden = relatorio !== "disponivel" && relatorio !== "leitura";
     mostrarGuardadas(conta);
   }
@@ -771,6 +815,7 @@
   // Sem internet ou com o servidor fora do ar: a página diz o que houve e oferece tentar de novo. Quem já entrou
   // continua com a entrada valendo.
   function mostrarSemResposta(erro) {
+    esconderFaixas();
     [formEntrar, formRecuperar, painel].forEach(function (bloco) { bloco.hidden = true; });
     document.getElementById("sem-resposta-texto").textContent = C.frase(erro);
     semResposta.hidden = false;
@@ -784,6 +829,7 @@
       if (resposta.ok) return preencherPainel(resposta.json, token);
       if (resposta.json.erro === "rede") return mostrarSemResposta("rede");
       C.esquecerToken();
+      esconderFaixas();
       mostrar(formEntrar);
       if (resposta.json.erro && resposta.json.erro !== "token_invalido") C.anunciar(document.getElementById("en-status"), C.frase(resposta.json.erro), "");
     });
@@ -913,6 +959,7 @@
     limparAssinatura();
     limparPagamentos();
     esconderGuardadas();
+    esconderFaixas();
     C.esquecerToken();
     // Com as contas fechadas, não há Entrar: fica o "em breve".
     mostrar(contasFechadas ? null : formEntrar);

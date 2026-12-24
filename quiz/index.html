@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-1uVmxHFSYw0rdUmTYgZvSU3ADuqHqLSlYZcLiEdj/2g=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-jXIiYQX6xtXGTKOAcTEGHmnOOF+bJfpQIrTObnGXGIE='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-9mn4KPFDJ9ByGMXaggsCIit/zad43REfJRVA8bkvjgA=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-1uLH5JFeDEK7r48LO/V8OX67B9FsZbSAec8Mw6msR50='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- remover quando o conteúdo for assinado -->
@@ -104,7 +104,8 @@ main { padding: .75rem 1rem 1.5rem; }
 }
 .titulo--pergunta { font-size: 1.3rem; font-size: clamp(1.3rem, 5.2vw, 1.75rem); }
 .titulo__nome, .titulo__sub, .progresso, .enunciado { display: block; }
-.titulo__sub { font-size: .8em; font-style: italic; color: var(--rose-dark); }
+/* Sem itálico (23/12/2026): o recorte itálico da fonte só tem as letras de "Flor", e o subtítulo saía com duas fontes misturadas. */
+.titulo__sub { font-size: .8em; color: var(--rose-dark); }
 .progresso {
   margin-bottom: .5rem;
   font-family: var(--sans);
@@ -218,6 +219,7 @@ main { padding: .75rem 1rem 1.5rem; }
 .oferta__titulo { display: block; font-weight: 800; color: var(--rose-dark); }
 .oferta__texto { display: block; }
 a.btn { text-decoration: none; }
+.conheca .btn--conheca { margin-right: 1.25rem; }
 .btn--conheca { text-transform: uppercase; letter-spacing: .03em; }
 .ligacao-simples { display: inline-flex; align-items: center; min-height: 44px; margin-top: .5rem; font-weight: 800; color: var(--rose-dark); text-decoration: underline; text-underline-offset: 3px; }
 
@@ -446,8 +448,8 @@ const TEXTOS = {
   conheca_texto: "Um espaço de informação, acolhimento e conexão. Venha conhecer nossa proposta, conversar com nossa equipe e descobrir como podemos caminhar juntas.",
   ofertas_intro: "A {assistente}, nossa assistente virtual, está em versão beta e pode acompanhar você de dois jeitos:",
   ofertas: [
-    { titulo: "Apoio educativo no dia a dia", texto: "Para tirar dúvidas sobre endometriose quando você precisar, com conteúdo educativo preparado pela equipe da EndoAfetos. Para conversar, é preciso ter conta." },
-    { titulo: "Diário e relatório para a consulta (plano Completo)", texto: "Para registrar como você está no dia a dia e gerar um relatório que ajuda na consulta médica ou no atendimento profissional." }
+    { titulo: "Apoio educativo no dia a dia", texto: "Para tirar dúvidas sobre endometriose e saúde da mulher quando você precisar, com conteúdo educativo em revisão pelas profissionais de saúde. Para conversar, é preciso ter conta." },
+    { titulo: "Diário, calendário e relatório para a consulta (em todos os planos)", texto: "Para registrar como você está no dia a dia, marcar os dias de menstruação e gerar um relatório que ajuda na consulta médica ou no atendimento profissional." }
   ],
   conheca_botao: "Conhecer a EndoAfetos",
   assistente_link: "Conhecer a {assistente}",
