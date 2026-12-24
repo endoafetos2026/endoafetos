@@ -749,6 +749,16 @@ var EndoAfetosV1 = (function () {
     });
   }
 
+  // O fim do plano pago (23/12/2026), o que /api/conta diz em `plano_terminado` por 30 dias: uma frase para a conversa e para
+  // Minha conta, ou "" sem ele. As conversas guardadas entram como "se": a conta não diz se há alguma.
+  function textoDoFimDoPlano(conta) {
+    var fim = conta && conta.plano_terminado && typeof conta.plano_terminado === "object" ? conta.plano_terminado : null;
+    if (!fim || typeof fim.nome !== "string" || typeof fim.em !== "string") return "";
+    var ate = typeof fim.guardadas_ate === "string" ? /^(\d{4})-(\d{2})-(\d{2})$/.exec(fim.guardadas_ate) : null;
+    return "Seu plano " + fim.nome + " terminou em " + data(fim.em) + ", e a conta segue no gratuito."
+      + (ate ? " Se você guardou conversas, elas ficam até " + ate[3] + "/" + ate[2] + "/" + ate[1] + " para ver ou apagar." : "");
+  }
+
   // Token da assinante: só nesta aba (sessionStorage), nunca no armazenamento que fica depois de fechar.
   var CHAVE_DO_TOKEN = "endoafetos.assinante";
   // O selo das conversas guardadas (memória da conversa, Etapa 3, 16/12/2026), quando a entrada o traz: fica junto do
@@ -833,7 +843,7 @@ var EndoAfetosV1 = (function () {
 
   raiz.EndoConta = {
     CONFIG: CONFIG, ERROS: ERROS, frase: frase, apiLigada: apiLigada, pedir: pedir, saude: saude, consultarSaude: consultarSaude,
-    dinheiro: dinheiro, data: data, textoDoUso: textoDoUso,
+    dinheiro: dinheiro, data: data, textoDoUso: textoDoUso, textoDoFimDoPlano: textoDoFimDoPlano,
     no: no, anunciar: anunciar, fichaDoTurnstile: fichaDoTurnstile, guardarToken: guardarToken, tokenGuardado: tokenGuardado,
     planoGuardado: planoGuardado, esquecerToken: esquecerToken, seloGuardado: seloGuardado, guardarSelo: guardarSelo, parametro: parametro, voltarAoPainel: voltarAoPainel
   };

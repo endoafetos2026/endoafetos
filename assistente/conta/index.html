@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-EAfV2HlOeCzAtM9QnptnMsc34NgbpQ6/pwkzxREosbo=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-9SsLKP8lS08D2sNphMIeis7GnJ0LyzczWTtH+BAz1so='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-YvuIQ6i6aeZgluS49W2L7GTAf4SlwHBRBM7EBjXqUiM=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-9SsLKP8lS08D2sNphMIeis7GnJ0LyzczWTtH+BAz1so='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <!-- ==== TITULO:INICIO ==== -->
 <title>Minha conta | Maria FlorIA | EndoAfetos</title>
 <!-- ==== TITULO:FIM ==== -->
-<link rel="stylesheet" href="../comum/estilo.css?v=9984e9e68d">
+<link rel="stylesheet" href="../comum/estilo.css?v=cc32b5b6f7">
 <style>
 /* Meus pagamentos (02/12/2026, DESENHO-PAGAMENTO-NO-SITE.md, seção 10.7): a lista compacta, o "Renovar" discreto e o
    cancelamento recolhido. Espaço por margem, alvos de 44 px e nada que não quebre em 320 px. */
@@ -51,6 +51,12 @@
   <h1 id="titulo" tabindex="-1">Minha conta</h1>
   <!-- A faixa do atraso (E3 do mensal recorrente, 02/12; plano, seção 11): discreta, no alto, com a assinatura mensal em atraso e ainda no prazo. O bloco "Assinatura mensal", mais abaixo, diz o resto. -->
   <p id="faixa-atraso" class="aviso" hidden><span id="faixa-atraso-texto"></span> <a id="faixa-atraso-ligacao" href="./pagamento/">Resolver pagamento</a></p>
+  <!-- Os documentos novos ainda sem aceite, e o plano pago que terminou (23/12/2026): ditos no alto, com o próximo passo. -->
+  <div id="faixa-aceite" class="aviso" hidden>
+    <p>Os documentos mudaram. Para usar a conversa, o diário e os relatórios, leia e aceite o Termo de Uso e a Política de Privacidade em vigor. Sem aceitar, você ainda pode apagar o que guardou, e ver e copiar o seu calendário.</p>
+    <a class="btn" href="../#aceite">Ler e aceitar</a>
+  </div>
+  <p id="faixa-fim" class="aviso" hidden><span id="faixa-fim-texto"></span> <a id="faixa-fim-ligacao" href="./pagamento/">Renovar</a></p>
   <p id="carregando" class="dica" role="status">Carregando a sua conta.</p>
   <div id="sem-resposta" class="aviso" role="alert" hidden>
     <p id="sem-resposta-texto"></p>
@@ -86,13 +92,13 @@
         <dt id="rotulo-valida">Válida até</dt><dd id="valida-ate"></dd>
         <dt id="rotulo-uso">Perguntas escritas hoje</dt><dd id="uso-hoje"></dd>
       </dl>
-      <a class="btn" href="./conversa/">Conversar com a assistente</a>
+      <a id="ir-conversa" class="btn" href="./conversa/">Conversar com a assistente</a>
     </div>
     <div class="cartao" id="bloco-planos" hidden>
       <h2>Quer conversar mais?</h2>
       <p>No plano gratuito são 3 perguntas escritas por semana. No Essencial são 70 por semana e no Completo, 105, todas liberadas desde o começo da semana. O diário e o calendário da menstruação estão nos três planos. Os relatórios para a consulta são 1 por mês no gratuito, até 3 no Essencial e até 6 no Completo.</p>
       <a class="btn btn--contorno" href="./conversa/#plano">Ver os planos</a>
-      <p><a class="discreta" href="./conversa/#voucher">Tem um voucher? Ative em Meu painel</a></p>
+      <p><a class="discreta" href="./conversa/#voucher">Tem um voucher? Ative na aba Plano</a></p>
     </div>
     <div class="cartao" id="bloco-bitacora">
       <h2 id="titulo-bitacora">Diário <span id="selo-bitacora" class="em-breve" hidden>em breve</span></h2>
@@ -148,6 +154,15 @@
       <ul id="pagamentos-lista" class="pagamentos" aria-labelledby="titulo-pagamentos"></ul>
       <a id="renovar" class="discreta" href="./pagamento/" hidden>Renovar</a>
     </div>
+    <!-- 23/12/2026: os caminhos para apagar, num lugar só. O diário e o calendário se apagam na aba Diário; a conta, pelo
+         e-mail da equipe (Política 1.1, seções 7 e 9.3). -->
+    <div class="cartao" id="bloco-apagar">
+      <h2>Apagar meus dados</h2>
+      <p>O diário, os relatórios e o calendário da menstruação você apaga na hora, na aba Diário.</p>
+      <p><a id="apagar-diario" class="discreta" href="./conversa/#diario">Apagar o diário e os relatórios</a></p>
+      <p><a id="apagar-calendario" class="discreta" href="./conversa/#calendario">Apagar o calendário</a></p>
+      <p>Para apagar a conta, escreva para <a href="mailto:endoafetos@endoafetos.com.br?subject=Excluir%20minha%20conta">endoafetos@endoafetos.com.br</a>, do e-mail da sua conta. O pedido é atendido em até 15 dias. Os dados de compra e de nota fiscal ficam pelo tempo que a lei manda.</p>
+    </div>
     <div class="cartao" id="bloco-equipe" hidden>
       <h2>Painel da equipe</h2>
       <p>Este acesso aparece só nas contas de administração. O painel pede de novo a entrada e o código do segundo fator.</p>
@@ -173,7 +188,7 @@
   <!-- ==== CANAIS:FIM ==== -->
 </main>
 <p class="rodape">EndoAfetos, Salvador, Bahia</p>
-<script src="../comum/conta.js?v=e25f092ca5"></script>
+<script src="../comum/conta.js?v=11b8d66c83"></script>
 <script>
 (function () {
   "use strict";
@@ -707,7 +722,11 @@
 
   function preencherPainel(conta, token) {
     escreverConta(conta);
-    carregarAssinatura(conta, token);
+    // Sem o aceite em dia, o servidor recusa a rota da assinatura: fica o que a conta já disse, sem o pedido.
+    if (conta.aceite_em_dia === false) {
+      limparAssinatura();
+      escreverAssinatura(lerAssinatura(conta.assinatura_mensal), token);
+    } else carregarAssinatura(conta, token);
     carregarPagamentos(conta, token);
     mostrar(painel);
   }
@@ -717,13 +736,27 @@
     contasFechadas = true;
     // Quem já tem conta e pagou não lê "as contas abrem em breve".
     document.getElementById("em-breve").textContent = "O acesso às contas está fechado agora.";
-    ["bloco-plano", "bloco-planos", "bloco-bitacora", "bloco-equipe", "renovar"].forEach(function (id) { document.getElementById(id).hidden = true; });
+    ["bloco-plano", "bloco-planos", "bloco-bitacora", "bloco-apagar", "bloco-equipe", "renovar"].forEach(function (id) { document.getElementById(id).hidden = true; });
     mostrarSoASuspensao(token);
     carregarPagamentos(null, token);
     mostrar(painel);
   }
 
+  function esconderFaixas() {
+    ["faixa-aceite", "faixa-fim"].forEach(function (id) { document.getElementById(id).hidden = true; });
+  }
+  function escreverFaixas(conta) {
+    var semAceite = conta.aceite_em_dia === false;
+    document.getElementById("faixa-aceite").hidden = !semAceite;
+    document.getElementById("ir-conversa").hidden = semAceite;
+    var fim = C.textoDoFimDoPlano(conta);
+    document.getElementById("faixa-fim-texto").textContent = fim;
+    document.getElementById("faixa-fim").hidden = fim === "";
+    if (fim !== "") document.getElementById("faixa-fim-ligacao").href = "./pagamento/?plano=" + encodeURIComponent(conta.plano_terminado.plano);
+  }
+
   function escreverConta(conta) {
+    escreverFaixas(conta);
     // 24/11: a conta de admin tem todos os recursos de assinatura; a conta sem assinatura ativa fica no gratuito, com
     // 3 perguntas por semana que renovam na sexta-feira.
     var gratuito = conta.tipo === "gratuito";
@@ -782,6 +815,7 @@
   // Sem internet ou com o servidor fora do ar: a página diz o que houve e oferece tentar de novo. Quem já entrou
   // continua com a entrada valendo.
   function mostrarSemResposta(erro) {
+    esconderFaixas();
     [formEntrar, formRecuperar, painel].forEach(function (bloco) { bloco.hidden = true; });
     document.getElementById("sem-resposta-texto").textContent = C.frase(erro);
     semResposta.hidden = false;
@@ -795,6 +829,7 @@
       if (resposta.ok) return preencherPainel(resposta.json, token);
       if (resposta.json.erro === "rede") return mostrarSemResposta("rede");
       C.esquecerToken();
+      esconderFaixas();
       mostrar(formEntrar);
       if (resposta.json.erro && resposta.json.erro !== "token_invalido") C.anunciar(document.getElementById("en-status"), C.frase(resposta.json.erro), "");
     });
@@ -924,6 +959,7 @@
     limparAssinatura();
     limparPagamentos();
     esconderGuardadas();
+    esconderFaixas();
     C.esquecerToken();
     // Com as contas fechadas, não há Entrar: fica o "em breve".
     mostrar(contasFechadas ? null : formEntrar);

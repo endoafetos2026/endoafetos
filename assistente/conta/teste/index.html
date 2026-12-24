@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aZk+Q8s7aFqIuHm7aZAjFdY1EHDYd0ehwnDlmD9Oj00=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-r8INYTR1zpIKzZm1bgqFRHYC5fv8/r8XgnpUwSAcDOQ='; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aZk+Q8s7aFqIuHm7aZAjFdY1EHDYd0ehwnDlmD9Oj00=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-JX3LaiaJ2r53Lyqenvaf5dwYkJp66rJsDNaHH7fOzBE='; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -184,7 +184,8 @@ main { padding: .75rem 1rem 1.5rem; }
 }
 .titulo--pergunta { font-size: 1.3rem; font-size: clamp(1.3rem, 5.2vw, 1.7rem); }
 .titulo__nome, .titulo__sub, .progresso, .enunciado { display: block; }
-.titulo__sub { margin-top: .3rem; font-size: .62em; font-style: italic; color: var(--rose-dark); }
+/* Sem itálico (23/12/2026): o recorte itálico da fonte só tem as letras de "Flor", e o subtítulo saía com duas fontes misturadas. */
+.titulo__sub { margin-top: .3rem; font-size: .62em; color: var(--rose-dark); }
 .progresso {
   margin-bottom: .5rem;
   font-family: var(--sans);

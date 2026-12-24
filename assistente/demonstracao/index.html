@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-puxEft3DvZFytx8WSjP0x+AZk24fxWOVspOe9dWfnLY=' 'sha256-ce22Ic76MNqfYYZvgKRFkgtNgGJgNBFkAI2ATWl+cII=' 'unsafe-hashes' 'sha256-GZIcz60Uwd6wT3vaYke/atSr53TehbYAPepOa3d03Vw='; style-src 'self' 'sha256-XYRlJQ7Igxy2pyA9typ4mbLDjCayddL91mmv7reCD2o=' 'unsafe-hashes' 'sha256-Zua2UqaVAYIHv6o5B+8NNf0hzi9nCeWgd1uBHNUdFig=' 'sha256-XIYk+90Zgu2WlDWxZoMC2JdESyAPltbDrTpBlSb34SI=' 'sha256-x1vj2IF96OanCtJUPYCkCm+8L0vSZ4BqwMJtP54YZK8=' 'sha256-TLn90RdhI5UUbrscR1/gAnOgS7dQPfgHiShtE3BSebM=' 'sha256-vyaCh9A5MeESrzYoay95A6yLQjJ388e8La2tXHqoVQQ=' 'sha256-XC5WF0eEStkPRFsRRwUlGORzdJw03opABBxc4sgMUP8=' 'sha256-hqbmlxuRoriQbxEnMTRql4N48TggPxGLqYqyH3Dx/8I=' 'sha256-4vhLHiOnwH2IRIjo9kvsWt68TQIidmtdUBCRIDe6IqE='; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-puxEft3DvZFytx8WSjP0x+AZk24fxWOVspOe9dWfnLY=' 'sha256-pN2a1jm/xU3pEzWCnuCaWCcdHC9NVFf/6vT8UiF47ag=' 'unsafe-hashes' 'sha256-GZIcz60Uwd6wT3vaYke/atSr53TehbYAPepOa3d03Vw='; style-src 'self' 'sha256-XYRlJQ7Igxy2pyA9typ4mbLDjCayddL91mmv7reCD2o=' 'unsafe-hashes' 'sha256-Zua2UqaVAYIHv6o5B+8NNf0hzi9nCeWgd1uBHNUdFig=' 'sha256-XIYk+90Zgu2WlDWxZoMC2JdESyAPltbDrTpBlSb34SI=' 'sha256-x1vj2IF96OanCtJUPYCkCm+8L0vSZ4BqwMJtP54YZK8=' 'sha256-TLn90RdhI5UUbrscR1/gAnOgS7dQPfgHiShtE3BSebM=' 'sha256-vyaCh9A5MeESrzYoay95A6yLQjJ388e8La2tXHqoVQQ=' 'sha256-XC5WF0eEStkPRFsRRwUlGORzdJw03opABBxc4sgMUP8=' 'sha256-hqbmlxuRoriQbxEnMTRql4N48TggPxGLqYqyH3Dx/8I=' 'sha256-4vhLHiOnwH2IRIjo9kvsWt68TQIidmtdUBCRIDe6IqE='; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
@@ -1712,10 +1712,10 @@ function diaDaSemanaCurto(mes, dia) {
     var cumprimento = saudacao(hora());
     if (estado.modo === 'bitacora') {
       $('#saudacao').textContent = cumprimento + ', Ana.';
-      $('#saudacao-texto').textContent = 'Sou a Maria FlorIA, a assistente virtual da EndoAfetos. Converso sobre endometriose sem julgamento. Eu não leio o diário para conversar: ele é para você e para o seu relatório.';
+      $('#saudacao-texto').textContent = 'Sou a Maria FlorIA, a assistente virtual da EndoAfetos. Converso sobre endometriose e saúde da mulher, sem julgamento. Eu não leio o diário para conversar: ele é para você e para o seu relatório.';
     } else {
       $('#saudacao').textContent = cumprimento + '!';
-      $('#saudacao-texto').textContent = 'Eu sou a Maria FlorIA, a assistente virtual da EndoAfetos. Converso sobre endometriose sem julgamento. Não substituo uma consulta.';
+      $('#saudacao-texto').textContent = 'Eu sou a Maria FlorIA, a assistente virtual da EndoAfetos. Converso sobre endometriose e saúde da mulher, sem julgamento. Não substituo uma consulta.';
     }
   }
 

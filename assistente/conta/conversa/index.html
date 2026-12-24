@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-d7vl5jeww14AmVz3XTb4clhm4kGM5h+7QQgYzVRrvJg=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-0Gzn1x5TByGMwXUae3V1xQlIe7Ny+BDlswGJGRyc7sM='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'self' blob:; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-Fa5vX5gksmg1AF611YT75oyHjeY1Fr5MS8jihWNiEuQ=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-dhMoFzeWLEAzcrYgOQeGSkbMVnleeCtBMQhbXq39JCQ='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'self' blob:; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <!-- ==== TITULO:INICIO ==== -->
 <title>Meu painel | Maria FlorIA | EndoAfetos</title>
 <!-- ==== TITULO:FIM ==== -->
-<link rel="stylesheet" href="../../comum/estilo.css?v=9984e9e68d">
+<link rel="stylesheet" href="../../comum/estilo.css?v=cc32b5b6f7">
 <style>
 /* Painel pessoal (27/11/2026): conversa, diário, relatório e plano. Os tokens e as classes comuns são os de
    comum/estilo.css (a cara v1, na luz baixa por padrão; a clara pelo botão de luz, desde 28/11). Regras das páginas
@@ -29,6 +29,16 @@ html[data-cara="v1"][data-luz="clara"] { --dor-leve: #e7e0f6; --dor-media: #d9a9
   html { scroll-padding-top: 11rem; }
   .topo { position: sticky; top: 0; z-index: 5; background: var(--surface); }
 }
+/* Celular estreito (320 e 360 px): a descrição da marca quebra em duas linhas, e a barra chega a 185 px. */
+@media (max-width: 374px) {
+  html { scroll-padding-top: 12rem; }
+}
+/* Depois de um sinal de risco, em tela mais baixa, a barra não acompanha a rolagem: com ela, a mensagem de segurança e os
+   telefones não cabiam inteiros (24/12/2026). */
+@media (max-height: 700px) {
+  html[data-risco="sim"] { scroll-padding-top: .5rem; }
+  html[data-risco="sim"] .topo { position: static; }
+}
 @media (max-height: 480px) {
   html { scroll-padding-top: 0; }
   .topo { position: static; }
@@ -40,12 +50,18 @@ html[data-cara="v1"][data-luz="clara"] { --dor-leve: #e7e0f6; --dor-media: #d9a9
 .msg--seguranca { border: 2px solid var(--rose-dark); }
 .msg__autor { margin: 0 0 .25rem; font-weight: 700; font-size: .9rem; color: var(--ink-soft); }
 .msg__texto { margin: 0 0 .5rem; white-space: pre-line; }
+.msg__ligacoes { margin: .5rem 0 0; }
+.msg__ligacoes > .btn { margin: 0 .5rem .5rem 0; }
+/* O aviso logo abaixo do título da conversa (23/12/2026): sem lugar guardado quando está vazio. */
+#aviso-da-tela { min-height: 0; margin: 0 0 .75rem; }
+#aviso-da-tela:empty { margin: 0; }
+#aceite-pendente .btn { display: block; margin: .75rem 0 0; }
 .msg__apoio { margin: .5rem 0 0; padding-top: .5rem; border-top: 1px solid var(--line); font-weight: 700; }
 .saber-mais { margin-top: .5rem; }
 .saber-mais summary { cursor: pointer; font-weight: 700; color: var(--rose-dark); min-height: 44px; display: flex; align-items: center; }
 .saber-mais .msg__texto { margin: 0 0 1rem; padding-top: .75rem; border-top: 1px solid var(--line); }
 .saber-mais__nota { font-size: .85rem; color: var(--ink-soft); }
-.escrita textarea { width: 100%; min-height: 96px; padding: .6rem .75rem; border: 2px solid var(--ink-soft); border-radius: var(--radius-sm); font: inherit; color: var(--ink); }
+.escrita textarea { width: 100%; min-height: 96px; padding: .6rem .75rem; border: 2px solid var(--ink-soft); border-radius: var(--radius-sm); font: inherit; color: var(--ink); background: var(--surface); }
 .btn--pequeno { min-height: 44px; padding: .4rem 1rem; font-size: .95rem; }
 .btn--icone { min-width: 48px; margin: 0; padding: .5rem .9rem; font-size: 1.3rem; line-height: 1; }
 
@@ -123,6 +139,7 @@ button.dia { cursor: pointer; }
 .mem-grupo legend { font-weight: 700; }
 .mem-opcao { margin: 0 0 .25rem; }
 .mem-opcao .legenda { margin: 0 0 .75rem 2.1rem; font-weight: 400; }
+.mem-opcao .legenda input { display: block; width: 100%; max-width: 14rem; min-height: 44px; margin-top: .3rem; padding: .4rem .6rem; border: 2px solid var(--ink-soft); border-radius: var(--radius-sm); font: inherit; color: var(--ink); background: var(--surface); }
 .mem-guardadas summary { display: list-item; min-height: 44px; padding: .6rem 0; font-weight: 700; cursor: pointer; }
 .mem-guardadas > div > .acoes { margin-top: .75rem; }
 .mem-guardadas > .status { min-height: 0; margin: 0 0 .5rem; }
@@ -136,13 +153,14 @@ button.dia { cursor: pointer; }
 .mem-fio__abrir strong, .mem-fio__abrir span { display: block; }
 .mem-fio__abrir span { font-size: .9rem; line-height: 1.45; }
 .mem-fio .acoes { margin: 0; padding: 0 .7rem; }
-.mem-fio__menor { min-height: 44px; margin: 0 1rem 0 0; padding: .3rem 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: .9rem; text-decoration: underline; cursor: pointer; }
+.mem-fio__menor { min-width: 44px; min-height: 44px; margin: 0 1rem 0 0; padding: .3rem 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: .9rem; text-decoration: underline; cursor: pointer; }
 .mem-fio__menor:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 .mem-seguir { display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 .5rem; }
 .mem-seguir[hidden] { display: none; }
 .mem-seguir p { flex: 1 0 100%; margin: 0 0 .5rem; }
 .mem-seguir .btn { width: auto; margin: 0 .5rem .5rem 0; }
 .mem-acrescentar summary { min-height: 44px; padding: .6rem 0; cursor: pointer; }
+.mem-confirmar { flex: 1 0 100%; }
 .mem-confirmar, .mem-ver { margin: .5rem 0 0; padding: .5rem 0 0; border-top: 1px dashed var(--line); }
 .mem-senha .legenda input { display: block; width: 100%; max-width: 22rem; min-height: 44px; margin-top: .3rem; font-weight: 400; }
 
@@ -195,7 +213,7 @@ button.dia { cursor: pointer; }
 <!-- ==== TOPO:FIM ==== -->
 <main id="conteudo" tabindex="-1">
   <p id="sem-sessao" class="aviso" hidden>Para usar o painel, entre na sua conta. <a href="../">Entrar</a></p>
-  <p id="aceite-pendente" class="aviso" hidden>Para conversar, é preciso ler e aceitar o Termo de Uso e a Política de Privacidade em vigor. Entre de novo para aceitar. <a href="../../">Ler e aceitar</a></p>
+  <p id="aceite-pendente" class="aviso" hidden>Para usar a conversa, o diário e os relatórios, é preciso ler e aceitar o Termo de Uso e a Política de Privacidade em vigor. <a class="btn" href="../../#aceite">Ler e aceitar</a></p>
   <!-- O que ela escreveu no diário quando o aceite apareceu no meio (23/12/2026): só na tela, para copiar. -->
   <section id="rascunho-barrado" class="cartao" aria-labelledby="rascunho-titulo" hidden>
     <h2 id="rascunho-titulo">O que você escreveu no diário</h2>
@@ -221,8 +239,12 @@ button.dia { cursor: pointer; }
       <div class="v1-buque" aria-hidden="true"><svg class="v1-ramo" viewBox="0 0 136 84" width="104" height="64" focusable="false" aria-hidden="true"><path d="M6 76C28 62 62 34 112 13" fill="none" stroke="#4f7a5c" stroke-width="1.8" stroke-linecap="round"/><g transform="translate(16.0 69.4) rotate(-87) scale(1.05)"><path d="M0 0C5 -7 15 -8.5 24 -2.5C17 4 6 5 0 0Z" fill="#8fb79a" stroke="#4f7a5c" stroke-width="1.1" stroke-linejoin="round"/></g><g transform="translate(26.5 62.0) rotate(9) scale(1.00)"><path d="M0 0C5 -7 15 -8.5 24 -2.5C17 4 6 5 0 0Z" fill="#a5c9ae" stroke="#4f7a5c" stroke-width="1.1" stroke-linejoin="round"/></g><g transform="translate(39.4 53.2) rotate(-86) scale(0.95)"><path d="M0 0C5 -7 15 -8.5 24 -2.5C17 4 6 5 0 0Z" fill="#8fb79a" stroke="#4f7a5c" stroke-width="1.1" stroke-linejoin="round"/></g><g transform="translate(53.9 43.7) rotate(12) scale(0.90)"><path d="M0 0C5 -7 15 -8.5 24 -2.5C17 4 6 5 0 0Z" fill="#a5c9ae" stroke="#4f7a5c" stroke-width="1.1" stroke-linejoin="round"/></g><g transform="translate(70.0 33.9) rotate(-82) scale(0.85)"><path d="M0 0C5 -7 15 -8.5 24 -2.5C17 4 6 5 0 0Z" fill="#8fb79a" stroke="#4f7a5c" stroke-width="1.1" stroke-linejoin="round"/></g><g transform="translate(87.9 24.2) rotate(17) scale(0.80)"><path d="M0 0C5 -7 15 -8.5 24 -2.5C17 4 6 5 0 0Z" fill="#a5c9ae" stroke="#4f7a5c" stroke-width="1.1" stroke-linejoin="round"/></g><g transform="translate(111.0 13.4) rotate(-29) scale(.7)"><path d="M0 0C5 -7 15 -8.5 24 -2.5C17 4 6 5 0 0Z" fill="#a5c9ae" stroke="#4f7a5c" stroke-width="1.1" stroke-linejoin="round"/></g></svg><svg class="v1-broche" viewBox="0 0 40 40" width="22" height="22" focusable="false" aria-hidden="true"><g class="v1-broche__petalas"><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2"/><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2" transform="rotate(30 20 20)"/><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2" transform="rotate(60 20 20)"/><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2" transform="rotate(90 20 20)"/><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2" transform="rotate(120 20 20)"/><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2" transform="rotate(150 20 20)"/><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2" transform="rotate(180 20 20)"/><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2" transform="rotate(210 20 20)"/><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2" transform="rotate(240 20 20)"/><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2" transform="rotate(270 20 20)"/><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2" transform="rotate(300 20 20)"/><ellipse cx="20" cy="9.6" rx="2.9" ry="7.2" transform="rotate(330 20 20)"/></g><circle class="v1-broche__miolo" cx="20" cy="20" r="5.4"/></svg></div>
     </div>
     <h1 id="titulo-conversa" tabindex="-1">Conversa</h1>
+    <!-- O que encerra ou muda a conversa inteira (guardada, encerrada, a que não dá para retomar agora) é dito aqui (23/12/2026). -->
+    <p id="aviso-da-tela" class="status" role="status" aria-live="polite"></p>
     <!-- A faixa do atraso (E3 do mensal recorrente, 02/12; plano, seção 11): discreta, com a assinatura mensal em atraso e ainda no prazo. Some quando a cobrança passa. -->
     <p id="faixa-atraso" class="aviso" hidden><span id="faixa-atraso-texto"></span> <a id="faixa-atraso-ligacao" href="../pagamento/">Resolver pagamento</a></p>
+    <!-- A faixa do fim do plano (23/12/2026): por 30 dias depois do último acesso pago. -->
+    <p id="faixa-fim" class="aviso" hidden><span id="faixa-fim-texto"></span> <a id="faixa-fim-ligacao" href="../pagamento/">Renovar</a></p>
     <p class="dica">A assistente informa e acolhe sobre endometriose e saúde da mulher, com conteúdo a partir de fontes de saúde, em revisão pelas profissionais de saúde. Ela não faz diagnóstico, não interpreta exames e não indica remédios. <span id="aviso-da-conversa">Esta conversa não fica guardada: ao sair, ela some desta tela.</span></p>
 
     <!-- "Conversas guardadas" (23/12/2026): a lista por tema, antes da conversa e sempre fechada na chegada (o tema só aparece depois que ela abre); escondida na visita quieta. Montada pelo script. -->
@@ -269,7 +291,7 @@ button.dia { cursor: pointer; }
         <button id="cal-marcar-hoje" class="btn" type="button">Marcar hoje</button>
         <button id="cal-ver" class="btn btn--contorno" type="button">Ver minhas datas</button>
       </p>
-      <p id="cal-fechar-em-cima" class="acoes" hidden><button class="btn btn--contorno btn--pequeno" type="button" data-cal-fechar>Fechar o calendário</button></p>
+      <p id="cal-fechar-em-cima" class="acoes" hidden><button class="btn btn--contorno btn--pequeno" type="button" data-cal-fechar>Fechar o calendário</button><button id="cal-ir-diario" class="btn btn--contorno btn--pequeno" type="button" hidden>Ir ao registro do dia</button></p>
       <p id="cal-geral-status" class="status" role="status" aria-live="polite"></p>
       <button id="cal-tentar" class="btn btn--contorno" type="button" hidden>Tentar de novo</button>
 
@@ -378,7 +400,7 @@ button.dia { cursor: pointer; }
           <div id="cal-intervalos-bloco"><h4>Do começo de uma menstruação ao começo da outra</h4><p id="cal-intervalos-dica" class="dica">Se a conta saiu errada, ajuste aqui: as marcas não mudam. Para voltar atrás depois, toque num dia dessa menstruação no mês.</p><ul id="cal-intervalos" class="registros"></ul></div>
           <p id="cal-lista-status" class="status" role="status" aria-live="polite"></p>
           <button class="btn btn--contorno btn--pequeno" type="button" data-cal-desfazer="lista" hidden>Desfazer</button>
-          <p>Se algum mês ficou sem anotar, o número junta mais de um ciclo. O calendário não avisa sobre riscos e não serve para evitar nem para planejar gravidez.</p>
+          <p><span id="cal-ciclo-junto">Se algum mês ficou sem anotar, o número junta mais de um ciclo. </span>O calendário não avisa sobre riscos e não serve para evitar nem para planejar gravidez.</p>
 
           <h3>Levar à consulta</h3>
           <p id="cal-copiar-dica" class="dica">O texto copiado sai da sua conta e pode ficar guardado no teclado do celular.</p>
@@ -496,6 +518,12 @@ button.dia { cursor: pointer; }
           <textarea id="bit-fala" maxlength="280" rows="3" aria-describedby="bit-fala-dica"></textarea>
           <p id="bit-fala-dica" class="dica">Até 280 caracteres. Não aparece no painel da equipe.</p>
         </div>
+        <!-- A régua da dor que ela não moveu (23/12/2026): "sem dor" só fica guardado se ela disser. -->
+        <div id="bit-dor-pergunta" class="aviso" role="group" aria-labelledby="bit-dor-pergunta-texto" tabindex="-1" hidden>
+          <p id="bit-dor-pergunta-texto"></p>
+          <button id="bit-dor-marcar" class="btn" type="button">Vou marcar a dor</button>
+          <button id="bit-dor-sem" class="btn btn--contorno" type="button">Guardar sem dor</button>
+        </div>
         <p id="bit-status" class="status" role="status" aria-live="polite"></p>
         <p id="bit-alerta" class="aviso" hidden>Se você precisar de ajuda agora, os canais de ajuda estão no fim da página. <button id="bit-ir-canais" class="btn btn--contorno btn--pequeno" type="button">Ver os canais de ajuda</button></p>
         <button class="btn" type="submit">Guardar registro</button>
@@ -538,7 +566,7 @@ button.dia { cursor: pointer; }
     <p id="apagar-bitacora-texto">Apaga todos os registros, os relatórios e a sua autorização. Não dá para desfazer.</p>
     <button id="bit-apagar-tudo" class="btn btn--contorno" type="button">Apagar todo o diário</button>
     <div id="bit-confirmar-tudo" class="aviso" hidden tabindex="-1">
-      <p>Tem certeza? Tudo o que você registrou no diário e os relatórios são apagados agora, e somem das cópias de segurança quando elas vencem.</p>
+      <p>Tem certeza? Tudo o que você registrou no diário e os relatórios são apagados agora, e somem das cópias de segurança quando elas vencem. Os relatórios já feitos neste mês continuam contando no limite.</p>
       <button id="bit-sim-apagar-tudo" class="btn" type="button">Sim, apagar tudo</button>
       <button id="bit-nao-apagar-tudo" class="btn btn--contorno" type="button">Não apagar</button>
     </div>
@@ -650,6 +678,7 @@ button.dia { cursor: pointer; }
       <form id="rel-form" class="cartao" novalidate aria-labelledby="rel-form-titulo">
         <h2 id="rel-form-titulo">Relatório novo</h2>
         <p id="rel-contagem"></p>
+        <div id="rel-campos">
         <fieldset>
           <legend class="legenda">Período</legend>
           <label class="caixa"><input id="rel-modo-automatico" type="radio" name="rel-modo" value="automatico" checked aria-describedby="rel-automatico-texto"> <span>Desde o último relatório</span></label>
@@ -675,9 +704,16 @@ button.dia { cursor: pointer; }
           <div class="campo"><label for="rel-pergunta-4">Pergunta 4</label><input id="rel-pergunta-4" type="text" maxlength="200" autocomplete="off"></div>
           <div class="campo"><label for="rel-pergunta-5">Pergunta 5</label><input id="rel-pergunta-5" type="text" maxlength="200" autocomplete="off"></div>
         </fieldset>
-        <p id="rel-status" class="status" role="status" aria-live="polite"></p>
         <button id="rel-gerar" class="btn" type="submit" aria-describedby="rel-gerar-dica">Gerar o relatório e os dois PDFs</button>
         <p id="rel-gerar-dica" class="dica">A contagem do mês recomeça no dia 1º. Gerar os PDFs de novo de um relatório da lista não conta.</p>
+        </div>
+        <!-- Com um relatório só por mês, o período é dito antes de gastar a vaga (23/12/2026). -->
+        <div id="rel-confirmar" class="aviso" role="group" aria-labelledby="rel-confirmar-texto" tabindex="-1" hidden>
+          <p id="rel-confirmar-texto"></p>
+          <button id="rel-confirmar-sim" class="btn" type="button">Gerar agora</button>
+          <button id="rel-confirmar-nao" class="btn btn--contorno" type="button">Escolher outro período</button>
+        </div>
+        <p id="rel-status" class="status" role="status" aria-live="polite"></p>
       </form>
 
       <div class="cartao">
@@ -781,14 +817,14 @@ button.dia { cursor: pointer; }
   </nav>
   <!-- ==== CANAIS:FIM ==== -->
 </main>
-<script src="../../comum/conta.js?v=e25f092ca5"></script>
+<script src="../../comum/conta.js?v=11b8d66c83"></script>
 <script>
 /* ==== AUTOR:INICIO ==== */
 // Autor das falas da assistente. Gerado a partir da identidade: nao edite o que esta entre os marcadores.
 var AUTOR_DA_ASSISTENTE = "Maria FlorIA";
 /* ==== AUTOR:FIM ==== */
 // Os textos das conversas guardadas (memória da conversa, Etapa 3), postos pelo gerador (gravar-pagina.mjs).
-var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","marca_da_data":"[data]","conversa":{"aviso_hoje":"Esta conversa não fica guardada: ao sair, ela some desta tela.","aviso_com_memoria":"O texto desta conversa não fica guardado. Se quiser retomar depois, toque em Guardar: você vê antes o que fica.","botao_encerrar":"Encerrar conversa","encerrada":"Conversa encerrada. Nada dela ficou guardado.","botao_guardar":"Guardar para retomar","linha_junto_aos_botoes":"Encerrar: nada fica guardado. Guardar: você vê antes o que fica.","linha_depois_de_risco":"Esta conversa fica só nesta tela."},"cartao":{"titulo":"Isto é o que vai ficar guardado","onde_paramos":"Onde vocês pararam","o_que_contou":"O que você contou","o_que_contou_ajuda":"Marque até 3, só se quiser. Nada vem marcado.","em_aberto":"Ficou em aberto","em_aberto_ajuda":"Marque até 2, só se quiser.","acrescentar":"Acrescentar algo que contei (opcional)","mantido":"Este é o assunto que já estava guardado. O que vocês falaram agora não trouxe outro assunto para guardar.","por_cima":"Esta conversa já estava guardada. O que você guardar agora entra no lugar do resumo anterior.","campo_data":"Data","data_fora":"Escolha a data da consulta ou do exame: de hoje até daqui a um ano.","botao_guardar":"Guardar","botao_nao_guardar":"Não guardar","rodape":"O texto da conversa não fica guardado. Alguns assuntos não entram, por cuidado; se quiser, é só trazer de novo.","nada_entra":"Desta conversa, nada entra no que fica guardado.","assunto_fora":"O assunto desta conversa não entra no que fica guardado. Para guardar, marque pelo menos um item em \"O que você contou\".","marque_um":"Nada foi guardado ainda. Marque pelo menos um item em \"O que você contou\", ou toque em \"Não guardar\".","guardado":"Guardado. Aparece só na sua conta: pode retomar ou apagar em Conversas guardadas.","guardado_sem_retomar":"Guardado. Aparece só na sua conta: pode ver ou apagar em Conversas guardadas.","tres_guardadas":"Você já tem 3 conversas guardadas. Para guardar esta, escolha qual sai, ou cancele.","tres_guardadas_botao":"Esta sai","tres_guardadas_cancelar":"Cancelar","limite_do_dia":"Hoje já não dá para guardar mais conversas. Amanhã dá de novo.","nao_deu":"Não consegui guardar agora. Nada foi guardado. Você pode tentar de novo daqui a pouco."},"lista":{"titulo":"Conversas guardadas","vazia":"Nenhuma conversa guardada.","item_sem_tema":"Conversa de {data}","item_em_aberto":"Em aberto: {duvidas}","item_datas":"{data} · fica até {data_saida}","item_datas_perto_de_sair":"{data} · fica até {data_saida} (falta menos de uma semana)","botao_nova":"Nova conversa","trocar_aviso":"A conversa desta tela não foi guardada e vai sair daqui. Continuar?","trocar_sim":"Continuar","trocar_nao":"Ficar nesta","saiu_pelo_prazo":"Uma conversa guardada saiu pelo prazo. Sempre que precisar, estaremos aqui.","botao_apagar":"Apagar","botao_apagar_tudo":"Apagar tudo","confirmar_apagar":"Apagar a conversa de {data}? Não dá para desfazer.","confirmar_apagar_tudo":"Apagar todas as conversas guardadas? A autorização para guardar também sai. Não dá para desfazer.","botao_confirmar":"Apagar","botao_cancelar":"Cancelar","nao_esta_mais":"Esta conversa não está mais guardada.","senha_confirmada":"Senha confirmada. Quando a resposta chegar, toque em \"Guardar para retomar\".","apagada":"Conversa apagada.","apagadas":"Conversas guardadas apagadas.","fim_do_plano":"Seu plano terminou. Estas conversas ficam guardadas até {data_saida} para você ver ou apagar. Não dá para retomar.","so_apagar":"Guardar e retomar conversas está fechado agora. O que você guardou continua aqui, para você ver ou apagar.","sem_retomar":"Agora não dá para retomar uma conversa guardada. Você pode ver e apagar.","botao_ver":"Ver","selo_vencido":"Para abrir suas conversas guardadas, confirme sua senha.","selo_vencido_apagar_tudo":"Se preferir, você pode apagar todas sem confirmar a senha.","campo_email":"Seu e-mail","campo_senha":"Sua senha","botao_confirmar_senha":"Confirmar senha","carregando":"Abrindo suas conversas guardadas.","nao_abriu":"Não consegui abrir suas conversas guardadas agora. Você pode tentar de novo daqui a pouco.","apagar_todas_conta":"Se você guardou conversas para retomar depois, pode apagar todas aqui, de uma vez. A autorização para guardar também sai.","apagar_todas_titulo":"Apagar as conversas guardadas","apagar_todas_sem_aceite":"Mesmo sem aceitar os documentos em vigor, você pode apagar as conversas que guardou. A autorização para guardar também sai. Não dá para desfazer.","apagar_todas_botao":"Apagar todas as conversas guardadas","apagar_todas_apagando":"Apagando as conversas guardadas.","apagar_todas_feito":"Pronto. Nenhuma conversa fica guardada na sua conta, e a autorização para guardar saiu.","apagar_todas_nao_deu":"Não deu para concluir agora. Você pode tentar de novo daqui a pouco."},"autorizacao":{"versao":"consentimento-memoria-1.1","titulo":"Conversas guardadas","subtitulo":"planos Essencial e Completo","texto":["Se você autorizar, no fim de uma conversa você pode tocar em \"Guardar para retomar\". A Maria FlorIA mostra antes um resumo curto: o tema, até 3 coisas que você contou e até 2 dúvidas em aberto. Só fica o que você confirmar. O texto da conversa não fica guardado.","O resumo fica cifrado, ligado à sua conta, e não aparece no painel da equipe.","São até 3 conversas. Cada uma sai 60 dias depois da última vez que você a retomou ou guardou, e no máximo 90 dias depois de guardada.","Quando você retoma, o resumo vai junto com as suas perguntas para a Maritaca AI, o serviço de inteligência artificial que gera as respostas, que não usa o conteúdo para treinar modelos.","Alguns assuntos nunca entram, por cuidado.","Você apaga cada conversa ou todas, quando quiser. Apagar todas também retira esta autorização. Retirar esta autorização apaga tudo, e a Maria FlorIA continua funcionando.","Quando o plano pago termina, você vê e apaga por até 30 dias, sem retomar, e depois tudo é apagado. Se um reembolso, estorno ou contestação encerrar o plano pago, tudo é apagado na hora."],"caixa":"Autorizo guardar as conversas que eu escolher, como descrito acima.","botao_autorizar":"Autorizar","botao_agora_nao":"Agora não","autorizado":"Autorização registrada. No fim de uma conversa, o botão \"Guardar para retomar\" aparece junto de \"Encerrar conversa\".","retirar_botao":"Retirar a autorização","retirar_confirmar":"Retirar a autorização apaga todas as conversas guardadas. Não dá para desfazer. A Maria FlorIA continua funcionando.","retirada":"Autorização retirada. As conversas guardadas foram apagadas.","pagina_antiga":"O texto da autorização mudou. Recarregue a página para ler o texto novo."},"retomar":{"de_novo":"Para continuar, abra a conversa de novo em \"Conversas guardadas\".","fio_saiu":"O resumo da conversa guardada não está mais em uso nesta tela.","indisponivel":"Não consegui abrir esta conversa agora. Ela continua guardada. Você pode tentar de novo daqui a pouco.","seguir_titulo":"Seguir em:","seguir_outro":"Outro assunto"}};
+var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","marca_da_data":"[data]","conversa":{"aviso_hoje":"Esta conversa não fica guardada: ao sair, ela some desta tela.","aviso_com_memoria":"O texto desta conversa não fica guardado. Se quiser retomar depois, toque em Guardar: você vê antes o que fica.","botao_encerrar":"Encerrar conversa","encerrada":"Conversa encerrada. Nada dela ficou guardado.","botao_guardar":"Guardar para retomar","linha_junto_aos_botoes":"Encerrar: nada fica guardado. Guardar: você vê antes o que fica.","linha_depois_de_risco":"Esta conversa fica só nesta tela."},"cartao":{"titulo":"Isto é o que vai ficar guardado","onde_paramos":"Onde vocês pararam","o_que_contou":"O que você contou","o_que_contou_ajuda":"Marque até 3, só se quiser. Nada vem marcado.","em_aberto":"Ficou em aberto","em_aberto_ajuda":"Marque até 2, só se quiser.","acrescentar":"Acrescentar algo que contei (opcional)","mantido":"Este é o assunto que já estava guardado. O que vocês falaram agora não trouxe outro assunto para guardar.","o_que_contou_ajuda_por_cima":"Até 3. O que já estava guardado vem marcado: desmarque o que não quiser manter.","em_aberto_ajuda_por_cima":"Até 2. O que já estava guardado vem marcado: desmarque o que não quiser manter.","por_cima":"Esta conversa já estava guardada. O que você guardar agora entra no lugar do resumo anterior.","campo_data":"Data","data_fora":"Escolha a data da consulta ou do exame: de hoje até daqui a um ano.","botao_guardar":"Guardar","botao_nao_guardar":"Não guardar","rodape":"O texto da conversa não fica guardado. Alguns assuntos não entram, por cuidado; se quiser, é só trazer de novo.","nada_entra":"Desta conversa, nada entra no que fica guardado.","assunto_fora":"O assunto desta conversa não entra no que fica guardado. Para guardar, marque pelo menos um item em \"O que você contou\".","marque_um":"Nada foi guardado ainda. Marque pelo menos um item em \"O que você contou\", ou toque em \"Não guardar\".","guardado":"Guardado. Aparece só na sua conta: pode retomar ou apagar em Conversas guardadas.","guardado_sem_retomar":"Guardado. Aparece só na sua conta: pode ver ou apagar em Conversas guardadas.","tres_guardadas":"Você já tem 3 conversas guardadas. Para guardar esta, escolha qual sai, ou cancele.","tres_guardadas_botao":"Esta sai","tres_guardadas_cancelar":"Cancelar","limite_do_dia":"Hoje já não dá para guardar mais conversas. Amanhã dá de novo.","nao_deu":"Não consegui guardar agora. Nada foi guardado. Você pode tentar de novo daqui a pouco."},"lista":{"titulo":"Conversas guardadas","vazia":"Nenhuma conversa guardada.","item_sem_tema":"Conversa de {data}","item_em_aberto":"Em aberto: {duvidas}","item_datas":"{data} · fica até {data_saida}","item_datas_perto_de_sair":"{data} · fica até {data_saida} (falta menos de uma semana)","botao_nova":"Nova conversa","trocar_aviso":"A conversa desta tela não foi guardada e vai sair daqui. Continuar?","trocar_sim":"Continuar","trocar_nao":"Ficar nesta","saiu_pelo_prazo":"Uma conversa guardada saiu pelo prazo. Sempre que precisar, estaremos aqui.","botao_apagar":"Apagar","botao_apagar_tudo":"Apagar tudo","confirmar_apagar":"Apagar a conversa de {data}? Não dá para desfazer.","confirmar_apagar_tema":"Apagar \"{tema}\", de {data}? Não dá para desfazer.","confirmar_apagar_tudo":"Apagar todas as conversas guardadas? A autorização para guardar também sai. Não dá para desfazer.","botao_confirmar":"Apagar","botao_cancelar":"Cancelar","nao_esta_mais":"Esta conversa não está mais guardada.","senha_confirmada":"Senha confirmada. Quando a resposta chegar, toque em \"Guardar para retomar\".","apagada":"Conversa apagada.","apagadas":"Conversas guardadas apagadas.","fim_do_plano":"Seu plano terminou. Estas conversas ficam guardadas até {data_saida} para você ver ou apagar. Não dá para retomar.","so_apagar":"Guardar e retomar conversas está fechado agora. O que você guardou continua aqui, para você ver ou apagar.","sem_retomar":"Agora não dá para retomar uma conversa guardada. Você pode ver e apagar.","botao_ver":"Ver","selo_vencido":"Para abrir suas conversas guardadas, confirme sua senha.","selo_vencido_apagar_tudo":"Se preferir, você pode apagar todas sem confirmar a senha.","campo_email":"Seu e-mail","campo_senha":"Sua senha","botao_confirmar_senha":"Confirmar senha","carregando":"Abrindo suas conversas guardadas.","nao_abriu":"Não consegui abrir suas conversas guardadas agora. Você pode tentar de novo daqui a pouco.","apagar_todas_conta":"Se você guardou conversas para retomar depois, pode apagar todas aqui, de uma vez. A autorização para guardar também sai.","apagar_todas_titulo":"Apagar as conversas guardadas","apagar_todas_sem_aceite":"Mesmo sem aceitar os documentos em vigor, você pode apagar as conversas que guardou. A autorização para guardar também sai. Não dá para desfazer.","apagar_todas_botao":"Apagar todas as conversas guardadas","apagar_todas_apagando":"Apagando as conversas guardadas.","apagar_todas_feito":"Pronto. Nenhuma conversa fica guardada na sua conta, e a autorização para guardar saiu.","apagar_todas_nao_deu":"Não deu para concluir agora. Você pode tentar de novo daqui a pouco."},"autorizacao":{"versao":"consentimento-memoria-1.1","titulo":"Conversas guardadas","subtitulo":"planos Essencial e Completo","texto":["Se você autorizar, no fim de uma conversa você pode tocar em \"Guardar para retomar\". A Maria FlorIA mostra antes um resumo curto: o tema, até 3 coisas que você contou e até 2 dúvidas em aberto. Só fica o que você confirmar. O texto da conversa não fica guardado.","O resumo fica cifrado, ligado à sua conta, e não aparece no painel da equipe.","São até 3 conversas. Cada uma sai 60 dias depois da última vez que você a retomou ou guardou, e no máximo 90 dias depois de guardada.","Quando você retoma, o resumo vai junto com as suas perguntas para a Maritaca AI, o serviço de inteligência artificial que gera as respostas, que não usa o conteúdo para treinar modelos.","Alguns assuntos nunca entram, por cuidado.","Você apaga cada conversa ou todas, quando quiser. Apagar todas também retira esta autorização. Retirar esta autorização apaga tudo, e a Maria FlorIA continua funcionando.","Quando o plano pago termina, você vê e apaga por até 30 dias, sem retomar, e depois tudo é apagado. Se um reembolso, estorno ou contestação encerrar o plano pago, tudo é apagado na hora."],"caixa":"Autorizo guardar as conversas que eu escolher, como descrito acima.","marque_a_caixa":"Marque a caixa para autorizar.","botao_autorizar":"Autorizar","botao_agora_nao":"Agora não","autorizado":"Autorização registrada. No fim de uma conversa, o botão \"Guardar para retomar\" aparece junto de \"Encerrar conversa\".","retirar_botao":"Retirar a autorização","retirar_confirmar":"Retirar a autorização apaga todas as conversas guardadas. Não dá para desfazer. A Maria FlorIA continua funcionando.","retirada":"Autorização retirada. As conversas guardadas foram apagadas.","pagina_antiga":"O texto da autorização mudou. Recarregue a página para ler o texto novo."},"retomar":{"de_novo":"Para continuar, abra a conversa de novo em \"Conversas guardadas\".","fio_saiu":"O resumo da conversa guardada não está mais em uso nesta tela.","agora_nao":"Agora não dá para retomar esta conversa. Ela continua guardada.","indisponivel":"Não consegui abrir esta conversa agora. Ela continua guardada. Você pode tentar de novo daqui a pouco.","seguir_titulo":"Seguir em:","seguir_outro":"Outro assunto"}};
 // Painel pessoal da assistente (27/11/2026, pedido do Carlos): a conversa de antes e, nas abas, o diário (a "bitácora"
 // até 01/12, que segue com esse nome por dentro: tela, ids e rotas), o relatório para a consulta e o plano. As abas são
 // âncoras da própria página (#conversa, #diario, #relatorio, #plano; #bitacora, de antes, ainda abre o diário): o
@@ -843,6 +879,8 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
   var formulario = document.getElementById("escrita");
   var campo = document.getElementById("campo");
   var status = document.getElementById("status");
+  // O aviso logo abaixo do título (23/12/2026): o que encerra ou muda a conversa inteira é dito onde ela está olhando.
+  var avisoDaTela = document.getElementById("aviso-da-tela");
   var ofertaBitacora = document.getElementById("oferta-bitacora");
   var turnos = [];
   var enviando = false;
@@ -879,20 +917,48 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
   function limpar(no) { while (no.firstChild) no.removeChild(no.firstChild); }
   function numero(valor) { return typeof valor === "number" && isFinite(valor) ? valor : null; }
 
+  // Põe um trecho no alto da tela, logo abaixo da barra (o scroll-padding-top do estilo), com o foco nele (23/12/2026). A
+  // rolagem se repete depois que a cena assenta (o cartão da chegada some ou volta num setTimeout 0, em comum/conta.js):
+  // sem a segunda, a primeira mensagem de segurança da visita ficava atrás da barra.
+  function porNaTela(no) {
+    if (!no) return;
+    if (!no.hasAttribute("tabindex")) no.setAttribute("tabindex", "-1");
+    function rolar() { try { no.scrollIntoView({ block: "start" }); } catch (e) { /* sem rolagem */ } }
+    no.focus();
+    rolar();
+    setTimeout(rolar, 0);
+  }
+
   // ----- Entrada, aceite e as telas
 
-  // Sem entrada válida: as telas somem e a página leva a pessoa a entrar de novo.
+  // Sem entrada válida: as telas somem e a página leva a pessoa a entrar de novo. Com uma conversa na tela (o acesso que
+  // terminou no meio dela, 23/12/2026), a conversa e a pergunta que ficou sem resposta continuam à vista, para copiar.
   function semEntrada() {
     C.esquecerToken();
     semAceite = false;
     guardarRascunhoNaTela("");
     document.getElementById("aceite-pendente").hidden = true;
     bloquear("sem-sessao");
+    if (turnos.length === 0) return;
+    var aviso = document.getElementById("sem-sessao");
+    aviso.firstChild.data = "Seu acesso terminou. Entre de novo para continuar. A conversa fica nesta tela até você sair dela: copie o que quiser levar. Se você precisar de ajuda agora, os canais de ajuda estão no fim da página. ";
+    esconderSeguir();
+    fecharCartao();
+    ofertaBitacora.hidden = true;
+    document.getElementById("faixa-atraso").hidden = true;
+    document.getElementById("faixa-fim").hidden = true;
+    if (guardadas) {
+      recolherGuardadas();
+      guardadas.hidden = true;
+    }
+    telas.conversa.hidden = false;
+    porNaTela(aviso);
   }
   // Aceite por versão (26/11): a conta que ainda não aceitou os documentos em vigor não conversa. O aceite é feito na
-  // chegada (../../), depois da entrada: aqui a entrada é esquecida, as telas somem e a página leva a pessoa até lá.
+  // chegada (../../#aceite): as telas somem e a página leva a pessoa até lá. Desde 23/12/2026 a entrada continua na aba, e
+  // a chegada abre os documentos sem pedir a senha de novo.
   function aceitePendente() {
-    C.esquecerToken();
+    marcarAba(telaDoEndereco() || telaAtual);
     semAceite = true;
     // O que ela acabou de escrever no diário não foi guardado: fica à vista, para copiar (23/12/2026).
     var rascunho = escritoNoDiario();
@@ -1056,11 +1122,24 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     document.getElementById("faixa-atraso-texto").textContent = prazo ? "A renovação da sua assinatura ainda não foi confirmada. Seu plano continua inteiro até " + prazo + "." : "";
     document.getElementById("faixa-atraso-ligacao").hidden = !prazo || mensal.pagamento_aberto === false;
   }
+  // A faixa do fim do plano (23/12/2026): por 30 dias depois do último acesso pago, a conversa diz que ele terminou, até
+  // quando as conversas guardadas ficam e como renovar.
+  function faixaDoFim() {
+    var texto = conta ? C.textoDoFimDoPlano(conta) : "";
+    document.getElementById("faixa-fim").hidden = texto === "";
+    document.getElementById("faixa-fim-texto").textContent = texto;
+    document.getElementById("faixa-fim-ligacao").setAttribute("href", texto === "" ? "../pagamento/" : "../pagamento/?plano=" + encodeURIComponent(conta.plano_terminado.plano));
+  }
   // A visita teve segurança, linha de apoio ou o alerta de dor da bitácora: a cena fica quieta até a página fechar, e o
   // "Encerrar conversa" não traz a despedida com pétalas de volta (revisão de 28/11).
   var visitaQuieta = false;
 
   function mostrarTela(nome, focar) {
+    // De volta a uma aba, o aviso do que já passou não fica lá (o "Relatório criado" de antes, o "Guardado").
+    if (nome !== telaAtual && liberado) {
+      C.anunciar(avisoDaTela, "", "");
+      if (!rel.gerando) C.anunciar(relStatus, "", "");
+    }
     telaAtual = nome;
     marcarAba(nome);
     if (bloqueado || !liberado) return;
@@ -1088,6 +1167,8 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
   }
   window.addEventListener("hashchange", function () {
     var nome = telaDoEndereco();
+    // O endereço sem âncora é o da chegada: o Voltar do celular sai da outra aba e volta à conversa (23/12/2026).
+    if (nome === null && String(window.location.hash || "").replace("#", "") === "") nome = "conversa";
     if (nome === null) return;
     ancoraDoDiarioEmDia();
     mostrarTela(nome, focoDoEndereco());
@@ -1137,6 +1218,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
         uso = conta.uso && typeof conta.uso === "object" ? conta.uso : null;
         nomeNaSaudacao();
         faixaDoAtraso();
+        faixaDoFim();
         mostrarSeloDoPlano();
         memoriaDaConta();
       } else {
@@ -1173,6 +1255,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       uso = conta.uso && typeof conta.uso === "object" ? conta.uso : null;
       nomeNaSaudacao();
       faixaDoAtraso();
+      faixaDoFim();
       mostrarSeloDoPlano();
       memoriaDaConta();
       mostrarRestantes();
@@ -1189,6 +1272,9 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
   // Volta pelo Voltar do navegador a uma página guardada (de pagamento para cá): os botões dos planos destravam.
   window.addEventListener("pageshow", function (evento) {
     if (evento && evento.persisted) {
+      // Ela saiu da conta (ou entrou outra pessoa) desde então: a página guardada pelo navegador ainda traria a conversa e o
+      // diário de antes. Ela recomeça do zero, como Minha conta (24/12/2026).
+      if (C.tokenGuardado() !== token) return window.location.reload();
       escolhendo = false;
       travarPlanos(false);
       // A volta pelo Voltar é uma chegada: a lista das conversas guardadas não reaparece aberta.
@@ -1215,9 +1301,44 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     return caixa;
   }
 
+  function deApoio(dados) { return dados.tipo === "seguranca" || (typeof dados.linha_apoio === "string" && dados.linha_apoio !== ""); }
+  // Os números que a mensagem de segurança ou de apoio cita, para ligar com um toque, na ordem do texto, e o caminho para
+  // todos os canais (23/12/2026). O texto da mensagem é o do servidor, sem mudança; os nomes são os do rodapé.
+  var NUMEROS_DE_AJUDA = { "192": "SAMU 192", "190": "Polícia 190", "180": "Ligue 180", "188": "CVV 188" };
+  function ligacoesDeAjuda(texto) {
+    var lugar = C.no("p", "acoes msg__ligacoes");
+    var vistos = [];
+    (texto.match(/\b(?:192|190|180|188)\b/g) || []).forEach(function (numeroDeAjuda) {
+      if (vistos.indexOf(numeroDeAjuda) !== -1) return;
+      vistos.push(numeroDeAjuda);
+      var ligar = C.no("a", "btn btn--contorno btn--pequeno", (numeroDeAjuda === "180" ? "" : "Ligar: ") + NUMEROS_DE_AJUDA[numeroDeAjuda]);
+      ligar.setAttribute("href", "tel:" + numeroDeAjuda);
+      lugar.appendChild(ligar);
+    });
+    var canais = C.no("button", "btn btn--contorno btn--pequeno", "Ver os canais de ajuda");
+    canais.setAttribute("type", "button");
+    canais.addEventListener("click", irAosCanais);
+    lugar.appendChild(canais);
+    return lugar;
+  }
+
+  // A linha de apoio e os telefones vêm depois da resposta, que pode ser longa: eles ficam à vista (24/12/2026). De novo
+  // depois que a cena assenta, como em porNaTela; sem tirar o foco de onde está.
+  function linhaDeApoioNaTela(caixa) {
+    function rolar() {
+      [".msg__ligacoes", ".msg__apoio"].forEach(function (parte) {
+        var no = caixa.querySelector(parte);
+        try { if (no) no.scrollIntoView({ block: "nearest" }); } catch (e) { /* sem rolagem */ }
+      });
+    }
+    rolar();
+    setTimeout(rolar, 0);
+  }
+
   function mostrarResposta(dados) {
     var caixa = mensagem("msg--assistente" + (dados.tipo === "seguranca" ? " msg--seguranca" : ""), AUTOR_DA_ASSISTENTE, comONome(String(dados.texto || FALHA)));
     if (typeof dados.linha_apoio === "string" && dados.linha_apoio !== "") caixa.appendChild(C.no("p", "msg__apoio", dados.linha_apoio));
+    if (deApoio(dados)) caixa.appendChild(ligacoesDeAjuda(String(dados.texto || "") + " " + String(dados.linha_apoio || "")));
     if (dados.tipo === "resposta" && Array.isArray(dados.saber_mais) && dados.saber_mais.length > 0) {
       var detalhes = C.no("details", "saber-mais");
       detalhes.appendChild(C.no("summary", null, "Saber mais"));
@@ -1228,6 +1349,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       caixa.appendChild(detalhes);
     }
     if (dados.tipo === "seguranca") caixa.setAttribute("tabindex", "-1");
+    else if (deApoio(dados)) linhaDeApoioNaTela(caixa);
     return caixa;
   }
 
@@ -1272,6 +1394,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     enviando = true;
     var daConversa = conversaDaTela;
     esconderSeguir();
+    C.anunciar(avisoDaTela, "", "");
     ofertaBitacora.hidden = true;
     // O cartão da memória mostra a conversa até aqui: com uma pergunta nova, ele fecha, e o "Guardar" monta outro.
     fecharCartao();
@@ -1282,15 +1405,17 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     // A conversa retomada leva o fio assinado (Etapa 3); o servidor o confere a cada pergunta.
     if (memoria.fio) corpo.fio = memoria.fio;
     turnos.push({ papel: "pessoa", texto: texto, assinatura: null });
-    mensagem("msg--pessoa", "Você", texto);
+    var dela = mensagem("msg--pessoa", "Você", texto);
     cenaDaTela("conversa");
+    // A pergunta pronta de um botão: o botão some, e o foco fica na pergunta enviada, com a resposta a seguir. No campo, o
+    // teclado do celular abriria por cima dela.
+    if (assuntos || proximas) porNaTela(dela);
     C.pedir("POST", "/api/chat", corpo, token).then(function (resposta) {
       enviando = false;
       if (daConversa === conversaDaTela) C.anunciar(status, "", "");
       var dados = resposta.json;
       if (daConversa !== conversaDaTela) {
-        var deApoio = dados.tipo === "seguranca" || (typeof dados.linha_apoio === "string" && dados.linha_apoio !== "");
-        if (resposta.ok && !deApoio) {
+        if (resposta.ok && !deApoio(dados)) {
           if (dados.pode_guardar === false && memoria.aberta) memoria.risco = true;
           atualizarBotoesDaMemoria();
           return mostrarRestantes(dados.restantes);
@@ -1299,7 +1424,11 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       }
       if (resposta.ok) {
         // A cena segue o que o servidor devolveu: a segurança e a linha de apoio aquietam tudo.
-        if (dados.tipo === "seguranca" || (typeof dados.linha_apoio === "string" && dados.linha_apoio !== "")) visitaQuieta = true;
+        if (deApoio(dados)) {
+          visitaQuieta = true;
+          // Na hora, antes de a mensagem entrar: o cartão da chegada já some, e a rolagem até ela não muda depois.
+          cena("risco");
+        }
         cena("chat", { tipo: dados.tipo, estado: dados.estado, linha_apoio: dados.linha_apoio });
         var caixa = mostrarResposta(dados);
         if (typeof dados.assinatura === "string") {
@@ -1309,9 +1438,9 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
           turnos.push(fala);
         }
         memoriaDaResposta(dados);
-        if (dados.tipo === "recusa") mostrarPerguntasProximas(dados.sugestoes);
+        if (dados.tipo === "recusa") mostrarPerguntasProximas(dados.sugestoes, caixa);
         mostrarRestantes(dados.restantes);
-        if (dados.tipo === "seguranca") caixa.focus();
+        if (dados.tipo === "seguranca") porNaTela(caixa);
         return;
       }
       if (dados.erro === "token_invalido") return semEntrada();
@@ -1338,7 +1467,8 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     turnos = [];
     while (registro.firstChild) registro.removeChild(registro.firstChild);
     if (!semDespedida) campo.value = "";
-    C.anunciar(status, frase, "ok");
+    C.anunciar(status, "", "");
+    C.anunciar(avisoDaTela, frase, "ok");
     ofertaBitacora.hidden = Boolean(semDespedida) || !(conta && conta.bitacora === "disponivel");
     // O fio retomado e o cartão aberto saem junto com a conversa, e a lista volta fechada, como na chegada.
     soltarFio();
@@ -1351,7 +1481,8 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     // disso: a cena continua quieta.
     if (!visitaQuieta && !semDespedida) cena("encerrar");
     cena("tela", "chegada");
-    titulos.conversa.focus();
+    // O aviso fica logo abaixo do título: os dois no alto da tela, depois que o cartão da chegada volta.
+    porNaTela(titulos.conversa);
   }
   document.getElementById("encerrar").addEventListener("click", function () {
     encerrarConversa("Conversa encerrada. Nada dela ficou guardado.");
@@ -1422,12 +1553,13 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     atualizarBotoesDaMemoria();
   }
 
+  // O "Guardar" aparece também para quem ainda não autorizou (23/12/2026): o toque abre a autorização e, dada ela, o cartão.
   function atualizarBotoesDaMemoria() {
     if (!botaoGuardar) return;
     var disponivel = memoria.aberta && memoria.estado === "disponivel";
     var temResposta = turnos.some(function (turno) { return turno.papel === "assistente"; });
     botaoGuardar.textContent = TM ? TM.conversa.botao_guardar : "";
-    botaoGuardar.hidden = !(disponivel && memoria.autorizada !== false && memoria.podeGuardar && !memoria.risco && !visitaQuieta && temResposta);
+    botaoGuardar.hidden = !(disponivel && memoria.podeGuardar && !memoria.risco && !visitaQuieta && temResposta);
     var comLinha = disponivel && memoria.autorizada === true;
     linhaDosBotoes.hidden = !comLinha;
     linhaDosBotoes.textContent = !comLinha ? "" : (memoria.risco || visitaQuieta ? TM.conversa.linha_depois_de_risco : TM.conversa.linha_junto_aos_botoes);
@@ -1474,7 +1606,6 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       botao.addEventListener("click", function () {
         if (enviando || memoria.ocupada) return;
         enviarPergunta(assunto.pergunta, assuntos);
-        campo.focus();
       });
       seguirEm.appendChild(botao);
     });
@@ -1488,25 +1619,31 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
   }
 
   // Recusa útil (23/12/2026): perguntas prontas de assuntos próximos, para quem escreveu de um jeito que a base não achou.
-  function mostrarPerguntasProximas(perguntas) {
+  // `caixa`: a mensagem da recusa. A linha que as apresenta entra nela, dentro do registro da conversa, que o leitor de
+  // tela anuncia; os botões vêm logo abaixo e ficam à vista.
+  var tituloDasProximas = null;
+  function mostrarPerguntasProximas(perguntas, caixa) {
     esconderSeguir();
     if (!seguirEm || visitaQuieta || memoria.risco || !Array.isArray(perguntas)) return;
     var validas = perguntas.filter(function (p) { return typeof p === "string" && p.trim() !== ""; }).slice(0, 3);
     if (validas.length === 0) return;
-    var titulo = C.no("p", "dica", "Talvez ajude uma destas perguntas:");
+    var titulo = C.no("p", caixa ? "msg__texto" : "dica", validas.length === 1 ? "Talvez esta pergunta ajude. É só tocar nela:" : "Talvez uma destas perguntas ajude. É só tocar nela:");
+    // A de uma recusa anterior perde o nome: o grupo é sempre o da última.
+    if (tituloDasProximas) tituloDasProximas.removeAttribute("id");
+    tituloDasProximas = titulo;
     titulo.id = "mem-seguir-titulo";
+    (caixa || seguirEm).appendChild(titulo);
     seguirEm.setAttribute("aria-labelledby", "mem-seguir-titulo");
-    seguirEm.appendChild(titulo);
     validas.forEach(function (pergunta) {
       var botao = botaoDaMemoria(pergunta, false);
       botao.addEventListener("click", function () {
         if (enviando || memoria.ocupada) return;
         enviarPergunta(pergunta, null, validas);
-        campo.focus();
       });
       seguirEm.appendChild(botao);
     });
     seguirEm.hidden = false;
+    try { seguirEm.scrollIntoView({ block: "nearest" }); } catch (e) { /* sem rolagem */ }
   }
 
   function soltarFio() {
@@ -1551,11 +1688,16 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       fecharCartao();
       atualizarBotoesDaMemoria();
       C.anunciar(lugar, "", "");
-      if (daLista) campo.focus();
+      if (daLista) {
+        // A lista some logo depois do toque: a frase diz que nada foi apagado, sem dizer o motivo.
+        C.anunciar(avisoDaTela, TM.retomar.agora_nao, "");
+        porNaTela(titulos.conversa);
+      }
       return;
     }
     if (codigo === "sem_autorizacao") {
       memoria.autorizada = false;
+      memoria.guardarDepois = !daLista;
       fecharCartao();
       atualizarBotoesDaMemoria();
       return abrirGuardadas(true);
@@ -1611,11 +1753,16 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       if (daConversa !== conversaDaTela) return;
       if (!resposta.ok) return recusaDaMemoria(resposta, TM.cartao.nao_deu);
       if (resposta.json.autorizada === false) {
+        // Dada a autorização, o cartão abre sem um segundo toque em "Guardar" (23/12/2026).
         memoria.autorizada = false;
+        memoria.guardarDepois = true;
         atualizarBotoesDaMemoria();
         return abrirGuardadas(true);
       }
       memoria.autorizada = true;
+      atualizarBotoesDaMemoria();
+      // As guardas do dia já foram feitas: a frase vem antes de ela preencher o cartão.
+      if (resposta.json.limite_do_dia === true) return C.anunciar(statusDaMemoria, TM.cartao.limite_do_dia, "");
       if (resposta.json.nada_entra || !resposta.json.cartao) return C.anunciar(statusDaMemoria, TM.cartao.nada_entra, "");
       montarCartao(resposta.json.cartao);
     });
@@ -1636,6 +1783,8 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       var rotulo = C.no("label", "caixa");
       var caixa = document.createElement("input");
       caixa.type = "checkbox";
+      // O que já estava no resumo desta conversa (guardar por cima) vem marcado, com a data que ela tinha dado.
+      if (opcao.guardado === true) caixa.checked = true;
       rotulo.appendChild(caixa);
       rotulo.appendChild(C.no("span", null, String(opcao.texto).split(TM.marca_da_data).join("…")));
       linha.appendChild(rotulo);
@@ -1646,6 +1795,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
         data.type = "date";
         data.min = hojeLocal();
         data.max = hojeLocal(DIAS_ATE_A_CONSULTA);
+        if (typeof opcao.data === "string" && DIA_ISO.test(opcao.data)) data.value = opcao.data;
         rotuloDaData.appendChild(data);
         linha.appendChild(rotuloDaData);
       }
@@ -1704,16 +1854,19 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       // Sem assunto liberado (23/12/2026), só o que ela marcar fica: o cartão diz antes, e não depois do Guardar.
       cartaoDaMemoria.appendChild(C.no("p", "aviso aviso--breve", TM.cartao.assunto_fora));
     }
-    var lerEmAberto = grupoDeEscolhas(cartaoDaMemoria, TM.cartao.em_aberto, TM.cartao.em_aberto_ajuda, dados.em_aberto, 2, true);
+    var jaGuardada = function (opcoes) { return (opcoes || []).some(function (opcao) { return opcao.guardado === true; }); };
+    var lerEmAberto = grupoDeEscolhas(cartaoDaMemoria, TM.cartao.em_aberto, jaGuardada(dados.em_aberto) ? TM.cartao.em_aberto_ajuda_por_cima : TM.cartao.em_aberto_ajuda, dados.em_aberto, 2, true);
     // Com o assunto, guardar é conferir e tocar em Guardar (23/12/2026): "O que você contou" chega recolhido. Sem o
     // assunto, é o que resta guardar, e chega aberto.
     var lugarDoContou = cartaoDaMemoria;
     if (dados.onde_paramos && dados.contou && dados.contou.length > 0) {
       lugarDoContou = C.no("details", "mem-acrescentar");
       lugarDoContou.appendChild(C.no("summary", null, TM.cartao.acrescentar));
+      // Com algo já guardado, aberto: ela vê o que continua.
+      if (jaGuardada(dados.contou)) lugarDoContou.open = true;
       cartaoDaMemoria.appendChild(lugarDoContou);
     }
-    var lerContou = grupoDeEscolhas(lugarDoContou, TM.cartao.o_que_contou, TM.cartao.o_que_contou_ajuda, dados.contou, 3);
+    var lerContou = grupoDeEscolhas(lugarDoContou, TM.cartao.o_que_contou, jaGuardada(dados.contou) ? TM.cartao.o_que_contou_ajuda_por_cima : TM.cartao.o_que_contou_ajuda, dados.contou, 3);
     if (memoria.idDoFio) cartaoDaMemoria.appendChild(C.no("p", null, (dados.mantem && dados.onde_paramos ? TM.cartao.mantido + " " : "") + TM.cartao.por_cima));
     cartaoDaMemoria.appendChild(C.no("p", "dica", TM.cartao.rodape));
     var acoes = C.no("div", "acoes");
@@ -1736,7 +1889,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     });
     naoGuardar.addEventListener("click", voltarDoCartao);
     cartaoDaMemoria.hidden = false;
-    cartaoDaMemoria.focus();
+    porNaTela(cartaoDaMemoria);
   }
   function voltarDoCartao() {
     fecharCartao();
@@ -1796,7 +1949,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       cancelar.addEventListener("click", voltarDoCartao);
       cartaoDaMemoria.appendChild(cancelar);
       cartaoDaMemoria.hidden = false;
-      cartaoDaMemoria.focus();
+      porNaTela(cartaoDaMemoria);
     });
   }
 
@@ -1840,7 +1993,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     guardadas.hidden = false;
     if (!guardadas.open) guardadas.open = true;
     else carregarGuardadas();
-    if (focar) document.getElementById("mem-guardadas-titulo").focus();
+    if (focar) porNaTela(document.getElementById("mem-guardadas-titulo"));
   }
   function carregarGuardadas() {
     esvaziar(corpoDasGuardadas);
@@ -1935,7 +2088,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       item.appendChild(C.no("p", null, diaEMes(fio.sai_em)));
     }
     var apagarFio = botaoMenor(TM.lista.botao_apagar, fio);
-    apagarFio.addEventListener("click", function () { confirmarApagar(acoes, apagarFio, preencher(TM.lista.confirmar_apagar, { data: data }), { fio: fio.id }, TM.lista.apagada); });
+    apagarFio.addEventListener("click", function () { confirmarApagar(acoes, apagarFio, preencher(fio.tema ? TM.lista.confirmar_apagar_tema : TM.lista.confirmar_apagar, { tema: comMaiuscula(fio.tema || ""), data: data }), { fio: fio.id }, TM.lista.apagada); });
     acoes.appendChild(apagarFio);
     item.appendChild(acoes);
     return item;
@@ -2008,7 +2161,8 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
         if (!parte[1] || parte[1].length === 0) return;
         caixa.appendChild(C.no("h3", null, parte[0]));
         var lista = C.no("ul", null);
-        parte[1].forEach(function (linha) { lista.appendChild(C.no("li", null, linha)); });
+        // A linha da dúvida começa com o próprio título ("Ficou em aberto: ..."): aqui ele já está em cima.
+        parte[1].forEach(function (linha) { lista.appendChild(C.no("li", null, linha.indexOf(parte[0] + ": ") === 0 ? comMaiuscula(linha.slice(parte[0].length + 2)) : linha)); });
         caixa.appendChild(lista);
       });
       item.appendChild(caixa);
@@ -2048,6 +2202,8 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
         if (alvo.tudo || alvo.fio === memoria.idDoFio) soltarFio();
         // "Apagar tudo" apaga também a autorização (a linha da conta, no banco): a próxima guarda pede autorizar de novo.
         if (alvo.tudo) memoria.autorizada = false;
+        // O "Guardado. Aparece só na sua conta" de antes deixa de ser verdade.
+        C.anunciar(avisoDaTela, "", "");
         C.anunciar(statusDaLista, feito, "ok");
         memoria.lida = false;
         atualizarBotoesDaMemoria();
@@ -2080,8 +2236,8 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     if (memoria.estado !== "disponivel") return corpoDasGuardadas.appendChild(C.no("p", "dica", TM.lista.vazia));
     var formulario = C.no("form", "mem-autorizacao");
     formulario.noValidate = true;
-    formulario.appendChild(C.no("h3", null, TM.autorizacao.titulo));
-    formulario.appendChild(C.no("p", "dica", TM.autorizacao.subtitulo));
+    // O título é o da própria parte (o summary): repetido aqui, a tela dizia "Conversas guardadas" duas vezes.
+    formulario.appendChild(C.no("p", "dica", comMaiuscula(TM.autorizacao.subtitulo)));
     TM.autorizacao.texto.forEach(function (paragrafo) { formulario.appendChild(C.no("p", null, paragrafo)); });
     var rotulo = C.no("label", "caixa");
     var caixa = document.createElement("input");
@@ -2089,6 +2245,9 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     rotulo.appendChild(caixa);
     rotulo.appendChild(C.no("span", null, TM.autorizacao.caixa));
     formulario.appendChild(rotulo);
+    var avisoDaCaixa = C.no("p", "status");
+    avisoDaCaixa.setAttribute("role", "status");
+    formulario.appendChild(avisoDaCaixa);
     var acoes = C.no("div", "acoes");
     var autorizar = C.no("button", "btn", TM.autorizacao.botao_autorizar);
     autorizar.type = "submit";
@@ -2097,10 +2256,17 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     acoes.appendChild(agoraNao);
     formulario.appendChild(acoes);
     corpoDasGuardadas.appendChild(formulario);
-    agoraNao.addEventListener("click", function () { guardadas.open = false; });
+    agoraNao.addEventListener("click", function () {
+      guardadas.open = false;
+      if (!botaoGuardar.hidden) botaoGuardar.focus();
+    });
     formulario.addEventListener("submit", function (evento) {
       evento.preventDefault();
-      if (!caixa.checked) return caixa.focus();
+      if (!caixa.checked) {
+        caixa.focus();
+        return C.anunciar(avisoDaCaixa, TM.autorizacao.marque_a_caixa, "");
+      }
+      C.anunciar(avisoDaCaixa, "", "");
       autorizar.disabled = true;
       pedirMemoria("/api/fios/autorizar", { versao: TM.versao_consentimento }).then(function (resposta) {
         autorizar.disabled = false;
@@ -2114,8 +2280,13 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
           return recusaDaMemoria(resposta, TM.lista.nao_abriu, true);
         }
         memoria.autorizada = true;
-        C.anunciar(statusDaLista, TM.autorizacao.autorizado, "ok");
         atualizarBotoesDaMemoria();
+        // Ela veio do "Guardar": a lista se fecha, e o cartão abre.
+        if (memoria.guardarDepois && !botaoGuardar.hidden) {
+          recolherGuardadas();
+          return prepararCartao();
+        }
+        C.anunciar(statusDaLista, TM.autorizacao.autorizado, "ok");
         desenharGuardadas();
       });
     });
@@ -2194,6 +2365,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       turnos = [];
       esvaziar(registro);
       fecharCartao();
+      C.anunciar(avisoDaTela, "", "");
       C.anunciar(status, "", "");
       C.anunciar(statusDaMemoria, "", "");
       memoria.fio = dados.fio;
@@ -2208,7 +2380,9 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       recolherGuardadas();
       mostrarSeguir(dados.seguir);
       atualizarBotoesDaMemoria();
-      mostrarTela("conversa", "campo");
+      mostrarTela("conversa", false);
+      // A abertura no alto, e não o campo: o teclado do celular a esconderia.
+      porNaTela(registro.firstChild);
     });
   }
 
@@ -2562,9 +2736,11 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
   function bitacoraNova() {
     return {
       carregada: false, carregando: false, lidaEm: null, modo: null, mes: null, hoje: null, registros: [], registroDeHoje: null, ilegiveis: 0,
-      consentimento: null, diaDoFormulario: null, confirmarApagar: null, apagandoDia: false, gravando: false, rascunho: null, diaDoRascunho: null, rascunhoDeOntem: false,
+      consentimento: null, diaDoFormulario: null, confirmarApagar: null, apagandoDia: false, gravando: false, dorInformada: false, retrato: "", rascunho: null, diaDoRascunho: null, rascunhoDeOntem: false,
       // De onde vem a menstruação do mês (23/12/2026): null (do próprio diário), "calendario" ou "indisponivel".
-      menstruacao: null
+      menstruacao: null,
+      // A frase que a próxima leitura mantém no alto (o diário que ela acabou de apagar).
+      avisoAoLer: null
     };
   }
   var bit = bitacoraNova();
@@ -2643,7 +2819,9 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
         return;
       }
       var dados = resposta.json;
-      C.anunciar(bitAviso, "", "");
+      // A frase de quem acabou de apagar o diário fica: é ela que diz que deu certo.
+      C.anunciar(bitAviso, alvo.avisoAoLer || "", alvo.avisoAoLer ? "ok" : "");
+      alvo.avisoAoLer = null;
       if (dados.estado !== "disponivel" && dados.estado !== "leitura") {
         if (conta) conta.bitacora = ESTADOS.indexOf(dados.estado) !== -1 ? dados.estado : "em_breve";
         return mostrarBitacora();
@@ -2673,24 +2851,27 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
   });
 
   // O dia mudou desde a leitura: a bitácora e os relatórios recomeçam (o "hoje", o mês, o contador do mês). O que
-  // estava no formulário da bitácora fica como rascunho e volta a ele, no dia de hoje novo ou no dia em correção.
-  function recomecarDiario(comRascunho) {
+  // estava no formulário da bitácora fica como rascunho e volta a ele, no dia de hoje novo ou no dia em correção. Sem nada
+  // mudado no formulário, não há rascunho (23/12/2026): a página não diz "o que você estava escrevendo" a quem não
+  // escreveu. `sempre`: ela tocou em Guardar, e o formulário volta como está.
+  function recomecarDiario(comRascunho, sempre) {
     var dia = bit.diaDoFormulario;
-    var rascunho = comRascunho && dia && bit.carregada && !bitAberta.hidden ? lerFormulario() : null;
+    var rascunho = comRascunho && dia && bit.carregada && !bitAberta.hidden && (sempre || retratoDoFormulario() !== bit.retrato) ? lerFormulario() : null;
     var eraHoje = dia === bit.hoje;
     var lidoEm = bit.lidaEm;
     bit = bitacoraNova();
+    if (comRascunho && dia && !eraHoje) bit.diaDoRascunho = dia;
     if (!rascunho) return;
     bit.rascunho = rascunho;
     bit.diaDoRascunho = eraHoje ? null : dia;
     bit.rascunhoDeOntem = lidoEm !== hojeEmSalvador();
   }
-  function conferirDia() {
+  function conferirDia(guardando) {
     calendarioDeOntem();
     var agora = hojeEmSalvador();
     var mudou = false;
     if (bit.carregada && bit.lidaEm !== agora) {
-      recomecarDiario(true);
+      recomecarDiario(true, guardando === true);
       mudou = true;
     }
     if (rel.carregada && rel.lidaEm !== agora) {
@@ -2787,12 +2968,39 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
   function atualizarDor() {
     var valor = Math.max(0, Math.min(10, Math.round(Number(bitDor.value) || 0)));
     var texto = valor === 0 ? "Sem dor" : "Dor " + nomeDaFaixa(valor);
-    bitDorValor.textContent = String(valor);
-    bitDorFaixa.textContent = texto;
-    bitDor.setAttribute("aria-valuetext", valor + " de 10, " + texto.toLowerCase());
+    bitDorValor.textContent = bit.dorInformada ? String(valor) : "–";
+    bitDorFaixa.textContent = bit.dorInformada ? texto : "Mova a régua para dizer a dor de agora.";
+    bitDor.setAttribute("aria-valuetext", bit.dorInformada ? valor + " de 10, " + texto.toLowerCase() : "dor ainda não informada");
   }
-  bitDor.addEventListener("input", atualizarDor);
-  bitDor.addEventListener("change", atualizarDor);
+  function dorMexida() {
+    bit.dorInformada = true;
+    esconderPerguntaDaDor();
+    atualizarDor();
+  }
+  bitDor.addEventListener("input", dorMexida);
+  bitDor.addEventListener("change", dorMexida);
+  // A pergunta antes de guardar com a régua no começo. "Sem dor" guarda na hora; "Vou marcar" leva à régua.
+  var bitDorPergunta = document.getElementById("bit-dor-pergunta");
+  function esconderPerguntaDaDor() { bitDorPergunta.hidden = true; }
+  function perguntarDaDor() {
+    document.getElementById("bit-dor-pergunta-texto").textContent = marcados("onde").length > 0
+      ? "Você marcou onde ou quando dói, mas a régua da dor não foi movida. Qual é a dor de agora?"
+      : "A régua da dor não foi movida. Guardar como sem dor?";
+    C.anunciar(bitStatus, "", "");
+    bitDorPergunta.hidden = false;
+    // O que ela escreveu ainda não foi guardado nem lido: quem escreveu algo já vê o caminho dos canais, sem esperar o Guardar.
+    bitAlerta.hidden = bitFala.value.trim() === "";
+    porNaTela(bitDorPergunta);
+  }
+  document.getElementById("bit-dor-sem").addEventListener("click", function () {
+    if (bit.gravando) return;
+    dorMexida();
+    guardarRegistro();
+  });
+  document.getElementById("bit-dor-marcar").addEventListener("click", function () {
+    esconderPerguntaDaDor();
+    bitDor.focus();
+  });
 
   function marcar(nome, codigos) {
     var caixas = bitForm.querySelectorAll('input[name="' + nome + '"]');
@@ -2810,11 +3018,14 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     return {
       dor: Math.max(0, Math.min(10, Math.round(Number(bitDor.value) || 0))), ciclo: bitCiclo.checked === true && !document.getElementById("bit-ciclo-caixa").hidden,
       onde: marcados("onde"), afetou: marcados("afetou"),
-      remedio: bitRemedio.value.trim().slice(0, 80), fala: bitFala.value.trim().slice(0, 280)
+      remedio: bitRemedio.value.trim().slice(0, 80), fala: bitFala.value.trim().slice(0, 280), dorInformada: bit.dorInformada === true
     };
   }
+  // O formulário como texto, para saber se ela mudou algo desde que ele foi preenchido.
+  function retratoDoFormulario() { return JSON.stringify(lerFormulario()); }
   function aplicarRascunho(rascunho) {
     bitDor.value = String(rascunho.dor);
+    bit.dorInformada = rascunho.dorInformada === true;
     atualizarDor();
     bitCiclo.checked = rascunho.ciclo === true;
     marcar("onde", rascunho.onde);
@@ -2832,6 +3043,8 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     bitFormTitulo.textContent = hoje ? "Como você está hoje" : "Registro de " + porExtenso(dia).charAt(0).toLowerCase() + porExtenso(dia).slice(1);
     document.getElementById("bit-ciclo-texto").textContent = hoje ? "Estou menstruada hoje" : "Estava menstruada neste dia";
     bitDor.value = String(atual ? atual.dor : 0);
+    bit.dorInformada = Boolean(atual);
+    esconderPerguntaDaDor();
     atualizarDor();
     bitCiclo.checked = Boolean(atual && atual.ciclo);
     marcar("onde", atual ? atual.onde : []);
@@ -2842,6 +3055,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     bitCancelar.hidden = hoje;
     bitAlerta.hidden = true;
     C.anunciar(bitStatus, "", "");
+    bit.retrato = retratoDoFormulario();
   }
   bitCancelar.addEventListener("click", function () {
     prepararFormulario(bit.hoje);
@@ -2873,10 +3087,16 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
 
   bitForm.addEventListener("submit", function (evento) {
     evento.preventDefault();
+    guardarRegistro();
+  });
+  function guardarRegistro() {
     if (bit.gravando || !bit.diaDoFormulario) return;
     // O dia mudou com a aba aberta: o "hoje" do formulário é o de ontem. Nada é gravado; a bitácora recomeça, e o que
     // estava escrito volta ao formulário do dia certo, para a pessoa conferir e guardar.
-    if (conferirDia()) return mostrarBitacora();
+    if (conferirDia(true)) return mostrarBitacora();
+    // A régua que ela não tocou não vira "dor 0, sem dor" sem ela dizer (23/12/2026): o dia sem dor pesa no relatório.
+    if (!bit.dorInformada) return perguntarDaDor();
+    esconderPerguntaDaDor();
     var dia = bit.diaDoFormulario;
     var corpo = lerFormulario();
     corpo = { dia: dia, dor: corpo.dor, ciclo: corpo.ciclo, onde: corpo.onde, afetou: corpo.afetou, remedio: corpo.remedio, fala: corpo.fala };
@@ -2894,6 +3114,8 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       // Com a bitácora recomeçada no meio, o mês na tela é outro: ele vem de novo do servidor. O alerta vale sempre.
       if (alvo === bit && bit.carregada) {
         guardarNoMes(normalizarRegistro(resposta.json.registro) || normalizarRegistro(corpo));
+        // O que está no formulário agora é o guardado: só o que ela mudar daqui em diante é rascunho.
+        if (dia === bit.diaDoFormulario) bit.retrato = retratoDoFormulario();
         // Com o calendário, a caixa marca lá: a página lê o calendário de novo, sem contar como uso.
         if (noCalendario && corpo.ciclo) relerCalendario();
         if (!noCalendario && temCalendario()) {
@@ -2922,7 +3144,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       cena("estado", "orientacao");
       C.anunciar(bitStatus, frase + " Dá para corrigir quando quiser.", "ok");
     });
-  });
+  }
 
   // O mês num olhar: uma tabela de 7 colunas. O dia dos últimos 60 é um botão que abre o formulário daquele dia.
   function celulaDoDia(iso, dia, nomeDoMes) {
@@ -3106,7 +3328,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
   // autorizar o texto novo apaga sem autorizar); e o aceite dos documentos pendente, com a bitácora aberta na conta
   // (o servidor aceita o apagar só com a entrada da conta). A resposta do apagar vale em qualquer uma delas.
   var TEXTOS_DO_APAGAR = {
-    aberta: "Apaga todos os registros, os relatórios e a sua autorização. Não dá para desfazer.",
+    aberta: "Apaga todos os registros, os relatórios e a sua autorização. Os relatórios já feitos neste mês continuam contando no limite. Não dá para desfazer.",
     semAutorizacao: "Já usou o diário antes e não quer autorizar de novo? Você pode apagar tudo o que registrou e os relatórios, sem autorizar. Não dá para desfazer.",
     semAceite: "Mesmo sem aceitar os documentos em vigor, você pode apagar tudo o que registrou no diário e os relatórios. Não dá para desfazer."
   };
@@ -3180,7 +3402,10 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
         C.anunciar(bitAviso, frase, "ok");
         return titulos.bitacora.focus();
       }
-      C.anunciar(bitTudoStatus, frase + " Para usar de novo, é preciso autorizar outra vez.", "ok");
+      // No alto, junto do título (24/12/2026): o cartão de apagar fica no fim da página, fora da tela.
+      bit.avisoAoLer = frase + " Para usar de novo, é preciso autorizar outra vez.";
+      C.anunciar(bitTudoStatus, "", "");
+      C.anunciar(bitAviso, bit.avisoAoLer, "ok");
       titulos.bitacora.focus();
       carregarBitacora(null);
     });
@@ -3449,7 +3674,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     cal.mes = (cal.dia || cal.dados.hoje).slice(0, 7);
     prepararVarios();
     desenharCalendario();
-    if (cal.dia) return calQuadroTitulo.focus();
+    if (cal.dia) return porNaTela(calQuadroTitulo);
     if (!cal.dados.legivel) return calTitulo.focus();
     document.getElementById("cal-mes-cabeca").focus();
   }
@@ -3544,6 +3769,8 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     calMarcarHoje.hidden = limitado || (temCalendario() && !podeTirar());
     calVer.className = "btn" + (calMarcarHoje.hidden ? "" : " btn--contorno");
     document.getElementById("cal-fechar-em-cima").hidden = fechado;
+    // Com o calendário aberto, o registro do dia fica longe no celular: um toque leva até ele.
+    document.getElementById("cal-ir-diario").hidden = fechado || bloqueado || (bitForm.hidden || bitAberta.hidden) && bitConsentimento.hidden;
     calTentar.hidden = !falhou;
     if (falhou && fechado) C.anunciar(calGeral, "Não foi possível ver se há um calendário guardado nesta conta.", "");
     var parado = document.getElementById("cal-parado");
@@ -3707,6 +3934,8 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       calIntervalos.appendChild(linha);
     });
     document.getElementById("cal-intervalos-dica").hidden = !pode;
+    // A frase é sobre o número da lista de cima: sem lista, não há número.
+    document.getElementById("cal-ciclo-junto").hidden = d.intervalos.length === 0;
     // Vários dias: marcar pede a autorização em vigor; tirar marcas, não.
     document.getElementById("cal-varios").hidden = !podeTirar();
     document.getElementById("cal-varios-titulo").textContent = pode ? "Marcar vários dias" : "Tirar a marca de vários dias";
@@ -3909,7 +4138,8 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     cal.desfazer = null;
     cal.dia = alvo.getAttribute("data-cal-dia");
     desenharCalendario();
-    calQuadroTitulo.focus();
+    // O quadro do dia no alto: os botões de marcar ficam à vista, sem rolar.
+    porNaTela(calQuadroTitulo);
   });
   function mudarMesDoCalendario(passo) {
     if (!cal.mes) return;
@@ -3932,6 +4162,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
   calMesSeguinte.addEventListener("click", function () { mudarMesDoCalendario(1); });
   calMarcarHoje.addEventListener("click", function () { abrirCalendario("hoje", calMarcarHoje); });
   calVer.addEventListener("click", function () { abrirCalendario("datas", calVer); });
+  document.getElementById("cal-ir-diario").addEventListener("click", function () { porNaTela(bitAberta.hidden ? bitConsentimento : bitForm); });
   document.getElementById("cal-ir-datas").addEventListener("click", function () {
     cal.desfazer = null;
     limparStatusDoCalendario();
@@ -4060,7 +4291,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     if (!escolheu) return;
     var tudo = cal.apagarQual === "tudo";
     document.getElementById("cal-apagar-pergunta").textContent = tudo
-      ? "Tem certeza? O calendário, todos os registros do diário, os relatórios e as duas autorizações são apagados agora."
+      ? "Tem certeza? O calendário, todos os registros do diário, os relatórios e as duas autorizações são apagados agora. Os relatórios já feitos neste mês continuam contando no limite."
       : "Tem certeza? Todas as marcas do calendário e a autorização dele são apagadas agora. O diário e os relatórios continuam.";
     document.getElementById("cal-apagar-sim").textContent = tudo ? "Sim, apagar tudo" : "Sim, apagar só o calendário";
   }
@@ -4209,7 +4440,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
   // e cada leitura leva um número, para a resposta velha não sobrescrever a nova. `porSemana` é null fora da regra por
   // plano (23/12).
   function relatoriosNovos() {
-    return { carregada: false, carregando: false, lidaEm: null, modo: null, regra: null, anterior: null, consentido: true, porMes: 4, usados: 0, restantes: 4, porSemana: null, usadosNaSemana: 0, semana: null, podeGerar: false, automatico: null, lista: [], gerando: false, emitindo: false, relendo: false, releitura: null };
+    return { carregada: false, carregando: false, lidaEm: null, modo: null, regra: null, anterior: null, consentido: true, porMes: 4, usados: 0, restantes: 4, porSemana: null, usadosNaSemana: 0, semana: null, podeGerar: false, automatico: null, diasNoAutomatico: null, lista: [], gerando: false, emitindo: false, relendo: false, releitura: null };
   }
   var rel = relatoriosNovos();
   // Sobe a cada mudança nos dados da lista: só então a lista se refaz (o editor aberto não perde o que foi digitado).
@@ -4281,6 +4512,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     return {
       id: item.id, criado_em: item.criado_em, inicio: item.inicio, fim: item.fim,
       origem: Object.prototype.hasOwnProperty.call(ORIGENS, item.origem) ? item.origem : "pedido",
+      semana: typeof item.semana === "string" && DIA_ISO.test(item.semana) ? item.semana : null,
       perguntas: perguntasValidas(item.perguntas)
     };
   }
@@ -4332,6 +4564,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       contaDaSemana(dados);
       rel.podeGerar = typeof dados.pode_gerar === "boolean" ? dados.pode_gerar : rel.restantes > 0;
       rel.automatico = periodoValido(dados.periodo_automatico);
+      rel.diasNoAutomatico = numero(dados.dias_no_automatico);
       var lista = (Array.isArray(dados.lista) ? dados.lista : []).filter(function (item) { return item && typeof item.id === "string"; }).map(itemDaLista);
       // Na releitura, a lista só se refaz se os dados mudaram: o editor aberto não perde o que foi digitado.
       if (!(releitura || rel.anterior) || JSON.stringify(lista) !== JSON.stringify(rel.anterior || rel.lista)) versaoDaLista += 1;
@@ -4371,11 +4604,24 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
   // "periodo_repetido" (23/12): o mesmo período já virou relatório nesta semana, por outro aparelho ou por um toque a mais.
   var ERROS_QUE_RELEEM = ["semana_usada", "periodo_repetido", "rede", "indisponivel", "erro_interno"];
 
+  function primeiroDoMesQueVem() {
+    var p = partesDe(hojeEmSalvador());
+    return isoDe(new Date(Date.UTC(p[0], p[1], 1)));
+  }
+  // Quantos dos relatórios deste mês o servidor criou sozinho: eles também contam no limite (23/12/2026). O mês do
+  // automático é o do domingo da semana que ele fechou, como no servidor (mesDaSemanaFechada).
+  function automaticosDoMes() {
+    if (rel.porSemana === null) return 0;
+    var mes = hojeEmSalvador().slice(0, 7);
+    return Math.min(rel.usados, rel.lista.filter(function (item) { return item.origem === "automatico" && item.semana && somarDias(item.semana, 6).slice(0, 7) === mes; }).length);
+  }
+
   // O plano com um relatório por mês (o gratuito, na regra de 23/12): a contagem é uma frase só. O da semana que virou o
   // mês pode segurar a vaga por alguns dias, com o do mês ainda livre.
   function textoDoUnicoDoMes() {
     var q = rel.semana;
-    if (rel.restantes <= 0) return "O relatório novo deste mês já foi feito; a contagem recomeça no dia 1º do mês que vem.";
+    // Apagado o relatório, a lista fica vazia, mas a vaga do mês não volta: a frase diz (23/12/2026).
+    if (rel.restantes <= 0) return (rel.lista.length === 0 ? "O relatório deste mês já conta como feito, mesmo apagado" : "O relatório novo deste mês já foi feito") + "; a contagem recomeça em " + comAno(primeiroDoMesQueVem()) + ".";
     if (q && q.usada) return "O relatório novo deste mês fica disponível " + (q.proximaEm ? "em " + comAno(q.proximaEm) : "na semana que vem") + ": o desta semana (" + curta(q.inicio) + " a " + curta(q.fim) + ") já foi feito.";
     return "O relatório novo deste mês está disponível.";
   }
@@ -4392,6 +4638,9 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     var texto = rel.usados > rel.porMes
       ? "Você já fez " + rel.usados + " relatórios novos neste mês; o seu plano de agora tem até " + rel.porMes + " por mês."
       : "Relatórios novos deste mês: " + rel.usados + " de " + rel.porMes + ".";
+    var sozinhos = automaticosDoMes();
+    if (sozinhos === 1) texto += " Um deles é o automático, de uma semana que terminou sem relatório: ele também conta.";
+    else if (sozinhos > 1) texto += " " + sozinhos + " deles são automáticos, de semanas que terminaram sem relatório: eles também contam.";
     var q = rel.semana;
     if (q) {
       var trecho = curta(q.inicio) + " a " + curta(q.fim);
@@ -4411,12 +4660,53 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       return "Cabe 1 relatório novo por mês; a contagem recomeça no dia 1º. Se o mês virar sem pedido, o relatório automático do tempo não relatado pode aparecer na lista." + fim;
     }
     return "Cada relatório novo conta 1 dos " + rel.porMes + " do mês, " + (rel.porSemana === null ? "um" : "no máximo " + rel.porSemana) + " por semana (de segunda a domingo); a contagem do mês recomeça no dia 1º. Se a semana fechar sem pedido, o relatório automático do tempo não relatado "
-      + (rel.porSemana === null ? "aparece na lista." : "pode aparecer na lista.") + fim;
+      + (rel.porSemana === null ? "aparece na lista." : "pode aparecer na lista e também conta 1 dos " + rel.porMes + " do mês.") + fim;
   }
+
+  function semVaga() { return rel.restantes <= 0 || Boolean(rel.semana && rel.semana.usada); }
+
+  // Com um relatório só por mês, a página diz o período antes de gastar a vaga (23/12/2026), e o que do calendário fica
+  // de fora. `confirmado` guarda o período que ela viu: mudado o período, a pergunta volta.
+  var relConfirmar = document.getElementById("rel-confirmar");
+  var confirmado = "";
+  function esconderConfirmacao() {
+    relConfirmar.hidden = true;
+    confirmado = "";
+  }
+  function periodoDoPedido(corpo) {
+    return corpo.modo === "personalizado" ? { inicio: corpo.inicio, fim: corpo.fim } : { inicio: rel.automatico.inicio, fim: rel.automatico.fim };
+  }
+  function perguntarDoPeriodo(periodo) {
+    var dias = relModoPersonalizado.checked ? null : rel.diasNoAutomatico;
+    var texto = "Este é o seu relatório de " + MESES[partesDe(hojeEmSalvador())[1] - 1] + ", o único do mês. Ele vai de " + comAno(periodo.inicio) + " a " + comAno(periodo.fim)
+      + (dias === null ? "" : " (" + plural(dias, "dia com registro", "dias com registro") + ")") + ".";
+    var marcados = temCalendario() && Array.isArray(cal.dados.dias) ? cal.dados.dias : [];
+    var deFora = marcados.filter(function (item) { return item.dia < periodo.inicio || item.dia > periodo.fim; }).length;
+    if (deFora > 0) texto += " " + plural(deFora, "dia marcado no calendário fica", "dias marcados no calendário ficam") + " fora desse período.";
+    else if (conta && conta.calendario === "aberto" && !temCalendario()) texto += " Do calendário, entra só o que está dentro desse período.";
+    document.getElementById("rel-confirmar-texto").textContent = texto + " Gerar agora ou escolher outro período?";
+    relConfirmar.hidden = false;
+    C.anunciar(relStatus, "", "");
+    porNaTela(relConfirmar);
+  }
+  document.getElementById("rel-confirmar-sim").addEventListener("click", function () {
+    relConfirmar.hidden = true;
+    gerarRelatorio();
+  });
+  document.getElementById("rel-confirmar-nao").addEventListener("click", function () {
+    esconderConfirmacao();
+    relModoPersonalizado.checked = true;
+    relModoAutomatico.checked = false;
+    relDatas.hidden = false;
+    relInicio.focus();
+  });
 
   function desenharRelatorios() {
     document.getElementById("rel-contagem").textContent = textoDaContagem();
     document.getElementById("rel-gerar-dica").textContent = textoDaDica();
+    // Sem vaga no mês ou na semana, o formulário não leva a nada: fica só a contagem, com a data em que ele volta.
+    document.getElementById("rel-campos").hidden = !rel.gerando && semVaga();
+    if (semVaga()) esconderConfirmacao();
     relGerar.disabled = !rel.podeGerar || rel.gerando || rel.relendo || rel.carregando;
     if (rel.automatico) {
       relAutomaticoTexto.textContent = "De " + comAno(rel.automatico.inicio) + " a " + comAno(rel.automatico.fim) + ": o tempo ainda não relatado.";
@@ -4518,6 +4808,10 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
 
   relForm.addEventListener("submit", function (evento) {
     evento.preventDefault();
+    confirmado = "";
+    gerarRelatorio();
+  });
+  function gerarRelatorio() {
     if (rel.gerando || rel.emitindo || rel.relendo || rel.carregando) return;
     var escolhas = escolhasDoPdf();
     var corpo = { perguntas: perguntasDe(PERGUNTAS), linguagem: escolhas.linguagem, anexo: escolhas.anexo };
@@ -4538,6 +4832,14 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     }
     if (rel.restantes <= 0) return C.anunciar(relStatus, fraseDoLimite(), "");
     if (rel.semana && rel.semana.usada) return C.anunciar(relStatus, fraseDaSemanaUsada(), "");
+    if (rel.porSemana !== null && rel.porMes === 1) {
+      var periodo = periodoDoPedido(corpo);
+      if (confirmado !== periodo.inicio + periodo.fim) {
+        confirmado = periodo.inicio + periodo.fim;
+        return perguntarDoPeriodo(periodo);
+      }
+      esconderConfirmacao();
+    }
     rel.gerando = true;
     relGerar.disabled = true;
     C.anunciar(relStatus, "Montando o relatório.", "");
@@ -4601,6 +4903,7 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       rel.podeGerar = rel.porSemana !== null && rel.restantes > 0 && Boolean(rel.semana) && !rel.semana.usada;
       // O tempo que ainda falta relatar, na regra por plano; fora dela, o campo não vem e a vaga já acabou.
       rel.automatico = periodoValido(dados.periodo_automatico);
+      rel.diasNoAutomatico = numero(dados.dias_no_automatico);
       if (dados.relatorio && typeof dados.relatorio.id === "string") {
         rel.lista.unshift(itemDaLista(dados.relatorio));
         versaoDaLista += 1;
@@ -4612,9 +4915,10 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
       desenharPdf(dados.modelo, relStatus, "Relatório criado e os dois PDFs prontos. O relatório fica na lista abaixo.").then(function () {
         rel.gerando = false;
         relGerar.disabled = !rel.podeGerar;
+        document.getElementById("rel-campos").hidden = semVaga();
       });
     });
-  });
+  }
 
   // O limite do mês com o número desta conta (23/12): 1, 3 ou 6 pelo plano; 4 na regra de antes.
   function fraseDoLimite() {

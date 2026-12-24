@@ -11,7 +11,7 @@
 <!-- ==== TITULO:INICIO ==== -->
 <title>Pagamento | Maria FlorIA | EndoAfetos</title>
 <!-- ==== TITULO:FIM ==== -->
-<link rel="stylesheet" href="../../comum/estilo.css?v=9984e9e68d">
+<link rel="stylesheet" href="../../comum/estilo.css?v=cc32b5b6f7">
 <style>
 /* Pagamento dentro da conta (02/12/2026, DESENHO-PAGAMENTO-NO-SITE.md, seções 9 e 10). Os tokens e as classes comuns
    são os de comum/estilo.css (a cara v1, na luz baixa por padrão). Regras das páginas da conta: espaço por margem (sem
@@ -115,8 +115,8 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
   </div>
   <!-- O aceite dos documentos em vigor é feito na chegada, depois da entrada (como no painel). -->
   <div id="aceite-pendente" class="aviso" hidden tabindex="-1">
-    <p>Para pagar, é preciso ler e aceitar o Termo de Uso e a Política de Privacidade em vigor. Entre de novo para aceitar.</p>
-    <a class="btn" href="../../">Ler e aceitar</a>
+    <p>Para pagar, é preciso ler e aceitar o Termo de Uso e a Política de Privacidade em vigor.</p>
+    <a class="btn" href="../../#aceite">Ler e aceitar</a>
   </div>
   <div id="fechado" class="aviso aviso--breve" hidden tabindex="-1">
     <p>O pagamento on-line abre em breve.</p>
@@ -358,7 +358,7 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
   </nav>
   <!-- ==== CANAIS:FIM ==== -->
 </main>
-<script src="../../comum/conta.js?v=e25f092ca5"></script>
+<script src="../../comum/conta.js?v=11b8d66c83"></script>
 <script>
 // Pagamento dentro da conta (02/12/2026, pedido do Carlos: "nunca saindo do site"; DESENHO-PAGAMENTO-NO-SITE.md,
 // seções 9 e 10, que é o contrato das rotas, com os acréscimos de 10.5). A pessoa escolhe o plano, a cobrança e o meio,
@@ -557,7 +557,7 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
       return true;
     }
     if (erro === "aceite_pendente") {
-      C.esquecerToken();
+      // A entrada fica na aba (23/12/2026): a tela dos documentos abre com ela, sem pedir a senha de novo.
       parar();
       mostrarPasso("aceite");
       return true;
