@@ -907,6 +907,10 @@ html.com-aviso-cookies body { padding-bottom: var(--altura-aviso-cookies, 0px); 
   .calc__saida { grid-column: 1; grid-row: auto; }
 }
 
+/* Parcerias: rede de profissionais (pré-cadastro) */
+.profissionais__acao { margin: 2rem 0 0; text-align: center; }
+.profissionais__nota { text-align: center; color: var(--ink); }
+
 /* Acessibilidade: respeitar preferências de movimento */
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; scroll-behavior: auto !important; }
