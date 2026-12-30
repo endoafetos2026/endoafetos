@@ -37,7 +37,7 @@
 <link rel="preload" href="../assets/fontes/fraunces-variavel-latim.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="../assets/fontes/fraunces-variavel-italico-latim.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="../assets/fontes/nunito-400-800.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="../styles.css?v=20261230" />
+<link rel="stylesheet" href="../styles.css?v=20261231" />
 
 <script type="application/ld+json">
 {
@@ -215,7 +215,7 @@
 
         <ul class="recursos reveal" role="list">
           <li class="recurso">
-            <h3>Conversa educativa</h3>
+            <h3>Conversa educativa <span class="recurso__estado">Em todos os planos</span></h3>
             <p>Informação educativa sobre endometriose e saúde da mulher, do ciclo à menopausa: gravidez, pós-parto, fertilidade, saúde íntima, prevenção e saúde emocional.</p>
           </li>
           <li class="recurso">
@@ -228,7 +228,7 @@
           </li>
           <li class="recurso">
             <h3>Relatório para a consulta <span class="recurso__estado">Em todos os planos</span></h3>
-            <p>Um resumo do que ela mesma registrou, para levar à consulta e facilitar a conversa com a profissional de saúde. O número de relatórios por mês muda com o plano.</p>
+            <p>Um resumo do que ela mesma registrou, para levar à consulta e facilitar a conversa com a profissional de saúde. No Gratuito, 1 por mês; no Essencial, até 3; no Completo, até 6.</p>
           </li>
           <li class="recurso">
             <h3>Conversas guardadas <span class="recurso__estado">Essencial e Completo</span></h3>
@@ -394,6 +394,39 @@
     </div>
   </section>
 
+  <!-- ===================== REDE DE PROFISSIONAIS (pré-cadastro) ===================== -->
+  <section class="section section--tint" id="profissionais">
+    <div class="container">
+      <div class="section__head reveal">
+        <span class="kicker">Para profissionais de saúde</span>
+        <h2>Faça parte da rede de profissionais da <span aria-hidden="true">Maria Flor<em class="nome__ia">IA</em></span><span class="visually-hidden">Maria Flor</span></h2>
+        <p>Estamos preparando, dentro da <span aria-hidden="true">Maria Flor<em class="nome__ia">IA</em></span><span class="visually-hidden">Maria Flor</span>, um espaço em que a usuária procura quem atende perto dela. O pré-cadastro já está aberto.</p>
+      </div>
+
+      <div class="segmentos">
+        <article class="segmento reveal">
+          <h3>Um perfil seu</h3>
+          <p>O seu registro no conselho, os temas que você atende, onde atende e os seus contatos.</p>
+        </article>
+        <article class="segmento reveal">
+          <h3>Sem custo para você</h3>
+          <p>Sem mensalidade e sem comissão. A consulta é combinada e paga direto a você.</p>
+        </article>
+        <article class="segmento reveal">
+          <h3>Registro conferido</h3>
+          <p>A nossa equipe confere o registro profissional antes de publicar cada perfil.</p>
+        </article>
+        <article class="segmento reveal">
+          <h3>Agenda, conforme o conselho</h3>
+          <p>A marcação pela <span aria-hidden="true">Maria Flor<em class="nome__ia">IA</em></span><span class="visually-hidden">Maria Flor</span> segue as regras de cada conselho. Para médicas e médicos, a rede começa pelo perfil e pelos contatos.</p>
+        </article>
+      </div>
+
+      <p class="profissionais__acao"><a class="btn btn--primary" href="#interesse" data-interesse="f-interesse-rede">Fazer o pré-cadastro</a></p>
+      <p class="calc__rodape profissionais__nota">O pré-cadastro é um pedido de contato: não garante a entrada na rede nem um número de pacientes.</p>
+    </div>
+  </section>
+
   <!-- ===================== VALORES PARA INSTITUIÇÕES ===================== -->
   <section class="section" id="valores">
     <div class="container">
@@ -470,7 +503,7 @@
             <input id="f-nome" name="nome" type="text" autocomplete="name" maxlength="120" required data-rotulo="Nome" />
           </div>
           <div class="campo">
-            <label for="f-instituicao">Instituição ou empresa</label>
+            <label for="f-instituicao">Instituição, empresa ou consultório</label>
             <input id="f-instituicao" name="instituicao" type="text" autocomplete="organization" maxlength="160" required data-rotulo="Instituição" />
           </div>
           <div class="campo">
@@ -483,6 +516,7 @@
               <option value="">Escolha uma opção</option>
               <option>Empresa</option>
               <option>Clínica, consultório ou hospital</option>
+              <option>Profissional de saúde</option>
               <option>Instituição de ensino ou pesquisa</option>
               <option>Evento, congresso ou conselho profissional</option>
               <option>Poder público</option>
@@ -507,6 +541,7 @@
               <label class="opcao"><input id="f-interesse-oficinas" type="checkbox" name="interesse" value="Oficinas" /> Oficinas</label>
               <label class="opcao"><input id="f-interesse-capacitacao" type="checkbox" name="interesse" value="Capacitação de profissionais" /> Capacitação de profissionais</label>
               <label class="opcao"><input id="f-interesse-assistente" type="checkbox" name="interesse" value="Conhecer a Maria FlorIA" /> Conhecer a <span aria-hidden="true">Maria Flor<em class="nome__ia">IA</em></span><span class="visually-hidden">Maria Flor</span></label>
+              <label class="opcao"><input id="f-interesse-rede" type="checkbox" name="interesse" value="Perfil na rede de profissionais" /> Perfil na rede de profissionais</label>
               <label class="opcao"><input id="f-interesse-outra" type="checkbox" name="interesse" value="Outra ideia" /> Outra ideia</label>
             </div>
           </fieldset>
