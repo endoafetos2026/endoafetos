@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-YvuIQ6i6aeZgluS49W2L7GTAf4SlwHBRBM7EBjXqUiM=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-9SsLKP8lS08D2sNphMIeis7GnJ0LyzczWTtH+BAz1so='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-sXT9WH4ZCht3XENrbRT/OuMrNg+1CrfbXDuGq2UZJxk=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-9SsLKP8lS08D2sNphMIeis7GnJ0LyzczWTtH+BAz1so='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -856,8 +856,17 @@
   document.getElementById("tentar").addEventListener("click", abrir);
   abrir();
   // A página que volta do cache do navegador (o Voltar depois de resolver o pagamento) é lida de novo: a faixa e o bloco
-  // da assinatura não ficam antigos (revisão da E3).
-  if (typeof window.addEventListener === "function") window.addEventListener("pageshow", function (evento) { if (evento.persisted) window.location.reload(); });
+  // da assinatura não ficam antigos (revisão da E3). Se a pessoa saiu da conta (ou entrou outra) desde então, ela some da tela
+  // já, sem esperar o recarregar, que pode demorar ou ser interrompido (30/12/2026).
+  if (typeof window.addEventListener === "function") {
+    var entradaNaSaida = null;
+    window.addEventListener("pagehide", function () { entradaNaSaida = C.tokenGuardado(); });
+    window.addEventListener("pageshow", function (evento) {
+      if (!evento.persisted) return;
+      if (entradaNaSaida === null || C.tokenGuardado() !== entradaNaSaida) document.body.hidden = true;
+      window.location.reload();
+    });
+  }
 
   // 27/11 (Carlos): a ordem da chegada também aqui (e-mail, senha, mostrar senha, o botão, a verificação de segurança
   // e a mensagem), e o botão diz o que está fazendo enquanto trava. Mostrar senha só troca o tipo do campo.

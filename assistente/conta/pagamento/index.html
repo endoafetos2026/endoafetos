@@ -1258,7 +1258,17 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
       if (document.visibilityState === "visible") consultarAgora();
     });
   }
-  window.addEventListener("pageshow", function () { consultarAgora(); });
+  window.addEventListener("pageshow", function (evento) {
+    // O Voltar do navegador traz a página como estava, com o que foi escrito nela. Se a pessoa saiu da conta (ou entrou outra)
+    // desde então, ela some da tela e recomeça do zero, como o painel, e com os campos vazios: há navegador que, ao recarregar,
+    // devolve o que estava escrito neles (30/12/2026).
+    if (evento.persisted && C.tokenGuardado() !== token) {
+      document.body.hidden = true;
+      Array.prototype.forEach.call(document.querySelectorAll("input, textarea"), function (escrito) { escrito.value = ""; });
+      return window.location.reload();
+    }
+    consultarAgora();
+  });
 
   // Uma recusa de uma tentativa que já existia antes do último envio do cartão: velha (o envio novo ainda não chegou ao
   // servidor, ou não chegou nunca).
