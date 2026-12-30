@@ -864,6 +864,49 @@ html.com-aviso-cookies body { padding-bottom: var(--altura-aviso-cookies, 0px); 
   .cookies__acoes .cookies__botao { flex: 1 1 0; min-width: 0; }
 }
 
+/* ---------- Parcerias: calculadora de valores para instituições ---------- */
+.calc { max-width: 960px; margin-inline: auto; }
+.calc__form {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1.3rem 2rem; align-items: start;
+  padding: clamp(1.4rem, 4vw, 2.4rem);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  box-shadow: 0 3px 8px -3px rgba(73, 79, 131, .22), 0 24px 48px -16px rgba(73, 79, 131, .46);
+}
+.calc__form[hidden] { display: none; }
+.calc__form > .campo { grid-column: 1; }
+.calc__opcao { display: flex; align-items: flex-start; gap: .6rem; min-height: 44px; padding: .4rem 0; color: var(--ink); cursor: pointer; }
+.calc .calc__opcao { font-weight: 400; }
+.calc__opcao strong { display: block; font-weight: 700; }
+.calc__opcao input { flex: none; width: 1.15rem; height: 1.15rem; min-height: 0; margin: .25rem 0 0; accent-color: var(--rose); }
+.calc__saida {
+  grid-column: 2; grid-row: 1 / span 3; align-self: stretch;
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 1.5rem; border-radius: var(--radius-sm); background: var(--cream); color: var(--ink);
+}
+.calc__saida p { margin: 0; }
+.calc__linha { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .7rem; }
+.calc__rotulo { font-weight: 700; }
+.calc__etiqueta { padding: .15rem .7rem; border-radius: 999px; background: var(--gold-soft); font-size: .85rem; font-weight: 700; }
+.calc__valor strong { font-family: var(--serif); font-size: clamp(2.2rem, 6vw, 3rem); font-weight: 600; line-height: 1.2; color: var(--rose-dark); }
+.calc__cheio { color: var(--ink-soft); }
+.calc__saida .calc__valor { margin-bottom: 1rem; }
+.calc__total { font-family: var(--serif); font-size: 1.7rem; font-weight: 600; line-height: 1.3; }
+.calc__nota { font-size: .95rem; }
+.calc__aviso { font-weight: 700; color: var(--rose-dark); }
+.calc__saida .calc__aviso:not(:empty) { margin-top: .8rem; }
+.calc__saida .btn { margin-top: 1.3rem; align-self: flex-start; }
+.calc__saida .btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.calc__tabela { width: 100%; max-width: 560px; margin: 2rem auto 0; border-collapse: collapse; color: var(--ink); font-variant-numeric: tabular-nums; }
+.calc__tabela caption { margin-bottom: .6rem; font-weight: 700; }
+.calc__tabela th, .calc__tabela td { padding: .6rem .8rem; border-bottom: 1px solid var(--line); text-align: right; }
+.calc__tabela th:first-child { text-align: left; }
+.calc__tabela tbody th { font-weight: 600; }
+.calc__rodape { max-width: 780px; margin: 1.4rem auto 0; font-size: .9rem; color: var(--ink-soft); }
+@media (max-width: 760px) {
+  .calc__form { grid-template-columns: 1fr; }
+  .calc__saida { grid-column: 1; grid-row: auto; }
+}
+
 /* Acessibilidade: respeitar preferências de movimento */
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; scroll-behavior: auto !important; }
