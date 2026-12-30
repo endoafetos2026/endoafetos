@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-sXT9WH4ZCht3XENrbRT/OuMrNg+1CrfbXDuGq2UZJxk=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-9SsLKP8lS08D2sNphMIeis7GnJ0LyzczWTtH+BAz1so='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-NSvTuXCgDP2JWrEIY2N8Ntda27AnTNpTL6OlX+HQ7mw=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-9SsLKP8lS08D2sNphMIeis7GnJ0LyzczWTtH+BAz1so='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -827,11 +827,11 @@
     return C.pedir("GET", "/api/conta", undefined, token).then(function (resposta) {
       if (resposta.ok && acabouDeEntrar === true && resposta.json.primeiro_acesso === true) return window.location.assign("./conversa/");
       if (resposta.ok) return preencherPainel(resposta.json, token);
-      if (resposta.json.erro === "rede") return mostrarSemResposta("rede");
+      // Só a entrada recusada é esquecida. Com o servidor fora do ar por um instante, ela continua valendo (30/12/2026).
+      if (resposta.json.erro !== "token_invalido") return mostrarSemResposta(resposta.json.erro);
       C.esquecerToken();
       esconderFaixas();
       mostrar(formEntrar);
-      if (resposta.json.erro && resposta.json.erro !== "token_invalido") C.anunciar(document.getElementById("en-status"), C.frase(resposta.json.erro), "");
     });
   }
 
@@ -898,6 +898,8 @@
       esconderSenha();
       if (!resposta.ok) return C.anunciar(status, C.frase(resposta.json.erro), "");
       C.guardarToken(resposta.json);
+      // Depois de Sair, este formulário volta à tela: sem o e-mail de quem entrou.
+      document.getElementById("en-email").value = "";
       C.anunciar(status, "", "");
       abrirConta(resposta.json.token, true);
     });

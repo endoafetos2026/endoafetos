@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-5AoUSKgQ7s9nlDcV4Hitcw2h7JwtB34zZb5a4dT/rbo=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-dhMoFzeWLEAzcrYgOQeGSkbMVnleeCtBMQhbXq39JCQ='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'self' blob:; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-ZbRfi1NmV/kEa3sosoh13wHTC9hmTM53BVq2mNgU7OU=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-dhMoFzeWLEAzcrYgOQeGSkbMVnleeCtBMQhbXq39JCQ='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'self' blob:; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -256,7 +256,7 @@ button.dia { cursor: pointer; }
     <div id="registro" class="registro" role="log" aria-live="polite" aria-relevant="additions" aria-label="Mensagens da conversa"></div>
     <!-- Os botões "Seguir em:" depois do Retomar (23/12/2026): um por assunto guardado. -->
     <div id="mem-seguir" class="mem-seguir" role="group" hidden></div>
-    <form id="escrita" class="escrita cartao" novalidate hidden>
+    <form id="escrita" class="escrita cartao" autocomplete="off" novalidate hidden>
       <label class="legenda" for="campo">Escreva sua pergunta</label>
       <textarea id="campo" maxlength="1000" autocomplete="off" aria-describedby="dica-microfone restantes status"></textarea>
       <p id="dica-microfone" class="dica">Para falar em vez de digitar, toque no microfone do teclado do celular.</p>
@@ -354,7 +354,7 @@ button.dia { cursor: pointer; }
           <p class="dica">Este texto é igual para todas. Ele não muda com o que você marca.</p>
         </details>
 
-        <form id="cal-autorizar" class="cal-parte" novalidate aria-labelledby="cal-autorizar-titulo" hidden>
+        <form id="cal-autorizar" class="cal-parte" autocomplete="off" novalidate aria-labelledby="cal-autorizar-titulo" hidden>
           <h3 id="cal-autorizar-titulo" tabindex="-1">Antes de começar o calendário</h3>
           <div id="cal-autorizar-texto">
             <p>Aqui você marca os dias de menstruação e de sangramento fora dela. É dado de saúde. Fica guardado cifrado, ligado à sua conta, para você ver as suas datas e para elas entrarem nos seus relatórios, inclusive no automático. O relatório só sai se você também anotar no diário.</p>
@@ -376,7 +376,7 @@ button.dia { cursor: pointer; }
         <div id="cal-resto" class="cal-parte" hidden>
           <details id="cal-varios" class="cal-dobra">
             <summary id="cal-varios-titulo">Marcar vários dias</summary>
-            <form id="cal-varios-form" novalidate aria-label="Marcar vários dias">
+            <form id="cal-varios-form" autocomplete="off" novalidate aria-label="Marcar vários dias">
               <p id="cal-varios-dica" class="dica"></p>
               <div class="campo"><label for="cal-varios-de">Do dia</label><input id="cal-varios-de" type="date" aria-describedby="cal-varios-dica"></div>
               <div class="campo"><label for="cal-varios-ate">Até o dia</label><input id="cal-varios-ate" type="date" aria-describedby="cal-varios-dica"></div>
@@ -449,7 +449,7 @@ button.dia { cursor: pointer; }
       <a class="btn btn--contorno" href="../../demonstracao/" target="_blank" rel="noopener">Ver um exemplo (abre em outra aba)</a>
     </div>
 
-    <form id="bit-consentimento" class="cartao" novalidate hidden>
+    <form id="bit-consentimento" class="cartao" autocomplete="off" novalidate hidden>
       <h2>Antes de começar</h2>
       <div id="bit-consentimento-texto">
         <p>O que você registra no diário é dado de saúde. Ele fica guardado cifrado, ligado à sua conta, e serve só para o diário e para os seus relatórios.</p>
@@ -471,7 +471,7 @@ button.dia { cursor: pointer; }
 
     <div id="bit-aberta" hidden>
       <p id="bit-ilegiveis" class="aviso aviso--breve" hidden>Alguns registros não puderam ser abertos. Avise a equipe da EndoAfetos.</p>
-      <form id="bit-form" class="cartao" novalidate aria-labelledby="bit-form-titulo">
+      <form id="bit-form" class="cartao" autocomplete="off" novalidate aria-labelledby="bit-form-titulo">
         <h2 id="bit-form-titulo" tabindex="-1">Como você está hoje</h2>
         <p class="dica">Leva menos de um minuto. Preencha só o que quiser.</p>
         <div class="linha">
@@ -675,7 +675,7 @@ button.dia { cursor: pointer; }
         </div>
       </div>
 
-      <form id="rel-form" class="cartao" novalidate aria-labelledby="rel-form-titulo">
+      <form id="rel-form" class="cartao" autocomplete="off" novalidate aria-labelledby="rel-form-titulo">
         <h2 id="rel-form-titulo">Relatório novo</h2>
         <p id="rel-contagem"></p>
         <div id="rel-campos">
@@ -934,7 +934,8 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
   // Sem entrada válida: as telas somem e a página leva a pessoa a entrar de novo. Com uma conversa na tela (o acesso que
   // terminou no meio dela, 23/12/2026), a conversa e a pergunta que ficou sem resposta continuam à vista, para copiar.
   function semEntrada() {
-    C.esquecerToken();
+    // Ela pode ter entrado de novo em Minha conta e voltado para cá: a recusa da entrada antiga não apaga a nova.
+    if ([null, token].indexOf(C.tokenGuardado()) !== -1) C.esquecerToken();
     semAceite = false;
     guardarRascunhoNaTela("");
     document.getElementById("aceite-pendente").hidden = true;
@@ -1183,6 +1184,8 @@ var TEXTOS_DA_MEMORIA = {"versao_consentimento":"consentimento-memoria-1.1","mar
     bloqueado = true;
     marcarAba(telaDoEndereco() || "conversa");
     document.getElementById("sem-sessao").hidden = false;
+    // Ela entra na conta e aperta Voltar: a página guardada pelo navegador ainda pediria a entrada (30/12/2026).
+    window.addEventListener("pageshow", function (evento) { if (evento.persisted && C.tokenGuardado()) window.location.reload(); });
     return;
   }
 
