@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aZk+Q8s7aFqIuHm7aZAjFdY1EHDYd0ehwnDlmD9Oj00=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-JX3LaiaJ2r53Lyqenvaf5dwYkJp66rJsDNaHH7fOzBE='; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-AaHIYoX0ozSJKBvFkUIj2+gjotIwTadC3z1pitNAobQ=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-JX3LaiaJ2r53Lyqenvaf5dwYkJp66rJsDNaHH7fOzBE='; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2013,6 +2013,33 @@ function dentroDaGuarda(agora, mudouEm, guarda) {
     if (CONFIG.link_inicio) botoes.push(ligacao("ligacao-simples", TEXTOS.ligacao_inicio, CONFIG.link_inicio));
     mostrar(blocos, titulo, botoes, true);
   }
+
+  // O Voltar do navegador traz a pagina como estava, com as respostas. Se a pessoa saiu da conta (ou entrou outra) desde
+  // entao, ela some da tela e o teste recomeca do zero.
+  function entradaNaAba() {
+    try {
+      const lida = JSON.parse(window.sessionStorage.getItem("endoafetos.assinante") || "null");
+      if (!lida || typeof lida.token !== "string" || Date.parse(lida.expira_em) <= Date.now()) return null;
+      return lida.token;
+    } catch (erro) {
+      return null;
+    }
+  }
+  const entradaAoAbrir = entradaNaAba();
+  const abertaEm = Date.now();
+  // Minha conta marca a hora de cada Sair: quem respondeu antes de entrar pode ter entrado e saido depois.
+  function saiuDepois() {
+    try {
+      return Number(window.sessionStorage.getItem("endoafetos.saiu")) >= abertaEm;
+    } catch (erro) {
+      return false;
+    }
+  }
+  window.addEventListener("pageshow", function (evento) {
+    if (!evento.persisted || (entradaNaAba() === entradaAoAbrir && !saiuDepois())) return;
+    document.body.hidden = true;
+    window.location.reload();
+  });
 
   telaInicial(null, false);
 })();
