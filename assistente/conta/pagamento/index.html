@@ -497,6 +497,29 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
   var resultadoRecomecar = el("resultado-recomecar");
 
   var token = C.tokenGuardado();
+  // O navegador que já soltou esta página da memória a carrega de novo no Voltar e repõe o que estava escrito nela. A hora em que a
+  // entrada vence (nunca o token), guardada nesta página do histórico, diz se quem volta é quem escreveu (30/12/2026).
+  var deOutraEntrada = (function () {
+    try {
+      var vence = token ? JSON.parse(window.sessionStorage.getItem("endoafetos.assinante")).expira_em : "";
+      var antes = window.history.state || {};
+      var marcar = function () { window.history.replaceState({ entrada: vence }, ""); };
+      marcar();
+      // "Pular para o conteúdo" cria outro ponto no histórico, sem a marca.
+      window.addEventListener("hashchange", marcar);
+      return window.performance.navigation.type !== 0 && (!vence || antes.entrada !== vence);
+    } catch (e) { return false; }
+  })();
+  // De outra pessoa: os campos da nota se esvaziam já, e o que se escreve enquanto a página carrega fica guardado para depois de o
+  // navegador repor o que havia antes (entre o load e o pageshow).
+  var escritoNestaCarga = {};
+  function porNaNota(valores) { Object.keys(CAMPOS_DA_NOTA).forEach(function (chave) { el(CAMPOS_DA_NOTA[chave]).value = valores[chave] || ""; }); }
+  var preenchimento = {};
+  if (deOutraEntrada) {
+    porNaNota({});
+    Object.keys(CAMPOS_DA_NOTA).forEach(function (chave) { var campo = el(CAMPOS_DA_NOTA[chave]); preenchimento[chave] = campo.getAttribute("autocomplete"); campo.setAttribute("autocomplete", "off"); });
+    window.addEventListener("load", function () { Object.keys(CAMPOS_DA_NOTA).forEach(function (chave) { escritoNestaCarga[chave] = el(CAMPOS_DA_NOTA[chave]).value; }); });
+  }
   // As opções do servidor (rota de opções) e a cobrança aberta: {cobranca, chave, meio, plano, periodo, valor_centavos,
   // renovacao, email, criado, tentativa (o maior número de tentativa que o servidor já mostrou), antesDoEnvio (esse
   // número no instante do último envio do cartão)}.
@@ -550,7 +573,8 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
     if (erro === "token_invalido") {
       // Com uma cobrança aberta, ela fica guardada: depois de entrar de novo, a página retoma e mostra a confirmação.
       var comCobranca = Boolean(atual) || Boolean(cobrancaGuardada());
-      C.esquecerToken();
+      // Só a entrada desta página: outra, mais nova, continua valendo.
+      if ([null, token].indexOf(C.tokenGuardado()) !== -1) C.esquecerToken();
       parar();
       el("sem-conta-texto").textContent = comCobranca ? FRASE_DO_ACESSO_COM_COBRANCA : C.frase("token_invalido");
       mostrarPasso("semConta");
@@ -1258,7 +1282,24 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
       if (document.visibilityState === "visible") consultarAgora();
     });
   }
-  window.addEventListener("pageshow", function () { consultarAgora(); });
+  window.addEventListener("pageshow", function (evento) {
+    // O Voltar do navegador traz a página como estava, com o que foi escrito nela. Se a pessoa saiu da conta (ou entrou outra)
+    // desde então, ela some da tela e recomeça do zero, como o painel, e com os campos vazios: há navegador que, ao recarregar,
+    // devolve o que estava escrito neles (30/12/2026).
+    if (evento.persisted && C.tokenGuardado() !== token) {
+      document.body.hidden = true;
+      // A pergunta que já saiu com a entrada antiga volta sem dono: quem diz "pago" é a página nova, com a cobrança guardada na aba.
+      atual = null;
+      assinatura = null;
+      Array.prototype.forEach.call(document.querySelectorAll("input, textarea"), function (escrito) { escrito.value = ""; });
+      return window.location.reload();
+    }
+    if (!evento.persisted && deOutraEntrada) {
+      porNaNota(escritoNestaCarga);
+      Object.keys(preenchimento).forEach(function (chave) { if (preenchimento[chave] !== null) el(CAMPOS_DA_NOTA[chave]).setAttribute("autocomplete", preenchimento[chave]); });
+    }
+    consultarAgora();
+  });
 
   // Uma recusa de uma tentativa que já existia antes do último envio do cartão: velha (o envio novo ainda não chegou ao
   // servidor, ou não chegou nunca).
@@ -1460,7 +1501,7 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
   function enderecoSemParametros() {
     try {
       if (window.location.search && window.history && typeof window.history.replaceState === "function") {
-        window.history.replaceState(null, "", window.location.pathname + (window.location.hash || ""));
+        window.history.replaceState(window.history.state, "", window.location.pathname + (window.location.hash || ""));
       }
     } catch (e) { /* fica como está */ }
   }
