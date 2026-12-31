@@ -37,7 +37,7 @@
 <link rel="preload" href="../assets/fontes/fraunces-variavel-latim.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="../assets/fontes/fraunces-variavel-italico-latim.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="preload" href="../assets/fontes/nunito-400-800.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="../styles.css?v=20261231" />
+<link rel="stylesheet" href="../styles.css?v=20270101" />
 
 <script type="application/ld+json">
 {
@@ -410,77 +410,32 @@
         </article>
         <article class="segmento reveal">
           <h3>Sem comissão por paciente</h3>
-          <p>A consulta é combinada e paga direto a você. A assinatura da vitrine tem valor fixo, informado antes da adesão.</p>
+          <p>A consulta é combinada e paga direto a você. A assinatura da vitrine tem valor fixo.</p>
         </article>
         <article class="segmento reveal">
           <h3>Registro conferido</h3>
           <p>A nossa equipe confere o registro profissional antes de publicar cada perfil.</p>
         </article>
         <article class="segmento reveal">
-          <h3>Agenda, conforme o conselho</h3>
-          <p>A marcação pela <span aria-hidden="true">Maria Flor<em class="nome__ia">IA</em></span><span class="visually-hidden">Maria Flor</span> segue as regras de cada conselho. Para médicas e médicos, a rede começa pelo perfil e pelos contatos.</p>
+          <h3>Marcar é gratuito para ela</h3>
+          <p>A consulta fica confirmada depois do contato da clínica, da secretaria ou seu. Os pedidos pela plataforma seguem as regras de cada conselho.</p>
         </article>
       </div>
 
-      <p class="profissionais__acao"><a class="btn btn--primary" href="#interesse" data-interesse="f-interesse-rede">Fazer o pré-cadastro</a></p>
+      <p class="profissionais__acao"><a class="btn btn--primary" href="../campanha_MariaFlorIA/#vitrine">Ver a condição de abertura</a></p>
       <p class="calc__rodape profissionais__nota">O pré-cadastro é um pedido de contato: não garante a entrada na rede nem um número de pacientes.</p>
     </div>
   </section>
 
-  <!-- ===================== VALORES PARA INSTITUIÇÕES ===================== -->
+  <!-- ===================== VALORES: CHAMADA PARA A PÁGINA DA CAMPANHA ===================== -->
   <section class="section" id="valores">
     <div class="container">
       <div class="section__head reveal">
         <span class="kicker">Valores para instituições parceiras</span>
         <h2>Leve a <span aria-hidden="true">Maria Flor<em class="nome__ia">IA</em></span><span class="visually-hidden">Maria Flor</span> para o seu grupo</h2>
-        <p>Quanto maior o grupo, menor o valor por pessoa. Simule e leve o resultado para a conversa com a nossa equipe.</p>
+        <p>Grupos a partir de 10 pessoas têm de 15% a 30% de desconto. Simule na página para clínicas e profissionais.</p>
       </div>
-
-      <div class="calc">
-        <!-- Sem script, a calculadora fica escondida e a tabela de faixas continua à vista. -->
-        <form class="calc__form" id="calculadora" data-nome="Maria FlorIA" hidden>
-          <div class="campo">
-            <label for="calc-pessoas">Quantas pessoas vão usar?</label>
-            <input id="calc-pessoas" type="number" inputmode="numeric" min="10" max="5000" step="1" value="30" aria-describedby="calc-aviso" />
-          </div>
-          <fieldset class="campo">
-            <legend>Plano</legend>
-            <label class="calc__opcao"><input type="radio" name="calc-plano" value="essencial" checked /> <span><strong>Essencial</strong> 70 perguntas por semana e até 3 relatórios por mês</span></label>
-            <label class="calc__opcao"><input type="radio" name="calc-plano" value="completo" /> <span><strong>Completo</strong> 105 perguntas por semana e até 6 relatórios por mês</span></label>
-          </fieldset>
-          <fieldset class="campo">
-            <legend>Pagamento</legend>
-            <label class="calc__opcao"><input type="radio" name="calc-pagamento" value="mensal" checked /> <span><strong>Mensal</strong> sem fidelidade</span></label>
-            <label class="calc__opcao"><input type="radio" name="calc-pagamento" value="fidelidade" /> <span><strong>Mensal, com fidelidade de 12 meses</strong> mais 5% de desconto</span></label>
-            <label class="calc__opcao"><input type="radio" name="calc-pagamento" value="avista" /> <span><strong>12 meses de uma vez</strong> mais 5% de desconto</span></label>
-          </fieldset>
-
-          <div class="calc__saida" aria-live="polite">
-            <div id="calc-resultado">
-              <p class="calc__linha"><span class="calc__rotulo">Por pessoa, ao mês</span> <span class="calc__etiqueta" id="calc-desconto"></span></p>
-              <p class="calc__valor"><strong id="calc-por-pessoa"></strong> <span class="calc__cheio"><span class="visually-hidden">no lugar de </span><s id="calc-cheio"></s></span></p>
-              <p class="calc__linha"><span class="calc__rotulo" id="calc-total-rotulo"></span></p>
-              <p class="calc__total" id="calc-total"></p>
-              <p class="calc__nota" id="calc-economia"></p>
-            </div>
-            <p class="calc__aviso" id="calc-aviso"></p>
-            <button class="btn btn--primary" type="button" id="calc-levar">Levar para a conversa</button>
-          </div>
-        </form>
-
-        <table class="calc__tabela">
-          <caption>Desconto por tamanho do grupo</caption>
-          <thead><tr><th scope="col">Pessoas</th><th scope="col">Mensal</th><th scope="col">12 meses</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">10 a 29</th><td>15%</td><td>20%</td></tr>
-            <tr><th scope="row">30 a 59</th><td>20%</td><td>25%</td></tr>
-            <tr><th scope="row">60 a 99</th><td>25%</td><td>30%</td></tr>
-            <tr><th scope="row">100 ou mais</th><td>30%</td><td>35%</td></tr>
-          </tbody>
-        </table>
-
-        <p class="calc__rodape">Desconto sobre o preço individual mensal: Essencial, R$ 14,90; Completo, R$ 24,90. A simulação é uma estimativa: a proposta e o contrato confirmam os valores e a data de início. A instituição informa só o nome e o e-mail de cada pessoa e nunca recebe o conteúdo das conversas, do diário nem dos relatórios.</p>
-      </div>
+      <p class="profissionais__acao"><a class="btn btn--primary" href="../campanha_MariaFlorIA/#licencas">Simular os valores</a></p>
     </div>
   </section>
 
@@ -626,7 +581,6 @@
 
 <script src="../app.js" defer></script>
 <script src="formulario.js" defer></script>
-<script src="calculadora.js" defer></script>
 
 </body>
 </html>
