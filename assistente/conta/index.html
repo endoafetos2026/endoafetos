@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- ==== CSP:INICIO (worker/ferramentas/csp-do-site.mjs; não editar à mão) ==== -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-NSvTuXCgDP2JWrEIY2N8Ntda27AnTNpTL6OlX+HQ7mw=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-9SsLKP8lS08D2sNphMIeis7GnJ0LyzczWTtH+BAz1so='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com 'sha256-Iw/HSSrHtCbxDTxcygphJL8/6B+cOmH92leQlDo9Hx4=' 'unsafe-hashes' 'sha256-Kkh0ufQbkIVTWPYjIGk2bAJsmDwjmUuIAt2LyPfNr3g='; style-src 'self' 'sha256-9SsLKP8lS08D2sNphMIeis7GnJ0LyzczWTtH+BAz1so='; img-src 'self' data:; font-src 'self'; connect-src 'self' https://endoafetos-api.endoafetos.workers.dev; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <!-- ==== CSP:FIM ==== -->
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
@@ -61,6 +61,7 @@
   <div id="sem-resposta" class="aviso" role="alert" hidden>
     <p id="sem-resposta-texto"></p>
     <button id="tentar" class="btn btn--contorno" type="button">Tentar de novo</button>
+    <button id="sair-sem-resposta" class="btn btn--contorno" type="button" hidden>Sair</button>
   </div>
   <p id="em-breve" class="aviso aviso--breve" hidden>As contas abrem em breve, junto com as assinaturas.</p>
 
@@ -818,6 +819,8 @@
     esconderFaixas();
     [formEntrar, formRecuperar, painel].forEach(function (bloco) { bloco.hidden = true; });
     document.getElementById("sem-resposta-texto").textContent = C.frase(erro);
+    // Num aparelho de mais gente, dá para sair mesmo com o servidor fora do ar (30/12/2026).
+    document.getElementById("sair-sem-resposta").hidden = C.tokenGuardado() === null;
     semResposta.hidden = false;
   }
 
@@ -898,8 +901,10 @@
       esconderSenha();
       if (!resposta.ok) return C.anunciar(status, C.frase(resposta.json.erro), "");
       C.guardarToken(resposta.json);
-      // Depois de Sair, este formulário volta à tela: sem o e-mail de quem entrou.
+      // Depois de Sair, este formulário e o da senha voltam à tela: sem o e-mail de quem entrou.
       document.getElementById("en-email").value = "";
+      document.getElementById("re-email").value = "";
+      C.anunciar(document.getElementById("re-status"), "", "");
       C.anunciar(status, "", "");
       abrirConta(resposta.json.token, true);
     });
@@ -971,9 +976,15 @@
     limparPagamentos();
     esconderGuardadas();
     esconderFaixas();
+    // Quem respondeu ao teste rápido antes de entrar não o encontra respondido depois de um Sair (assistente/conta/teste/).
+    try { window.sessionStorage.setItem("endoafetos.saiu", String(Date.now())); } catch (e) { /* sem a marca, o teste fica como estava */ }
     C.esquecerToken();
     // Com as contas fechadas, não há Entrar: fica o "em breve".
     mostrar(contasFechadas ? null : formEntrar);
+  });
+  document.getElementById("sair-sem-resposta").addEventListener("click", function () {
+    semResposta.hidden = true;
+    document.getElementById("sair").click();
   });
 })();
 </script>

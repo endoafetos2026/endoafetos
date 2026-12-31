@@ -503,10 +503,23 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
     try {
       var vence = token ? JSON.parse(window.sessionStorage.getItem("endoafetos.assinante")).expira_em : "";
       var antes = window.history.state || {};
-      window.history.replaceState({ entrada: vence }, "");
+      var marcar = function () { window.history.replaceState({ entrada: vence }, ""); };
+      marcar();
+      // "Pular para o conteúdo" cria outro ponto no histórico, sem a marca.
+      window.addEventListener("hashchange", marcar);
       return window.performance.navigation.type !== 0 && (!vence || antes.entrada !== vence);
     } catch (e) { return false; }
   })();
+  // De outra pessoa: os campos da nota se esvaziam já, e o que se escreve enquanto a página carrega fica guardado para depois de o
+  // navegador repor o que havia antes (entre o load e o pageshow).
+  var escritoNestaCarga = {};
+  function porNaNota(valores) { Object.keys(CAMPOS_DA_NOTA).forEach(function (chave) { el(CAMPOS_DA_NOTA[chave]).value = valores[chave] || ""; }); }
+  var preenchimento = {};
+  if (deOutraEntrada) {
+    porNaNota({});
+    Object.keys(CAMPOS_DA_NOTA).forEach(function (chave) { var campo = el(CAMPOS_DA_NOTA[chave]); preenchimento[chave] = campo.getAttribute("autocomplete"); campo.setAttribute("autocomplete", "off"); });
+    window.addEventListener("load", function () { Object.keys(CAMPOS_DA_NOTA).forEach(function (chave) { escritoNestaCarga[chave] = el(CAMPOS_DA_NOTA[chave]).value; }); });
+  }
   // As opções do servidor (rota de opções) e a cobrança aberta: {cobranca, chave, meio, plano, periodo, valor_centavos,
   // renovacao, email, criado, tentativa (o maior número de tentativa que o servidor já mostrou), antesDoEnvio (esse
   // número no instante do último envio do cartão)}.
@@ -560,7 +573,8 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
     if (erro === "token_invalido") {
       // Com uma cobrança aberta, ela fica guardada: depois de entrar de novo, a página retoma e mostra a confirmação.
       var comCobranca = Boolean(atual) || Boolean(cobrancaGuardada());
-      C.esquecerToken();
+      // Só a entrada desta página: outra, mais nova, continua valendo.
+      if ([null, token].indexOf(C.tokenGuardado()) !== -1) C.esquecerToken();
       parar();
       el("sem-conta-texto").textContent = comCobranca ? FRASE_DO_ACESSO_COM_COBRANCA : C.frase("token_invalido");
       mostrarPasso("semConta");
@@ -1280,7 +1294,10 @@ html[data-cara="v1"] .pix-qr .legenda { min-height: 48px; margin-right: 66px; }
       Array.prototype.forEach.call(document.querySelectorAll("input, textarea"), function (escrito) { escrito.value = ""; });
       return window.location.reload();
     }
-    if (!evento.persisted && deOutraEntrada) Object.keys(CAMPOS_DA_NOTA).forEach(function (chave) { el(CAMPOS_DA_NOTA[chave]).value = ""; });
+    if (!evento.persisted && deOutraEntrada) {
+      porNaNota(escritoNestaCarga);
+      Object.keys(preenchimento).forEach(function (chave) { if (preenchimento[chave] !== null) el(CAMPOS_DA_NOTA[chave]).setAttribute("autocomplete", preenchimento[chave]); });
+    }
     consultarAgora();
   });
 
